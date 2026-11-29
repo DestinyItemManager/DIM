@@ -667,6 +667,9 @@
     "AlwaysAutoMods": "诡计和调整模组总会被自动选取。",
     "AnyExotic": "任何异域奖励",
     "AnyExoticDescription": "组合里必须有任意异域装备。",
+    "AnySetBonus": "任意套装加成",
+    "AnySetBonusDescription": "需要来自任一护甲套装的 {{pieces}} 件加成。",
+    "AnySetBonusSelection": "任意 {{pieces}} 件套",
     "Artifice": "诡计",
     "AssumeMasterwork": "假定大师之作",
     "AssumeMasterworkOptions": {

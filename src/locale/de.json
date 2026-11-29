@@ -684,6 +684,9 @@
     "AlwaysAutoMods": "Kunstvoll- und Tuning-Mods werden immer automatisch gewählt.",
     "AnyExotic": "Irgendein Exotik",
     "AnyExoticDescription": "Sets müssen einen exotischen Gegenstand beinhalten, es ist aber egal welchen.",
+    "AnySetBonus": "Irgendein Set-Bonus",
+    "AnySetBonusDescription": "Erfordert einen {{pieces}}-Stückbonus von jedem einzelnen Rüstungsset.",
+    "AnySetBonusSelection": "Jegliche {{pieces}}-Stück",
     "Artifice": "Kunstvoll",
     "AssumeMasterwork": "Als Meisterwerk ansehen",
     "AssumeMasterworkOptions": {

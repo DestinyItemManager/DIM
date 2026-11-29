@@ -684,6 +684,9 @@
     "AlwaysAutoMods": "Los modificadores Artificiosos y de Ajuste siempre serán elegidos automáticamente.",
     "AnyExotic": "Cualquier Exótico",
     "AnyExoticDescription": "Las equipaciones deben contener un exótico, pero cualquier exótico servirá.",
+    "AnySetBonus": "Cualquier Bonificación de Conjunto",
+    "AnySetBonusDescription": "Requiere una bonificación de {{pieces}} de cualquier conjunto de armadura único.",
+    "AnySetBonusSelection": "Cualquier de {{pieces}} piezas",
     "Artifice": "Artificiosa",
     "AssumeMasterwork": "Asumir Obra Maestra",
     "AssumeMasterworkOptions": {

@@ -684,6 +684,9 @@
     "AlwaysAutoMods": "Artifice and Tuning mods will always be chosen automatically.",
     "AnyExotic": "Qualquer exótico",
     "AnyExoticDescription": "O set deverá conter um exótico, mas qualquer exótico servirá.",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "Artífice",
     "AssumeMasterwork": "Assumir Obra-prima",
     "AssumeMasterworkOptions": {

@@ -684,6 +684,9 @@
     "AlwaysAutoMods": "Les mods d'artifice et d'ajustement seront toujours choisis automatiquement.",
     "AnyExotic": "N'importe quel exotique",
     "AnyExoticDescription": "Le build doit contenir un exotique, mais n'importe quel exotique fera l'affaire.",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "Artifice",
     "AssumeMasterwork": "Considérer pièce maîtresse",
     "AssumeMasterworkOptions": {

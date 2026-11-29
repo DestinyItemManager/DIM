@@ -684,6 +684,9 @@
     "AlwaysAutoMods": "Artificio e modifiche di calibrazione saranno sempre scelti automaticamente.",
     "AnyExotic": "Qualunque Esotica",
     "AnyExoticDescription": "I set devono contenere una esotica, ma qualunque esotica va bene.",
+    "AnySetBonus": "Qualsiasi bonus set",
+    "AnySetBonusDescription": "Richiede un bonus {{pieces}}-pezzi da qualsiasi set armatura.",
+    "AnySetBonusSelection": "Qualsiasi {{pieces}}-pezzi",
     "Artifice": "Artificio",
     "AssumeMasterwork": "Presupponi prodigiosi",
     "AssumeMasterworkOptions": {

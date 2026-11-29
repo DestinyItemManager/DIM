@@ -667,6 +667,9 @@
     "AlwaysAutoMods": "常に戦略的アーマーとチューニングModは自動で選択します。",
     "AnyExotic": "任意のエキゾチック",
     "AnyExoticDescription": "指定なしで何らかのエキゾチックが必ず入るようになります。",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "戦略的アーマー",
     "AssumeMasterwork": "マスターワーク済みと仮定",
     "AssumeMasterworkOptions": {

@@ -667,6 +667,9 @@
     "AlwaysAutoMods": "계략 및 개조 부품이 항상 자동으로 선택됩니다.",
     "AnyExotic": "모든 경이",
     "AnyExoticDescription": "경이 아이템이 세트에 반드시 포함되어야 하지만, 어떤 경이 아이템이라도 상관없습니다.",
+    "AnySetBonus": "아무 세트 보너스",
+    "AnySetBonusDescription": "아무 방어구 세트에서 {{pieces}}개 세트 효과가 필요합니다.",
+    "AnySetBonusSelection": "아무 {{pieces}}개 세트",
     "Artifice": "계략",
     "AssumeMasterwork": "걸작 가정",
     "AssumeMasterworkOptions": {
