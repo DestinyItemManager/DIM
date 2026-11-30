@@ -50,10 +50,6 @@
   @include phone-portrait {
     margin-right: 0;
   }
-
-  .nonActiveStat {
-    margin-left: 0.25em;
-  }
 }
 
 .fontTotals {
@@ -64,6 +60,13 @@
 
   @include phone-portrait {
     grid-column: 1 / -1;
+  }
+}
+
+.tierLightContainer,
+.fontTotals {
+  .nonActiveStat {
+    margin-left: 0.25em;
   }
 }
 

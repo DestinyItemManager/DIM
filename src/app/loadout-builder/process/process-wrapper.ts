@@ -26,7 +26,7 @@ import {
   ModStatChanges,
   StatRanges,
 } from '../types';
-import { addFontVariants, getFontOptionsByBucket } from './font-mod-options';
+import { addFontVariants, FontOptionsByBucket } from './font-mod-options';
 import { mapArmor2ModToProcessMod, mapAutoMods, mapDimItemToProcessItems } from './mappers';
 
 function createWorker() {
@@ -107,7 +107,7 @@ export function runProcess({
   desiredStatRanges: DesiredStatRange[];
   anyExotic: boolean;
   autoStatMods: boolean;
-  fontOptions?: ReturnType<typeof getFontOptionsByBucket>;
+  fontOptions?: FontOptionsByBucket;
   strictUpgrades: boolean;
   stopOnFirstSet: boolean;
   lastInput: ProcessInputs | undefined;

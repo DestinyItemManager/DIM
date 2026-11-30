@@ -72,7 +72,7 @@ import { filterItems } from './item-filter';
 import { LoadoutBuilderAction, useLbState } from './loadout-builder-reducer';
 import { useLoVendorItems } from './loadout-builder-vendors';
 import { ProcessArmorSet } from './process-worker/types';
-import { splitFontMods } from './process/font-mod-options';
+import { getFontOptionsByBucket, splitFontMods } from './process/font-mod-options';
 import { useProcess } from './process/useProcess';
 import {
   ArmorBucketHashes,
@@ -230,7 +230,25 @@ export default memo(function LoadoutBuilder({
     }
   }, [lbDispatch, loadoutParameters.query, searchQuery]);
 
-  // TODO: build a bundled up context object to pass to GeneratedSets?
+  const { mergedDesiredStatRanges: desiredStatRanges, mergedConstraintsImplyStrictUpgrade } =
+    useMemo(
+      () =>
+        mergeStrictUpgradeStatConstraints(strictUpgradesStatConstraints, resolvedStatConstraints),
+      [resolvedStatConstraints, strictUpgradesStatConstraints],
+    );
+  const unlockedPlugs = useSelector(unlockedPlugSetItemsSelector(selectedStoreId));
+  const fontOptions = useMemo(
+    () =>
+      autoFontMods
+        ? getFontOptionsByBucket(
+            defs,
+            unlockedPlugs,
+            lockedModMap.bucketSpecificMods,
+            desiredStatRanges,
+          )
+        : undefined,
+    [autoFontMods, defs, unlockedPlugs, lockedModMap.bucketSpecificMods, desiredStatRanges],
+  );
 
   const [armorEnergyRules, filteredItems, filterInfo] = useMemo(() => {
     const armorEnergyRules: ArmorEnergyRules = {
@@ -245,6 +263,7 @@ export default memo(function LoadoutBuilder({
       pinnedItems,
       excludedItems,
       lockedModMap,
+      fontOptions,
       unassignedMods,
       lockedExoticHash,
       armorEnergyRules,
@@ -260,6 +279,7 @@ export default memo(function LoadoutBuilder({
     pinnedItems,
     excludedItems,
     lockedModMap,
+    fontOptions,
     unassignedMods,
     lockedExoticHash,
     searchFilter,
@@ -273,16 +293,11 @@ export default memo(function LoadoutBuilder({
     [classType, defs, includeRuntimeStatBenefits, modsToAssign, subclass],
   );
 
-  const { mergedDesiredStatRanges: desiredStatRanges, mergedConstraintsImplyStrictUpgrade } =
-    useMemo(
-      () =>
-        mergeStrictUpgradeStatConstraints(strictUpgradesStatConstraints, resolvedStatConstraints),
-      [resolvedStatConstraints, strictUpgradesStatConstraints],
-    );
-
   // Run the actual loadout generation process in a web worker
   const { result, processing, totalCombos, completedCombos, startTime } = useProcess({
     selectedStore,
+    loadout,
+    replaceableFonts,
     filteredItems,
     setBonuses,
     perks: loadoutParameters.perks ?? emptyArray(),
@@ -292,23 +307,13 @@ export default memo(function LoadoutBuilder({
     desiredStatRanges,
     anyExotic: lockedExoticHash === LOCKED_EXOTIC_ANY_EXOTIC,
     autoStatMods,
-    autoFontMods,
+    fontOptions,
     includeRuntimeStatBenefits,
     strictUpgrades: Boolean(strictUpgradesStatConstraints && !mergedConstraintsImplyStrictUpgrade),
   });
 
   const resultSets = result?.sets;
-  const resultLoadout =
-    result &&
-    result.includeRuntimeStatBenefits !== (loadoutParameters.includeRuntimeStatBenefits ?? true)
-      ? {
-          ...loadout,
-          parameters: {
-            ...loadoutParameters,
-            includeRuntimeStatBenefits: result.includeRuntimeStatBenefits,
-          },
-        }
-      : loadout;
+  const resultStatRanges = result?.desiredStatRanges;
 
   const sortedSets = useMemo(() => {
     const itemsById = new Map<string, DimItem>();
@@ -333,6 +338,7 @@ export default memo(function LoadoutBuilder({
     }
     return (
       resultSets &&
+      resultStatRanges &&
       sortGeneratedSets(
         filterMap(resultSets, (s) => {
           try {
@@ -342,10 +348,10 @@ export default memo(function LoadoutBuilder({
             return undefined;
           }
         }),
-        desiredStatRanges,
+        resultStatRanges,
       )
     );
-  }, [desiredStatRanges, resultSets, armorItems]);
+  }, [resultStatRanges, resultSets, armorItems]);
 
   useEffect(() => hideItemPicker(), [hideItemPicker, selectedStore.classType]);
 
@@ -582,20 +588,20 @@ export default memo(function LoadoutBuilder({
         )}
         {result && sortedSets?.length ? (
           <GeneratedSets
-            loadout={resultLoadout}
+            loadout={result.loadout}
             sets={sortedSets}
             lockedMods={result.mods}
-            replaceableFonts={replaceableFonts}
+            replaceableFonts={result.replaceableFonts}
             pinnedItems={pinnedItems}
             selectedStore={selectedStore}
             lbDispatch={lbDispatch}
-            desiredStatRanges={desiredStatRanges}
+            desiredStatRanges={result.desiredStatRanges}
             referenceStatConstraints={strictUpgradesStatConstraints}
             modStatChanges={result.modStatChanges}
             includeRuntimeStatBenefits={result.includeRuntimeStatBenefits}
             loadouts={loadouts}
             armorEnergyRules={result.armorEnergyRules}
-            autoStatMods={autoStatMods}
+            autoStatMods={Boolean(result.loadout.parameters?.autoStatMods)}
             equippedHashes={equippedHashes}
           />
         ) : (
@@ -640,9 +646,7 @@ export default memo(function LoadoutBuilder({
           <CompareLoadoutsDrawer
             compareSet={compareSet}
             selectedStore={selectedStore}
-            loadout={resultLoadout}
             loadouts={loadouts}
-            lockedMods={result?.mods ?? modsToAssign}
             onClose={() => lbDispatch({ type: 'closeCompareDrawer' })}
           />
         )}

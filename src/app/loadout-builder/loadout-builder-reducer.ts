@@ -51,19 +51,20 @@ import {
   autoAssignmentPCHs,
 } from './types';
 
+/** Everything Compare needs from the result the user clicked. */
+export interface CompareSet {
+  set: ArmorSet;
+  items: DimItem[];
+  loadout: Loadout;
+  lockedMods: PluggableInventoryItemDefinition[];
+}
+
 interface LoadoutBuilderUI {
   modPicker: {
     open: boolean;
     plugCategoryHashWhitelist?: number[];
   };
-  compareSet?: {
-    set: ArmorSet;
-    /**
-     * The items selected from the armor set's options to use. This isn't
-     * always just the first option for each bucket.
-     */
-    items: DimItem[];
-  };
+  compareSet?: CompareSet;
 }
 
 interface LoadoutBuilderConfiguration {
@@ -286,7 +287,7 @@ type LoadoutBuilderConfigAction =
 type LoadoutBuilderUIAction =
   | { type: 'openModPicker'; plugCategoryHashWhitelist?: number[] }
   | { type: 'closeModPicker' }
-  | { type: 'openCompareDrawer'; set: ArmorSet; items: DimItem[] }
+  | { type: 'openCompareDrawer'; compareSet: CompareSet }
   | { type: 'closeCompareDrawer' };
 
 export type LoadoutBuilderAction =
@@ -295,7 +296,7 @@ export type LoadoutBuilderAction =
 function lbUIReducer(state: LoadoutBuilderUI, action: LoadoutBuilderUIAction) {
   switch (action.type) {
     case 'openCompareDrawer':
-      return { ...state, compareSet: { set: action.set, items: action.items } };
+      return { ...state, compareSet: action.compareSet };
     case 'openModPicker':
       return {
         ...state,

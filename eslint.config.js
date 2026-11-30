@@ -461,7 +461,7 @@ export default tseslint.config(
   },
   {
     name: 'tests',
-    files: ['**/*.test.ts', 'src/testing/**/*.ts'],
+    files: ['**/*.test.{ts,tsx}', 'src/testing/**/*.ts'],
     rules: {
       // We don't want to allow importing test modules in app modules, but of course you can do it in other test modules.
       'no-restricted-imports': 'off',

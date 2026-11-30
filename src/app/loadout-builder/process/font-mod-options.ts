@@ -24,6 +24,8 @@ interface FontOption {
   lastStackBonuses: Partial<ArmorStats>;
 }
 
+export type FontOptionsByBucket = Partial<Record<ArmorBucketHash, FontOption[]>>;
+
 export function splitFontMods(mods: PluggableInventoryItemDefinition[], allowReplacement: boolean) {
   const [required, replaceable] = allowReplacement
     ? partition(mods, (mod) => getFontStat(mod.hash) === undefined)
@@ -71,7 +73,7 @@ export function getFontOptionsByBucket(
     }
   }
 
-  const optionsByBucket: Partial<Record<ArmorBucketHash, FontOption[]>> = {};
+  const optionsByBucket: FontOptionsByBucket = {};
   for (const [bucket, fonts] of fontsByBucket) {
     const pinned = lockedMods[bucket] ?? [];
     const freeSlots = Math.max(0, 3 - pinned.length);
@@ -102,6 +104,16 @@ export function getFontOptionsByBucket(
   return optionsByBucket;
 }
 
+export function canFitFontOption(
+  item: DimItem,
+  option: FontOption,
+  pinnedMods: PluggableInventoryItemDefinition[],
+  armorEnergyRules: ArmorEnergyRules,
+) {
+  return !assignBucketSpecificMods(armorEnergyRules, item, [...pinnedMods, ...option.mods])
+    .unassigned.length;
+}
+
 /** Apply the compatible optional Font stacks to an item's existing tuning variants. */
 export function addFontVariants(
   dimItem: DimItem,
@@ -110,13 +122,11 @@ export function addFontVariants(
   pinnedMods: PluggableInventoryItemDefinition[],
   armorEnergyRules: ArmorEnergyRules,
 ): ProcessItem[] {
-  const fontVariants = fontOptions.flatMap(({ mods, statBonuses, lastStackBonuses }) => {
-    if (
-      assignBucketSpecificMods(armorEnergyRules, dimItem, [...pinnedMods, ...mods]).unassigned
-        .length
-    ) {
+  const fontVariants = fontOptions.flatMap((option) => {
+    if (!canFitFontOption(dimItem, option, pinnedMods, armorEnergyRules)) {
       return [];
     }
+    const { mods, statBonuses, lastStackBonuses } = option;
     const energy = sumBy(mods, (mod) => mod.plug.energyCost?.energyCost ?? 0);
     const addFontStats = (stats: ProcessItem['stats']) =>
       mapValues(
