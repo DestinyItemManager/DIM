@@ -1,5 +1,7 @@
 ## Next
 
+## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
+
 * The Tag column in the Organizer can now be clicked to change an item's tag.
 * The Tag column in the Organizer can now be clicked to change an item's tag.
 
