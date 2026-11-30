@@ -4,6 +4,7 @@ import { PressTip } from 'app/dim-ui/PressTip';
 import { t } from 'app/i18next-t';
 import { ActiveSetBonusInfo, SetBonusesStatus } from 'app/item-popup/SetBonus';
 import { MAX_STAT } from 'app/loadout/known-values';
+import type { getFontStatChanges } from 'app/loadout/stats';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { AppIcon, powerIndicatorIcon } from 'app/shell/icons';
 import StatTooltip from 'app/store-stats/StatTooltip';
@@ -31,7 +32,8 @@ export function TierlessSetStats({
   maxPower,
   desiredStatRanges,
   referenceStatConstraints,
-  boostedStats,
+  fontStatChanges,
+  includeRuntimeStatBenefits,
   className,
   existingLoadoutName,
   equippedHashes,
@@ -43,7 +45,8 @@ export function TierlessSetStats({
   maxPower: number;
   desiredStatRanges: DesiredStatRange[];
   referenceStatConstraints?: ResolvedStatConstraint[];
-  boostedStats: Set<ArmorStatHashes>;
+  fontStatChanges: ReturnType<typeof getFontStatChanges>;
+  includeRuntimeStatBenefits: boolean;
   className?: string;
   existingLoadoutName?: string;
   equippedHashes: Set<number>;
@@ -53,17 +56,48 @@ export function TierlessSetStats({
   const defs = useD2Definitions()!;
   const totalStats = sumBy(Object.values(stats), (stat) => clamp(stat, 0, MAX_STAT));
   const countedStatsTotal = sumEnabledStats(stats, desiredStatRanges); // Total of the stats that were within the desired ranges
+  const hasFonts = Object.keys(fontStatChanges).length > 0;
+  const getStatValues = (hash: ArmorStatHashes) => {
+    const font = fontStatChanges[hash]?.value ?? 0;
+    const alwaysActive = stats[hash] - (includeRuntimeStatBenefits ? font : 0);
+    return {
+      alwaysActive: clamp(alwaysActive, 0, MAX_STAT),
+      withArmorCharge: clamp(alwaysActive + font, 0, MAX_STAT),
+    };
+  };
 
   return (
     <div className={clsx(styles.container, className)}>
-      <div className={styles.tierLightContainer}>
-        <TotalStats enabledStats={countedStatsTotal} totalStats={totalStats} />
-      </div>
+      {hasFonts ? (
+        <div className={styles.fontTotals}>
+          <span>
+            {t('LoadoutBuilder.AlwaysActiveTotal', {
+              total: sumBy(
+                desiredStatRanges,
+                ({ statHash }) => getStatValues(statHash).alwaysActive,
+              ),
+            })}
+          </span>
+          <span>
+            {t('LoadoutBuilder.ArmorChargeTotal', {
+              total: sumBy(
+                desiredStatRanges,
+                ({ statHash }) => getStatValues(statHash).withArmorCharge,
+              ),
+            })}
+          </span>
+        </div>
+      ) : (
+        <div className={styles.tierLightContainer}>
+          <TotalStats enabledStats={countedStatsTotal} totalStats={totalStats} />
+        </div>
+      )}
       {desiredStatRanges.map((c) => {
         const statHash: ArmorStatHashes = c.statHash;
         const statDef = defs.Stat.get(statHash);
         const value = stats[statHash];
         const effectiveValue = Math.min(value, c.maxStat);
+        const fontValues = fontStatChanges[statHash] ? getStatValues(statHash) : undefined;
         const referenceConstraint = referenceStatConstraints?.find((r) => r.statHash === statHash);
         const isImproved =
           c.maxStat > 0 &&
@@ -87,11 +121,12 @@ export function TierlessSetStats({
           >
             <TierlessStat
               isActive={c.maxStat > 0}
-              isBoosted={boostedStats.has(statHash)}
+              isBoosted={Boolean(fontValues && includeRuntimeStatBenefits)}
               isImproved={isImproved}
               stat={statDef}
               value={value}
               effectiveValue={effectiveValue}
+              fontValues={fontValues}
             />
           </PressTip>
         );
@@ -123,6 +158,7 @@ function TierlessStat({
   isImproved,
   value,
   effectiveValue,
+  fontValues,
 }: {
   stat: DestinyStatDefinition;
   isActive: boolean;
@@ -130,6 +166,7 @@ function TierlessStat({
   isImproved: boolean;
   value: number;
   effectiveValue: number;
+  fontValues?: { alwaysActive: number; withArmorCharge: number };
 }) {
   let shownValue: number;
   let ignoredExcess: number | undefined;
@@ -157,8 +194,21 @@ function TierlessStat({
           [styles.improvedValue]: isImproved,
         })}
       >
-        {shownValue}
-        {showIgnoredExcess && <span className={styles.nonActiveStat}>+{ignoredExcess}</span>}
+        {fontValues && fontValues.alwaysActive !== fontValues.withArmorCharge ? (
+          <span
+            aria-label={t('LoadoutBuilder.FontStatValues', {
+              alwaysActive: fontValues.alwaysActive,
+              withArmorCharge: fontValues.withArmorCharge,
+            })}
+          >
+            {fontValues.alwaysActive} / {fontValues.withArmorCharge}
+          </span>
+        ) : (
+          <>
+            {shownValue}
+            {showIgnoredExcess && <span className={styles.nonActiveStat}>+{ignoredExcess}</span>}
+          </>
+        )}
       </span>
     </span>
   );

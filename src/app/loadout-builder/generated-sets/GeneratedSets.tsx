@@ -28,6 +28,7 @@ export default function GeneratedSets({
   desiredStatRanges,
   referenceStatConstraints,
   modStatChanges,
+  includeRuntimeStatBenefits,
   loadouts,
   lbDispatch,
   armorEnergyRules,
@@ -42,6 +43,7 @@ export default function GeneratedSets({
   desiredStatRanges: DesiredStatRange[];
   referenceStatConstraints?: ResolvedStatConstraint[];
   modStatChanges: ModStatChanges;
+  includeRuntimeStatBenefits: boolean;
   loadouts: Loadout[];
   lbDispatch: Dispatch<LoadoutBuilderAction>;
   armorEnergyRules: ArmorEnergyRules;
@@ -66,6 +68,7 @@ export default function GeneratedSets({
             desiredStatRanges={desiredStatRanges}
             referenceStatConstraints={referenceStatConstraints}
             modStatChanges={modStatChanges}
+            includeRuntimeStatBenefits={includeRuntimeStatBenefits}
             loadouts={loadouts}
             armorEnergyRules={armorEnergyRules}
             originalLoadout={loadout}

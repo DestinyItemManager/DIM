@@ -1,5 +1,4 @@
 import { SetBonusCounts } from '@destinyitemmanager/dim-api-types';
-import { DimItem } from 'app/inventory/item-types';
 import { ModMap } from 'app/loadout/mod-assignment-utils';
 import { armorStats } from 'app/search/d2-known-values';
 import { mapValues } from 'app/utils/collections';
@@ -27,12 +26,8 @@ import {
   ModStatChanges,
   StatRanges,
 } from '../types';
+import { addFontVariants, getFontOptionsByBucket } from './font-mod-options';
 import { mapArmor2ModToProcessMod, mapAutoMods, mapDimItemToProcessItems } from './mappers';
-
-interface MappedItem {
-  dimItem: DimItem;
-  processItem: ProcessItem;
-}
 
 function createWorker() {
   const instance = new Worker(
@@ -96,6 +91,7 @@ export function runProcess({
   desiredStatRanges,
   anyExotic,
   autoStatMods,
+  fontOptions,
   strictUpgrades,
   stopOnFirstSet,
   lastInput,
@@ -111,6 +107,7 @@ export function runProcess({
   desiredStatRanges: DesiredStatRange[];
   anyExotic: boolean;
   autoStatMods: boolean;
+  fontOptions?: ReturnType<typeof getFontOptionsByBucket>;
   strictUpgrades: boolean;
   stopOnFirstSet: boolean;
   lastInput: ProcessInputs | undefined;
@@ -141,24 +138,20 @@ export function runProcess({
   };
   for (const [bucketHashStr, items] of Object.entries(filteredItems)) {
     const bucketHash: ArmorBucketHash = parseInt(bucketHashStr, 10);
-    processItems[bucketHash] = [];
-
-    const mappedItems: MappedItem[] = items.flatMap((dimItem) =>
-      mapDimItemToProcessItems({
+    const modsForSlot = bucketSpecificMods[bucketHash] ?? [];
+    const options = fontOptions?.[bucketHash];
+    processItems[bucketHash] = items.flatMap((dimItem) => {
+      const variants = mapDimItemToProcessItems({
         dimItem,
         armorEnergyRules,
         desiredStatRanges,
-        modsForSlot: bucketSpecificMods[bucketHash] || [],
+        modsForSlot,
         autoStatMods,
-      }).map((processItem) => ({
-        dimItem,
-        processItem,
-      })),
-    );
-
-    for (const mappedItem of mappedItems) {
-      processItems[bucketHash].push(mappedItem.processItem);
-    }
+      });
+      return options?.length
+        ? addFontVariants(dimItem, variants, options, modsForSlot, armorEnergyRules)
+        : variants;
+    });
   }
 
   // Convert the flat perks array (with duplicates) into a counted map

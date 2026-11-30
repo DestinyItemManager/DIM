@@ -16,6 +16,7 @@ import {
   ModStatChanges,
   StatRanges,
 } from '../types';
+import { getFontOptionsByBucket } from './font-mod-options';
 import { getAutoMods } from './mappers';
 import { runProcess } from './process-wrapper';
 
@@ -35,6 +36,7 @@ interface ProcessState {
     mods: PluggableInventoryItemDefinition[];
     armorEnergyRules: ArmorEnergyRules;
     modStatChanges: ModStatChanges;
+    includeRuntimeStatBenefits: boolean;
     combos: number;
     processTime: number;
     statRangesFiltered?: StatRanges;
@@ -62,6 +64,8 @@ export function useProcess({
   desiredStatRanges,
   anyExotic,
   autoStatMods,
+  autoFontMods,
+  includeRuntimeStatBenefits,
   strictUpgrades,
 }: {
   selectedStore: DimStore;
@@ -74,6 +78,8 @@ export function useProcess({
   desiredStatRanges: DesiredStatRange[];
   anyExotic: boolean;
   autoStatMods: boolean;
+  autoFontMods: boolean;
+  includeRuntimeStatBenefits: boolean;
   strictUpgrades: boolean;
 }) {
   const [{ result, processing, totalCombos, completedCombos, startTime, resultStoreId }, setState] =
@@ -86,6 +92,20 @@ export function useProcess({
       completedCombos: 0,
     });
   const autoModDefs = useAutoMods(selectedStore.id);
+  const defs = useD2Definitions()!;
+  const unlockedPlugs = useSelector(unlockedPlugSetItemsSelector(selectedStore.id));
+  const fontOptions = useMemo(
+    () =>
+      autoFontMods
+        ? getFontOptionsByBucket(
+            defs,
+            unlockedPlugs,
+            lockedModMap.bucketSpecificMods,
+            desiredStatRanges,
+          )
+        : undefined,
+    [autoFontMods, defs, unlockedPlugs, lockedModMap.bucketSpecificMods, desiredStatRanges],
+  );
   const firstTime = result === null;
 
   // Normally we'd just use the cleanup function in the main useEffect, but we
@@ -129,6 +149,7 @@ export function useProcess({
         desiredStatRanges,
         anyExotic,
         autoStatMods,
+        fontOptions,
         stopOnFirstSet: false,
         strictUpgrades,
         lastInput: inputsRef.current,
@@ -155,6 +176,9 @@ export function useProcess({
 
       try {
         const { sets, combos, statRangesFiltered, processInfo, processTime } = await resultPromise;
+        if (cleanupRef.current !== cleanup) {
+          return;
+        }
         setState((oldState) => ({
           ...oldState,
           processing: false,
@@ -163,15 +187,25 @@ export function useProcess({
             mods: lockedModMap.allMods,
             armorEnergyRules,
             modStatChanges,
+            includeRuntimeStatBenefits,
             combos,
             processTime,
             statRangesFiltered,
             processInfo,
           },
         }));
+      } catch (error) {
+        // Switching search options terminates the old workers. Their rejection
+        // must not clear the active search or surface as an unhandled error.
+        if (cleanupRef.current === cleanup) {
+          setState((state) => ({ ...state, processing: false }));
+          throw error;
+        }
       } finally {
         cleanup();
-        cleanupRef.current = undefined;
+        if (cleanupRef.current === cleanup) {
+          cleanupRef.current = undefined;
+        }
       }
     };
 
@@ -192,6 +226,8 @@ export function useProcess({
     anyExotic,
     armorEnergyRules,
     autoStatMods,
+    fontOptions,
+    includeRuntimeStatBenefits,
     lockedModMap,
     setBonuses,
     perks,

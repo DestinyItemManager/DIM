@@ -43,7 +43,7 @@ import { DestinyClass } from 'bungie-api-ts/destiny2';
 import clsx from 'clsx';
 import { PlugCategoryHashes } from 'data/d2/generated-enums';
 import { deepEqual } from 'fast-equals';
-import { Dispatch, memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { Dispatch, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import {
   allItemsSelector,
@@ -138,7 +138,9 @@ export default memo(function LoadoutBuilder({
   const lockedExoticHash = loadoutParameters.exoticArmorHash;
   const statConstraints = loadoutParameters.statConstraints!;
   const autoStatMods = Boolean(loadoutParameters.autoStatMods);
-  const includeRuntimeStatBenefits = loadoutParameters.includeRuntimeStatBenefits ?? true;
+  const [autoFontMods, setAutoFontMods] = useState(false);
+  const includeRuntimeStatBenefits =
+    autoFontMods || (loadoutParameters.includeRuntimeStatBenefits ?? true);
   const assumeArmorMasterwork = loadoutParameters.assumeArmorMasterwork;
   const setBonuses = loadoutParameters.setBonuses ?? emptyObject<SetBonusCounts>();
   const classType = loadout.classType;
@@ -285,10 +287,23 @@ export default memo(function LoadoutBuilder({
     desiredStatRanges,
     anyExotic: lockedExoticHash === LOCKED_EXOTIC_ANY_EXOTIC,
     autoStatMods,
+    autoFontMods,
+    includeRuntimeStatBenefits,
     strictUpgrades: Boolean(strictUpgradesStatConstraints && !mergedConstraintsImplyStrictUpgrade),
   });
 
   const resultSets = result?.sets;
+  const resultLoadout =
+    result &&
+    result.includeRuntimeStatBenefits !== (loadoutParameters.includeRuntimeStatBenefits ?? true)
+      ? {
+          ...loadout,
+          parameters: {
+            ...loadoutParameters,
+            includeRuntimeStatBenefits: result.includeRuntimeStatBenefits,
+          },
+        }
+      : loadout;
 
   const sortedSets = useMemo(() => {
     const itemsById = new Map<string, DimItem>();
@@ -416,6 +431,8 @@ export default memo(function LoadoutBuilder({
         allMods={resolvedMods}
         className={styles.loadoutEditSection}
         onAutoStatModsChanged={handleAutoStatModsChanged}
+        autoFontMods={autoFontMods}
+        onAutoFontModsChanged={setAutoFontMods}
       />
       <LoadoutEditSubclassSection
         loadout={loadout}
@@ -553,7 +570,7 @@ export default memo(function LoadoutBuilder({
         )}
         {result && sortedSets?.length ? (
           <GeneratedSets
-            loadout={loadout}
+            loadout={resultLoadout}
             sets={sortedSets}
             lockedMods={result.mods}
             pinnedItems={pinnedItems}
@@ -562,6 +579,7 @@ export default memo(function LoadoutBuilder({
             desiredStatRanges={desiredStatRanges}
             referenceStatConstraints={strictUpgradesStatConstraints}
             modStatChanges={result.modStatChanges}
+            includeRuntimeStatBenefits={result.includeRuntimeStatBenefits}
             loadouts={loadouts}
             armorEnergyRules={result.armorEnergyRules}
             autoStatMods={autoStatMods}
@@ -609,9 +627,9 @@ export default memo(function LoadoutBuilder({
           <CompareLoadoutsDrawer
             compareSet={compareSet}
             selectedStore={selectedStore}
-            loadout={loadout}
+            loadout={resultLoadout}
             loadouts={loadouts}
-            lockedMods={modsToAssign}
+            lockedMods={result?.mods ?? modsToAssign}
             onClose={() => lbDispatch({ type: 'closeCompareDrawer' })}
           />
         )}
