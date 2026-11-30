@@ -7,6 +7,7 @@ import { mapToAvailableModCostVariant, plugCategoryHashToBucketHash } from 'app/
 import { fontModHashes, getFontBoost, getFontStat } from 'app/loadout/stats';
 import { mapValues, sumBy } from 'app/utils/collections';
 import { PlugCategoryHashes } from 'data/d2/generated-enums';
+import { partition } from 'es-toolkit';
 import { ProcessItem } from '../process-worker/types';
 import {
   ArmorBucketHash,
@@ -21,6 +22,13 @@ interface FontOption {
   mods: PluggableInventoryItemDefinition[];
   statBonuses: Partial<ArmorStats>;
   lastStackBonuses: Partial<ArmorStats>;
+}
+
+export function splitFontMods(mods: PluggableInventoryItemDefinition[], allowReplacement: boolean) {
+  const [required, replaceable] = allowReplacement
+    ? partition(mods, (mod) => getFontStat(mod.hash) === undefined)
+    : [mods, []];
+  return { required, replaceable };
 }
 
 /**

@@ -26,7 +26,7 @@ import {
 import { Loadout } from 'app/loadout/loadout-types';
 import { loadoutsSelector } from 'app/loadout/loadouts-selector';
 import { categorizeArmorMods } from 'app/loadout/mod-assignment-utils';
-import { getTotalModStatChanges } from 'app/loadout/stats';
+import { getFontStat, getTotalModStatChanges } from 'app/loadout/stats';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { searchFilterSelector } from 'app/search/items/item-search-filter';
 import { useSetSetting } from 'app/settings/hooks';
@@ -72,6 +72,7 @@ import { filterItems } from './item-filter';
 import { LoadoutBuilderAction, useLbState } from './loadout-builder-reducer';
 import { useLoVendorItems } from './loadout-builder-vendors';
 import { ProcessArmorSet } from './process-worker/types';
+import { splitFontMods } from './process/font-mod-options';
 import { useProcess } from './process/useProcess';
 import {
   ArmorBucketHashes,
@@ -139,6 +140,7 @@ export default memo(function LoadoutBuilder({
   const statConstraints = loadoutParameters.statConstraints!;
   const autoStatMods = Boolean(loadoutParameters.autoStatMods);
   const [autoFontMods, setAutoFontMods] = useState(false);
+  const [replaceFontMods, setReplaceFontMods] = useState(false);
   const includeRuntimeStatBenefits =
     autoFontMods || (loadoutParameters.includeRuntimeStatBenefits ?? true);
   const assumeArmorMasterwork = loadoutParameters.assumeArmorMasterwork;
@@ -170,19 +172,22 @@ export default memo(function LoadoutBuilder({
   );
 
   // The list of mod items that need to be assigned to armor items
-  const modsToAssign = useMemo(
+  const { required: modsToAssign, replaceable: replaceableFonts } = useMemo(
     () =>
-      resolvedMods
-        .filter(
-          (mod) =>
-            // If auto stat mods are enabled, ignore any saved stat mods
-            !(
-              autoStatMods &&
-              mod.resolvedMod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General
-            ),
-        )
-        .map((mod) => mod.resolvedMod),
-    [resolvedMods, autoStatMods],
+      splitFontMods(
+        resolvedMods
+          .filter(
+            (mod) =>
+              // If auto stat mods are enabled, ignore any saved stat mods
+              !(
+                autoStatMods &&
+                mod.resolvedMod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General
+              ),
+          )
+          .map((mod) => mod.resolvedMod),
+        autoFontMods && replaceFontMods,
+      ),
+    [resolvedMods, autoStatMods, autoFontMods, replaceFontMods],
   );
 
   const { vendorItems } = useLoVendorItems(selectedStoreId);
@@ -433,6 +438,13 @@ export default memo(function LoadoutBuilder({
         onAutoStatModsChanged={handleAutoStatModsChanged}
         autoFontMods={autoFontMods}
         onAutoFontModsChanged={setAutoFontMods}
+        replaceFontMods={replaceFontMods}
+        onReplaceFontModsChanged={
+          autoFontMods &&
+          resolvedMods.some(({ resolvedMod }) => getFontStat(resolvedMod.hash) !== undefined)
+            ? setReplaceFontMods
+            : undefined
+        }
       />
       <LoadoutEditSubclassSection
         loadout={loadout}
@@ -573,6 +585,7 @@ export default memo(function LoadoutBuilder({
             loadout={resultLoadout}
             sets={sortedSets}
             lockedMods={result.mods}
+            replaceableFonts={replaceableFonts}
             pinnedItems={pinnedItems}
             selectedStore={selectedStore}
             lbDispatch={lbDispatch}

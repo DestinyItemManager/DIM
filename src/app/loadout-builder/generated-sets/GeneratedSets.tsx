@@ -21,6 +21,7 @@ import GeneratedSet, { containerClass } from './GeneratedSet';
  */
 export default function GeneratedSets({
   lockedMods,
+  replaceableFonts,
   pinnedItems,
   selectedStore,
   sets,
@@ -39,6 +40,7 @@ export default function GeneratedSets({
   sets: readonly ArmorSet[];
   equippedHashes: Set<number>;
   lockedMods: PluggableInventoryItemDefinition[];
+  replaceableFonts: PluggableInventoryItemDefinition[];
   pinnedItems: PinnedItems;
   desiredStatRanges: DesiredStatRange[];
   referenceStatConstraints?: ResolvedStatConstraint[];
@@ -63,6 +65,7 @@ export default function GeneratedSets({
             set={sets[index]}
             selectedStore={selectedStore}
             lockedMods={lockedMods}
+            replaceableFonts={replaceableFonts}
             pinnedItems={pinnedItems}
             lbDispatch={lbDispatch}
             desiredStatRanges={desiredStatRanges}

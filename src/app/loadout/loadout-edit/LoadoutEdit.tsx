@@ -399,6 +399,8 @@ export function LoadoutEditModsSection({
   onAutoStatModsChanged,
   autoFontMods,
   onAutoFontModsChanged,
+  replaceFontMods,
+  onReplaceFontModsChanged,
 }: {
   loadout: Loadout;
   store: DimStore;
@@ -412,6 +414,8 @@ export function LoadoutEditModsSection({
   onAutoStatModsChanged?: (checked: boolean) => void;
   autoFontMods?: boolean;
   onAutoFontModsChanged?: (checked: boolean) => void;
+  replaceFontMods?: boolean;
+  onReplaceFontModsChanged?: (checked: boolean) => void;
 }) {
   const allItems = useSelector(allItemsSelector);
   const missingSockets = allItems.some((i) => i.missingSockets);
@@ -452,6 +456,8 @@ export function LoadoutEditModsSection({
         onAutoStatModsChanged={onAutoStatModsChanged}
         autoFontMods={autoFontMods}
         onAutoFontModsChanged={onAutoFontModsChanged}
+        replaceFontMods={replaceFontMods}
+        onReplaceFontModsChanged={onReplaceFontModsChanged}
         includeRuntimeStats={includeRuntimeStats}
         onIncludeRuntimeStatsChanged={
           !autoFontMods &&

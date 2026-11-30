@@ -75,6 +75,8 @@ export const LoadoutMods = memo(function LoadoutMods({
   onAutoStatModsChanged,
   autoFontMods,
   onAutoFontModsChanged,
+  replaceFontMods,
+  onReplaceFontModsChanged,
   onIncludeRuntimeStatsChanged,
 }: {
   loadout: Loadout;
@@ -93,6 +95,8 @@ export const LoadoutMods = memo(function LoadoutMods({
   onAutoStatModsChanged?: (checked: boolean) => void;
   autoFontMods?: boolean;
   onAutoFontModsChanged?: (checked: boolean) => void;
+  replaceFontMods?: boolean;
+  onReplaceFontModsChanged?: (checked: boolean) => void;
   onIncludeRuntimeStatsChanged?: (checked: boolean) => void;
 }) {
   const isPhonePortrait = useIsPhonePortrait();
@@ -220,6 +224,17 @@ export const LoadoutMods = memo(function LoadoutMods({
                   onChange={onAutoFontModsChanged}
                 >
                   {t('LoadoutBuilder.AutoFontMods')}
+                </CheckButton>
+              </PressTip>
+            )}
+            {onReplaceFontModsChanged && (
+              <PressTip tooltip={t('LoadoutBuilder.ReplaceFontModsDescription')}>
+                <CheckButton
+                  name="replaceFontMods"
+                  checked={Boolean(replaceFontMods)}
+                  onChange={onReplaceFontModsChanged}
+                >
+                  {t('LoadoutBuilder.ReplaceFontMods')}
                 </CheckButton>
               </PressTip>
             )}

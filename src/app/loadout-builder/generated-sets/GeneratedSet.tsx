@@ -42,6 +42,7 @@ export default memo(function GeneratedSet({
   set,
   selectedStore,
   lockedMods,
+  replaceableFonts,
   pinnedItems,
   desiredStatRanges,
   referenceStatConstraints,
@@ -57,6 +58,7 @@ export default memo(function GeneratedSet({
   set: ArmorSet;
   selectedStore: DimStore;
   lockedMods: PluggableInventoryItemDefinition[];
+  replaceableFonts: PluggableInventoryItemDefinition[];
   pinnedItems: PinnedItems;
   desiredStatRanges: DesiredStatRange[];
   referenceStatConstraints?: ResolvedStatConstraint[];
@@ -101,6 +103,16 @@ export default memo(function GeneratedSet({
     () => getFontStatChanges([...lockedMods, ...autoMods]),
     [lockedMods, autoMods],
   );
+  const originalFonts = useMemo(() => getFontStatChanges(replaceableFonts), [replaceableFonts]);
+  const fontModDifferences = replaceableFonts.length
+    ? armorStats.flatMap((hash) => {
+        const before = originalFonts[hash];
+        const after = fontStatChanges[hash];
+        const difference = (after?.count ?? 0) - (before?.count ?? 0);
+        const name = after?.name ?? before?.name;
+        return difference && name ? [{ hash, name, difference }] : [];
+      })
+    : [];
 
   // Assign the chosen mods to items so we can display them as if they were slotted
   const [itemModAssignments, unassignedMods, resultingItemEnergies] = useMemo(() => {
@@ -177,6 +189,17 @@ export default memo(function GeneratedSet({
         setBonusStatus={setBonusStatus}
         setBonusModWarning={set.armor.some((i) => getSetBonusModSocket(i))}
       />
+      {fontModDifferences.length > 0 && (
+        <div>
+          {fontModDifferences.map(({ hash, name, difference }) => (
+            <div key={hash}>
+              {difference > 0
+                ? t('LoadoutBuilder.FontModsAdded', { copies: difference, name })
+                : t('LoadoutBuilder.FontModsRemoved', { copies: -difference, name })}
+            </div>
+          ))}
+        </div>
+      )}
       <div className={styles.build}>
         <div className={styles.items}>
           {displayedItems.map((item) => (
