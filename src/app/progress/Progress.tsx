@@ -10,7 +10,7 @@ import {
 import { useLoadStores } from 'app/inventory/store/hooks';
 import { getCurrentStore, getStore } from 'app/inventory/stores-helpers';
 import { destiny2CoreSettingsSelector, useD2Definitions } from 'app/manifest/selectors';
-import { RAID_NODE } from 'app/search/d2-known-values';
+import { DUNGEON_NODE, RAID_NODE } from 'app/search/d2-known-values';
 import { querySelector, useIsPhonePortrait } from 'app/shell/selectors';
 import { compact } from 'app/utils/collections';
 import { usePageTitle } from 'app/utils/hooks';
@@ -88,7 +88,8 @@ export default function Progress({ account }: { account: DestinyAccount }) {
   const raidNode = defs.PresentationNode.get(RAID_NODE);
   const raidTitle = raidNode?.displayProperties.name;
 
-  const dungeonTitle = t('Progress.Dungeons');
+  const dungeonNode = defs.PresentationNode.get(DUNGEON_NODE);
+  const dungeonTitle = dungeonNode?.displayProperties.name;
   const hasCharacterActivities = Boolean(profileInfo.characterActivities?.data?.[selectedStore.id]);
 
   const eventCardHash = profileInfo.profile.data?.activeEventCardHash;
@@ -139,10 +140,11 @@ export default function Progress({ account }: { account: DestinyAccount }) {
     { id: 'Quests', title: t('Progress.Quests') },
     { id: 'Items', title: t('Progress.Items') },
     raidNode && { id: 'raids', title: raidTitle },
-    hasCharacterActivities && {
-      id: 'dungeons',
-      title: dungeonTitle,
-    },
+    dungeonNode &&
+      hasCharacterActivities && {
+        id: 'dungeons',
+        title: dungeonTitle,
+      },
   ]);
 
   return (
@@ -271,7 +273,7 @@ export default function Progress({ account }: { account: DestinyAccount }) {
             </section>
           )}
 
-          {hasCharacterActivities && (
+          {dungeonNode && hasCharacterActivities && (
             <section id="dungeons">
               <CollapsibleTitle title={dungeonTitle} sectionId="dungeons">
                 <div className="progress-row">

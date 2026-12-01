@@ -15,6 +15,8 @@ import * as styles from './RaidDisplay.m.scss';
 
 /**
  * Outer wrapper of Dungeon type
+ *
+ * Displays a dungeon with its weekly challenge status and difficulty details.
  */
 export function DungeonDisplay({
   displayProperties,
@@ -39,7 +41,7 @@ export function DungeonDisplay({
         <ObjectiveRow complete={complete} className={styles.questObjectives} boolean>
           <ObjectiveCheckbox completed={complete} />
           <ObjectiveProgress>
-            <ObjectiveDescription description={t('Progress.DungeonWeeklyChallenge')} />
+            <ObjectiveDescription description={t('Milestone.Weekly')} />
           </ObjectiveProgress>
         </ObjectiveRow>
 

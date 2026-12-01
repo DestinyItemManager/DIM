@@ -306,6 +306,7 @@ export const MILESTONE_QUEST_BUCKET = 1801258597;
 // PRESENTATION NODE KNOWN VALUES
 //
 
+export const DUNGEON_NODE = 2196753074; // PresentationNode "Dungeons"
 export const RAID_NODE = 4025982223; // PresentationNode "Raids"
 export const SHADER_NODE = 1516796296; // PresentationNode "Shaders"
 export const ARMOR_NODE = 1605042242; // PresentationNode "Armor"
