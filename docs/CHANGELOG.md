@@ -1,5 +1,8 @@
 ## Next
 
+* Perk and keyword searches are faster on large inventories.
+* Perk and keyword searches are faster on large inventories.
+
 ## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
 
 * The Tag column in the Organizer can now be clicked to change an item's tag.
