@@ -1,6 +1,7 @@
 import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
 import { tl } from 'app/i18next-t';
 import { DimItem, DimPlug } from 'app/inventory/item-types';
+import { DEFAULT_SHADER } from 'app/search/d2-known-values';
 import { quoteFilterString } from 'app/search/query-parser';
 import {
   matchText,
@@ -11,11 +12,57 @@ import {
 } from 'app/search/text-utils';
 import { filterMap } from 'app/utils/collections';
 import { isD1Item } from 'app/utils/item-utils';
-import { DestinyInventoryItemDefinition, TierType } from 'bungie-api-ts/destiny2';
+import {
+  DestinyInventoryItemDefinition,
+  DestinyItemSubType,
+  TierType,
+} from 'bungie-api-ts/destiny2';
 import { ItemCategoryHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
 import { memoize } from 'es-toolkit';
 import memoizeOne from 'memoize-one';
 import { ItemFilterDefinition } from '../item-filter-types';
+
+/** Is this inventory item definition a shader plug (including the default shader)? */
+export function isShaderPlug(
+  plugDef: DestinyInventoryItemDefinition | undefined,
+): plugDef is DestinyInventoryItemDefinition {
+  return Boolean(
+    plugDef &&
+    (plugDef.itemSubType === DestinyItemSubType.Shader ||
+      plugDef.plug?.plugCategoryHash === PlugCategoryHashes.Shader),
+  );
+}
+
+/** Is this inventory item definition a non-default applied shader plug? */
+export function isAppliedShaderPlug(
+  plugDef: DestinyInventoryItemDefinition | undefined,
+): plugDef is DestinyInventoryItemDefinition {
+  return isShaderPlug(plugDef) && plugDef.hash !== DEFAULT_SHADER;
+}
+
+/** Return all non-default shader plug definitions currently applied to an item. */
+export function getItemAppliedShaders(item: DimItem): DestinyInventoryItemDefinition[] {
+  if (!item.sockets) {
+    return [];
+  }
+  const shaders: DestinyInventoryItemDefinition[] = [];
+  for (const socket of item.sockets.allSockets) {
+    const plugDef = socket.plugged?.plugDef;
+    if (isAppliedShaderPlug(plugDef)) {
+      shaders.push(plugDef);
+    }
+  }
+  return shaders;
+}
+
+const getShaderNamesFromManifest = memoizeOne(
+  (allItems: { [hash: number]: DestinyInventoryItemDefinition }) =>
+    filterMap(Object.values(allItems), (item) =>
+      isAppliedShaderPlug(item) && item.plug?.plugCategoryHash === PlugCategoryHashes.Shader
+        ? item.displayProperties.name.toLowerCase() || undefined
+        : undefined,
+    ),
+);
 
 const interestingPlugTypes = new Set([PlugCategoryHashes.Frames, PlugCategoryHashes.Intrinsics]);
 const getPerkNamesFromManifest = memoizeOne(
@@ -167,6 +214,34 @@ const freeformFilters: ItemFilterDefinition[] = [
           testStringsFromDisplayPropertiesMap(test, item.talentGrid?.nodes, false)) ||
         testStringsFromAllSockets(test, item, d2Definitions, /* includeDescription */ false) ||
         testStringsFromSetBonuses(test, item, d2Definitions, /* includeDescription */ false);
+    },
+  },
+  {
+    keywords: 'shader',
+    description: tl('Filter.Shader'),
+    format: 'freeform',
+    destinyVersion: 2,
+    suggestionsGenerator: ({ d2Definitions, allItems }) => {
+      const shaderNames = new Set<string>();
+      // Favor shaders applied to items the user actually owns
+      if (allItems) {
+        for (const item of allItems) {
+          for (const shader of getItemAppliedShaders(item)) {
+            shaderNames.add(shader.displayProperties.name.toLowerCase());
+          }
+        }
+      }
+      if (d2Definitions) {
+        for (const shaderName of getShaderNamesFromManifest(d2Definitions.InventoryItem.getAll())) {
+          shaderNames.add(shaderName);
+        }
+      }
+      return ['shader:', ...Array.from(shaderNames, (s) => `shader:${quoteFilterString(s)}`)];
+    },
+    filter: ({ filterValue, language }) => {
+      const test = memoize(matchText(filterValue, language, false));
+      return (item) =>
+        getItemAppliedShaders(item).some((shader) => test(shader.displayProperties.name));
     },
   },
   {
