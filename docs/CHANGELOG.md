@@ -2,6 +2,7 @@
 
 * Perk and keyword searches are faster on large inventories.
 * Perk and keyword searches are faster on large inventories.
+* Settings dropdowns now have accessible names and can be focused by clicking their labels.
 
 ## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
 
