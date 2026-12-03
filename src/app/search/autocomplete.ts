@@ -6,7 +6,7 @@ import { filterDescriptionText } from './filter-description';
 import { canonicalFilterFormats } from './filter-types';
 import { lexer, makeCommentString, parseQuery, QueryLexerError } from './query-parser';
 import { FiltersMap, SearchConfig, Suggestion } from './search-config';
-import { plainString } from './text-utils';
+import { normalizeQuotes, plainString } from './text-utils';
 
 /** The autocompleter/dropdown will suggest different types of searches */
 export const enum SearchItemType {
@@ -411,6 +411,10 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
     if (freeformTerms.some((t) => typedPlain.startsWith(t))) {
       mustStartWith = typedSegments.shift()!;
       typedPlain = typedSegments.join(':');
+      const openingQuote = normalizeQuotes(typedPlain.charAt(0));
+      if (openingQuote === '"' || openingQuote === "'") {
+        typedPlain = typedPlain.slice(1);
+      }
     }
 
     // for most searches (non-string-based), if there's already a colon typed,

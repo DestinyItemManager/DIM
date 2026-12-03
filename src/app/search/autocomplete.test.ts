@@ -25,6 +25,22 @@ describe('autocompleteTermSuggestions', () => {
   const searchConfig = buildItemSearchConfig(2, 'en');
   const filterComplete = makeFilterComplete(searchConfig);
 
+  test.each([
+    ['exactperk:"onslau', 'exactperk:onslaught'],
+    ["exactperk:'onslau", 'exactperk:onslaught'],
+    ['exactperk:‘onslau', 'exactperk:onslaught'],
+    ['exactperk:"king’s ran', 'exactperk:"king’s ransom"'],
+  ])('completes a quoted perk prefix in %s', (query, expected) => {
+    const config = { ...searchConfig, suggestions: [{ rawText: expected, plainText: expected }] };
+    const suggestions = autocompleteTermSuggestions(
+      query,
+      query.length,
+      makeFilterComplete(config),
+      config,
+    );
+    expect(suggestions.map((suggestion) => suggestion.query.body)).toContain(expected);
+  });
+
   const cases: [query: string, expected: string][] = [
     ['is:haspower is:b', 'is:haspower is:bow'],
     ['(is:blue ju|n)', '(is:blue tag:junk)'],
