@@ -1,4 +1,5 @@
 import { DesiredStatRange, ResolvedStatConstraint } from 'app/loadout-builder/types';
+import { clamp } from 'es-toolkit';
 
 /**
  * Loadout Analysis (and the corresponding LO mode) sometimes are interested in
@@ -33,7 +34,7 @@ export function mergeStrictUpgradeStatConstraints(
     const maxStat = constraint.ignored ? 0 : constraint.maxStat;
     if (existingStatConstraint && !constraint.ignored) {
       const existingMinStat = existingStatConstraint.ignored ? 0 : existingStatConstraint.minStat;
-      const effectiveMinStat = Math.min(maxStat, existingMinStat);
+      const effectiveMinStat = clamp(existingMinStat, 0, maxStat);
       mergedConstraintsImplyStrictUpgrade ||= minStat > effectiveMinStat;
       return {
         statHash: constraint.statHash,
