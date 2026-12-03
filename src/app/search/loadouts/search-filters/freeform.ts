@@ -4,13 +4,16 @@ import { DimItem } from 'app/inventory/item-types';
 import { getHashtagsFromString } from 'app/inventory/note-hashtags';
 import { DimStore } from 'app/inventory/store-types';
 import { findItemForLoadout, getLight, getModsFromLoadout } from 'app/loadout-drawer/loadout-utils';
+import { UNSET_PLUG_HASH } from 'app/loadout/known-values';
 import { Loadout } from 'app/loadout/loadout-types';
+import { DEFAULT_SHADER } from 'app/search/d2-known-values';
+import { isAppliedShaderPlug, isShaderPlug } from 'app/search/items/search-filters/freeform';
 import { powerLevelByKeyword } from 'app/search/power-levels';
 import { matchText, plainString } from 'app/search/text-utils';
 import { compact, filterMap } from 'app/utils/collections';
 import { emptyArray } from 'app/utils/empty';
 import { isClassCompatible, itemCanBeEquippedByStoreId } from 'app/utils/item-utils';
-import { DamageType } from 'bungie-api-ts/destiny2';
+import { DamageType, DestinyInventoryItemDefinition } from 'bungie-api-ts/destiny2';
 import { BucketHashes } from 'data/d2/generated-enums';
 import { FilterDefinition } from '../../filter-types';
 import { quoteFilterString } from '../../query-parser';
@@ -41,6 +44,64 @@ function subclassFromLoadout(
 
 function isLoadoutCompatibleWithStore(loadout: Loadout, store: DimStore | undefined) {
   return !store || isClassCompatible(loadout.classType, store.classType);
+}
+
+/** Collect all non-default shaders applied to a loadout via fashion mods, socket overrides, or resolved items. */
+function getLoadoutAppliedShaders(
+  d2Definitions: D2ManifestDefinitions,
+  loadout: Loadout,
+  allItems: DimItem[] | undefined,
+  selectedLoadoutsStore: DimStore | undefined,
+): DestinyInventoryItemDefinition[] {
+  const shaders: DestinyInventoryItemDefinition[] = [];
+  const fashionShaderBuckets = new Set<number>();
+
+  for (const [bucketHash, modHashes] of Object.entries(loadout.parameters?.modsByBucket ?? {})) {
+    for (const modHash of modHashes) {
+      const def = d2Definitions.InventoryItem.getOptional(modHash);
+      if (isShaderPlug(def)) {
+        fashionShaderBuckets.add(Number(bucketHash));
+        if (def.hash !== DEFAULT_SHADER) {
+          shaders.push(def);
+        }
+      }
+    }
+  }
+
+  for (const loadoutItem of loadout.items) {
+    const resolvedItem = findItemForLoadout(
+      d2Definitions,
+      allItems ?? emptyArray(),
+      selectedLoadoutsStore?.id,
+      loadoutItem,
+    );
+    if (resolvedItem?.sockets) {
+      if (loadoutItem.equip && fashionShaderBuckets.has(resolvedItem.bucket.hash)) {
+        continue;
+      }
+      for (const socket of resolvedItem.sockets.allSockets) {
+        const overrideHash = loadoutItem.socketOverrides?.[socket.socketIndex];
+        const plugDef =
+          overrideHash && overrideHash !== UNSET_PLUG_HASH
+            ? d2Definitions.InventoryItem.getOptional(overrideHash)
+            : socket.plugged?.plugDef;
+        if (isAppliedShaderPlug(plugDef)) {
+          shaders.push(plugDef);
+        }
+      }
+    } else if (loadoutItem.socketOverrides) {
+      for (const overrideHash of Object.values(loadoutItem.socketOverrides)) {
+        if (overrideHash !== UNSET_PLUG_HASH) {
+          const plugDef = d2Definitions.InventoryItem.getOptional(overrideHash);
+          if (isAppliedShaderPlug(plugDef)) {
+            shaders.push(plugDef);
+          }
+        }
+      }
+    }
+  }
+
+  return shaders;
 }
 
 type EquippedItemBuckets = Record<string, DimItem[]>;
@@ -238,6 +299,49 @@ const freeformFilters: FilterDefinition<
             test(mod.resolvedMod.displayProperties.name),
           )
         );
+      };
+    },
+  },
+  {
+    keywords: 'shader',
+    description: tl('LoadoutFilter.Shader'),
+    format: 'freeform',
+    destinyVersion: 2,
+    suggestionsGenerator: ({ loadouts, allItems, d2Definitions, selectedLoadoutsStore }) => {
+      if (!loadouts || !d2Definitions) {
+        return ['shader:'];
+      }
+
+      return deduplicate([
+        'shader:',
+        ...loadouts.flatMap((loadout) => {
+          if (!isLoadoutCompatibleWithStore(loadout, selectedLoadoutsStore)) {
+            return;
+          }
+          return getLoadoutAppliedShaders(
+            d2Definitions,
+            loadout,
+            allItems,
+            selectedLoadoutsStore,
+          ).map(
+            (shader) => `shader:${quoteFilterString(shader.displayProperties.name.toLowerCase())}`,
+          );
+        }),
+      ]);
+    },
+    filter: ({ filterValue, language, allItems, d2Definitions, selectedLoadoutsStore }) => {
+      const test = matchText(filterValue, language, false);
+      return (loadout) => {
+        if (!d2Definitions || !isLoadoutCompatibleWithStore(loadout, selectedLoadoutsStore)) {
+          return false;
+        }
+
+        return getLoadoutAppliedShaders(
+          d2Definitions,
+          loadout,
+          allItems,
+          selectedLoadoutsStore,
+        ).some((shader) => test(shader.displayProperties.name));
       };
     },
   },

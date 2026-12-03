@@ -1,5 +1,15 @@
-import { ItemFilterDefinition } from './items/item-filter-types';
-import { rangeStringToComparator } from './search-filter';
+import { DimItem, DimSocket } from 'app/inventory/item-types';
+import { DestinyItemSubType } from 'bungie-api-ts/destiny2';
+import { BucketHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
+import { setupi18n } from 'testing/test-utils';
+import { DEFAULT_SHADER } from './d2-known-values';
+import { FilterContext, ItemFilterDefinition } from './items/item-filter-types';
+import { buildItemFiltersMap, buildItemSearchConfig } from './items/item-search-filter';
+import {
+  makeSearchFilterFactory,
+  parseAndValidateQuery,
+  rangeStringToComparator,
+} from './search-filter';
 import { allStatNames, searchableArmorStatNames } from './search-filter-values';
 import { generateSuggestionsForFilter } from './suggestions-generation';
 
@@ -93,4 +103,80 @@ describe('rangeStringToComparatorWithOverloads', () => {
       expect(fn(reference)).toBe(result);
     },
   );
+});
+
+describe('shader filter', () => {
+  beforeAll(setupi18n);
+
+  const filtersMap = buildItemFiltersMap(2);
+  const filterFactory = makeSearchFilterFactory({ filtersMap, language: 'en', suggestions: [] }, {
+    language: 'en',
+  } as FilterContext);
+
+  function makeShadedItem(
+    id: string,
+    shader?: { hash: number; name: string },
+    noSockets = false,
+  ): DimItem {
+    return {
+      id,
+      name: `Item ${id}`,
+      destinyVersion: 2,
+      bucket: { hash: BucketHashes.Helmet, inArmor: true },
+      sockets: noSockets
+        ? null
+        : {
+            allSockets: shader
+              ? [
+                  {
+                    socketIndex: 0,
+                    plugged: {
+                      plugDef: {
+                        hash: shader.hash,
+                        displayProperties: { name: shader.name, description: '' },
+                        itemSubType: DestinyItemSubType.Shader,
+                        plug: { plugCategoryHash: PlugCategoryHashes.Shader },
+                      },
+                    },
+                  } as DimSocket,
+                ]
+              : [],
+            categories: [],
+          },
+    } as unknown as DimItem;
+  }
+
+  const luminousVoidItem = makeShadedItem('1', { hash: 1001, name: 'Luminous Void' });
+  const superblackItem = makeShadedItem('2', { hash: 1002, name: 'Superblack' });
+  const unshadedItem = makeShadedItem('3', { hash: DEFAULT_SHADER, name: 'Default Shader' });
+  const noSocketItem = makeShadedItem('4', undefined, true);
+  const allItems = [luminousVoidItem, superblackItem, unshadedItem, noSocketItem];
+
+  const cases: [query: string, expectedIds: string[]][] = [
+    ['shader:"luminous void"', ['1']],
+    ['shader:"Luminous Void"', ['1']],
+    ['shader:luminous', ['1']],
+    ['shader:void', ['1']],
+    ['shader:superblack', ['2']],
+    ['shader:"calus\'s selected"', []],
+    ['shader:default', []],
+  ];
+
+  test('validates shader query syntax', () => {
+    expect(parseAndValidateQuery('shader:"luminous void"', filtersMap).valid).toBe(true);
+    expect(parseAndValidateQuery('shader:superblack', filtersMap).valid).toBe(true);
+  });
+
+  test.each(cases)('query %s matches item IDs %j', (query, expectedIds) => {
+    const matchedIds = allItems.filter(filterFactory(query)).map((i) => i.id);
+    expect(matchedIds).toEqual(expectedIds);
+  });
+
+  test('generates shader suggestions excluding default shader', () => {
+    const config = buildItemSearchConfig(2, 'en', { allItems });
+    const shaderSuggestions = config.suggestions
+      .map((s) => s.rawText)
+      .filter((s) => s.startsWith('shader:'));
+    expect(shaderSuggestions).toEqual(['shader:', 'shader:"luminous void"', 'shader:superblack']);
+  });
 });
