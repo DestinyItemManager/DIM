@@ -19,7 +19,12 @@ export default function SingleVendorSheet({
     <Sheet key={vendorHash} onClose={onClose} sheetClassName={styles.vendorSheet} allowClickThrough>
       <ClickOutsideRoot>
         <div className={styles.sheetContents}>
-          <SingleVendor account={account} characterId={characterId} vendorHash={vendorHash} />
+          <SingleVendor
+            account={account}
+            characterId={characterId}
+            vendorHash={vendorHash}
+            filterByClass
+          />
         </div>
       </ClickOutsideRoot>
     </Sheet>
