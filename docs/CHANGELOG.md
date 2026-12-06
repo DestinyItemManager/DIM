@@ -5,6 +5,7 @@
 * Settings dropdowns now have accessible names and can be focused by clicking their labels.
 * Subvendor popups such as Focused Decoding now show gear for the selected character’s class.
 * Added regression tests for Bungie sign-in state validation.
+* Fixed a false “Better stats available” warning for loadouts with negative stats.
 
 ## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
 
