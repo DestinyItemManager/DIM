@@ -7,6 +7,7 @@
 * Added regression tests for Bungie sign-in state validation.
 * Fixed a false “Better stats available” warning for loadouts with negative stats.
 * Quoted searches like `exactperk:"onslau` now suggest matching perks.
+* Add Dungeon weekly challenge info to Progress
 
 ## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
 
