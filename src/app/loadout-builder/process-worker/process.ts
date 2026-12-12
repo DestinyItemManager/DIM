@@ -106,7 +106,9 @@ export async function process(
 
   // Precompute stat arrays for each item in stat order
   const statsCache = new Map<ProcessItem, number[]>();
+  let hasAutoFonts = false;
   for (const item of ArmorBucketHashes.flatMap((h) => filteredItems[h])) {
+    hasAutoFonts ||= item.fonts !== undefined;
     statsCache.set(
       item,
       statOrder.map((statHash) => item.stats[statHash]),
@@ -1060,6 +1062,25 @@ export async function process(
               }
 
               const { bonusStats, mods } = optimalResult;
+              // An equivalent candidate with a free slot exists whenever an
+              // automatic Font can be dropped without falling below its cap.
+              if (
+                hasAutoFonts &&
+                armor.some(
+                  ({ fonts }) =>
+                    fonts &&
+                    statOrder.some((hash, index) => {
+                      const lastStack = fonts.lastStackBonuses[hash];
+                      return (
+                        lastStack !== undefined &&
+                        stats[index] + bonusStats[index] - lastStack >= maxStatConstraints[index]
+                      );
+                    }),
+                )
+              ) {
+                skipLowTier++;
+                continue;
+              }
               const finalStats = [
                 effectiveStats[0] + bonusStats[0],
                 effectiveStats[1] + bonusStats[1],
@@ -1106,6 +1127,11 @@ export async function process(
                 tuningMods[tuningSlot] = tuningVariants[variantIdx].modHash;
               }
               mods.push(...compact(tuningMods));
+              for (const item of armor) {
+                if (item.fonts) {
+                  mods.push(...item.fonts.modHashes);
+                }
+              }
 
               processStatistics.numValidSets++;
               // And now insert our set using the predicted total tier and numeric stat mix.
@@ -1190,6 +1216,11 @@ export async function process(
         legStats[i] +
         classItemStats[i] +
         (tuningDeltas !== undefined ? tuningDeltas[i] : 0);
+      if (hasAutoFonts) {
+        for (const item of armor) {
+          armorOnlyStats[statHash] -= item.fonts?.statBonuses[statHash] ?? 0;
+        }
+      }
     }
 
     if (strictUpgrades && !hasStrictUpgrade) {

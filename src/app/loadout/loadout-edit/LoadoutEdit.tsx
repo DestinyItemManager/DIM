@@ -397,6 +397,10 @@ export function LoadoutEditModsSection({
   showClearUnsetModsSetting,
   showModPlacementsButton,
   onAutoStatModsChanged,
+  autoFontMods,
+  onAutoFontModsChanged,
+  replaceFontMods,
+  onReplaceFontModsChanged,
 }: {
   loadout: Loadout;
   store: DimStore;
@@ -408,6 +412,10 @@ export function LoadoutEditModsSection({
   showClearUnsetModsSetting?: boolean;
   /** Show the auto stat mods checkbox if this is defined */
   onAutoStatModsChanged?: (checked: boolean) => void;
+  autoFontMods?: boolean;
+  onAutoFontModsChanged?: (checked: boolean) => void;
+  replaceFontMods?: boolean;
+  onReplaceFontModsChanged?: (checked: boolean) => void;
 }) {
   const allItems = useSelector(allItemsSelector);
   const missingSockets = allItems.some((i) => i.missingSockets);
@@ -446,9 +454,15 @@ export function LoadoutEditModsSection({
         hideShowModPlacements={!showModPlacementsButton}
         autoStatMods={autoStatMods}
         onAutoStatModsChanged={onAutoStatModsChanged}
+        autoFontMods={autoFontMods}
+        onAutoFontModsChanged={onAutoFontModsChanged}
+        replaceFontMods={replaceFontMods}
+        onReplaceFontModsChanged={onReplaceFontModsChanged}
         includeRuntimeStats={includeRuntimeStats}
         onIncludeRuntimeStatsChanged={
-          loadout.parameters?.mods && includesRuntimeStatMods(loadout.parameters.mods)
+          !autoFontMods &&
+          loadout.parameters?.mods &&
+          includesRuntimeStatMods(loadout.parameters.mods)
             ? handleIncludeRuntimeStats
             : undefined
         }

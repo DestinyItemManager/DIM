@@ -44,6 +44,13 @@ export interface ProcessItem {
    * to the ArmorSet.statMods list.
    */
   includedTuningMod?: number;
+  /** Optional slot-specific Fonts and their stat gain beyond the user-selected Fonts. */
+  fonts?: {
+    modHashes: number[];
+    statBonuses: Partial<ArmorStats>;
+    /** Stat points lost by removing the last automatically added Font for each stat. */
+    lastStackBonuses: Partial<ArmorStats>;
+  };
   /**
    * For exotics with a tuning socket: the candidate tuning mods and the item's
    * stats with each one plugged. A valid set has at most one exotic, so the

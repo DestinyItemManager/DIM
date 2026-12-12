@@ -58,7 +58,12 @@ export default function GeneratedSetButtons({
         <button
           type="button"
           className="dim-button"
-          onClick={() => lbDispatch({ type: 'openCompareDrawer', set, items })}
+          onClick={() =>
+            lbDispatch({
+              type: 'openCompareDrawer',
+              compareSet: { set, items, loadout: originalLoadout, lockedMods },
+            })
+          }
         >
           {t('LoadoutBuilder.CompareLoadout')}
         </button>
