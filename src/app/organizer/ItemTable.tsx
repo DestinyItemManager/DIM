@@ -353,14 +353,14 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
     const checked = e.target.checked;
     let changingIds = [item.id];
     if (shiftHeld && lastSelectedId.current) {
-      let startIndex = rows.findIndex((r) => r.item.id === lastSelectedId.current);
-      let endIndex = rows.findIndex((r) => r.item === item);
-      if (startIndex > endIndex) {
-        const tmp = startIndex;
-        startIndex = endIndex;
-        endIndex = tmp;
+      const anchorIndex = rows.findIndex((r) => r.item.id === lastSelectedId.current);
+      // Filtering can hide the previous selection. Start a new range at the clicked row.
+      if (anchorIndex !== -1) {
+        const clickedIndex = rows.findIndex((r) => r.item === item);
+        const start = Math.min(anchorIndex, clickedIndex);
+        const end = Math.max(anchorIndex, clickedIndex);
+        changingIds = rows.slice(start, end + 1).map((r) => r.item.id);
       }
-      changingIds = rows.slice(startIndex, endIndex + 1).map((r) => r.item.id);
     }
 
     if (checked) {
