@@ -27,7 +27,7 @@ Here are some tips to make sure your Pull Request (PR) can be merged smoothly:
 #### Manual Install
 
 * Install [Git](https://git-scm.com/downloads)
-* Install [NodeJS](https://nodejs.org/)
+* Install [NodeJS](https://nodejs.org/) (Node.js 24.9 or later is required. If you use nvm, run `nvm install` in the project folder to use `.nvmrc` file)
 * It is highly recommended to use [VSCode](https://code.visualstudio.com/) to work on DIM. When you open DIM in VSCode, accept the recommended plugins it suggests (find them manually by searching "@recommended" in the Extensions window).
 * On Windows, restart your system after installing everything.
 
