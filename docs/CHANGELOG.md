@@ -11,6 +11,7 @@
 * Improved Organizer performance when selecting large numbers of items.
 * Fixed an issue where a failed CSV import could still apply some tags and notes.
 * Fixed Shift-click selection in Organizer after filtering out the previously selected item.
+* Fixed an issue where valid loadout searches could fail to save or disappear from search history.
 
 ## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
 
