@@ -1,7 +1,10 @@
 import BreakerTypeIcon from 'app/dim-ui/BreakerTypeIcon';
+import BungieImage from 'app/dim-ui/BungieImage';
+import { t } from 'app/i18next-t';
 import { TOTAL_STAT_HASH } from 'app/search/d2-known-values';
 import { getD1QualityColor } from 'app/shell/formatters';
-import { isD1Item } from 'app/utils/item-utils';
+import { AppIcon, tunedStatIcon } from 'app/shell/icons';
+import { getArmor3TuningStat, isD1Item } from 'app/utils/item-utils';
 import { InventoryWishListRoll, toUiWishListRoll } from 'app/wishlists/wishlists';
 import clsx from 'clsx';
 import { BucketHashes } from 'data/d2/generated-enums';
@@ -88,12 +91,29 @@ export default function BadgeInfo({ item, isCapped, wishlistRoll }: Props) {
         </div>
       )}
       {summaryIcon}
+      {item.bucket.inArmor && item.tier === 5 && <Tuner item={item} />}
       {item.breakerType && <BreakerTypeIcon breakerType={item.breakerType} lightBackground />}
       {item.element && (
         <ElementIcon element={item.element} d1Badge={item.destinyVersion === 1} lightBackground />
       )}
       <span className={styles.badgeContent}>{badgeContent}</span>
     </div>
+  );
+}
+
+function Tuner({ item }: { item: DimItem }) {
+  const hash = getArmor3TuningStat(item);
+  const stat = item.stats?.find((s) => s.statHash === hash)?.displayProperties;
+  if (!stat?.icon) {
+    return null;
+  }
+
+  const label = t('Item.CanTune', { stat: stat.name });
+  return (
+    <span className={styles.tuner} title={label}>
+      <AppIcon icon={tunedStatIcon} />
+      <BungieImage src={stat.icon} alt={label} />
+    </span>
   );
 }
 

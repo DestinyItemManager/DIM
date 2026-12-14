@@ -27,6 +27,28 @@
   max-height: 100%;
 }
 
+.tuner {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+
+  svg {
+    width: 1.06em;
+    height: 1.06em;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
+
+  img {
+    width: 1.32em;
+    height: 1.32em;
+    filter: var(--theme-item-polaroid-invert) contrast(2.4);
+  }
+}
+
 .engram {
   width: fit-content;
   border-radius: 2px;
