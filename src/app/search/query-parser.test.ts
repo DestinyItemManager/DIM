@@ -210,6 +210,18 @@ test.each(canonicalize)('|%s| is canonically |%s|', (query, expectedCanonical) =
   expect(canonicalized).toEqual(expectedCanonical);
 });
 
+test.each([
+  'is:weapon "-4fr"',
+  'is:weapon -"is:locked"',
+  '"not" is:weapon',
+  '"/*text*/" is:weapon',
+  'is:weapon ""',
+])('canonicalizing %s keeps literal search terms intact', (query) => {
+  const original = parseQuery(query);
+  const recalled = parseQuery(canonicalizeQuery(original));
+  expect(stripIndexes(recalled)).toEqual(stripIndexes(original));
+});
+
 test.each(quotes)('|%s| quoting roundtrip', (str) => {
   const quoted = quoteFilterString(str);
   const ast = parseQuery(`name:${quoted}`);
