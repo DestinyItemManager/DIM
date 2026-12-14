@@ -9,6 +9,7 @@
 * Quoted searches like `exactperk:"onslau` now suggest matching perks.
 * Add Dungeon weekly challenge info to Progress
 * Improved Organizer performance when selecting large numbers of items.
+* Fixed an issue where a failed CSV import could still apply some tags and notes.
 
 ## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
 
