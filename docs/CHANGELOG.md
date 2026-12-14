@@ -1,5 +1,7 @@
 ## Next
 
+* Fixed an issue where the Progress page could show extra dungeons as completed.
+
 ## 8.154.0 <span class="changelog-date">(2026-12-14)</span>
 
 * Perk and keyword searches are faster on large inventories.
