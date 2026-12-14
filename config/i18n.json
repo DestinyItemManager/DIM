@@ -1088,7 +1088,8 @@
   },
   "Objectives": {
     "Complete": "Complete",
-    "Incomplete": "Incomplete"
+    "Incomplete": "Incomplete",
+    "Unavailable": "Unavailable"
   },
   "Organizer": {
     "Organizer": "Organizer",

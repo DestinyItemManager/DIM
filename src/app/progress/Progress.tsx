@@ -21,6 +21,7 @@ import { useSelector } from 'react-redux';
 import { DestinyAccount } from '../accounts/destiny-account';
 import CollapsibleTitle from '../dim-ui/CollapsibleTitle';
 import ErrorBoundary from '../dim-ui/ErrorBoundary';
+import { getDungeonCharacters } from './dungeon-info';
 import Dungeons from './Dungeons';
 import { Event, PresentationNodeChallenges } from './Event';
 import Milestones from './Milestones';
@@ -56,6 +57,7 @@ export default function Progress({ account }: { account: DestinyAccount }) {
   // TODO: search/filter by activity
   // TODO: dropdowns for searches (reward, activity)
 
+  const characters = stores.filter((s) => !s.isVault);
   const handleSwipe = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     // Velocity is in px/ms
     if (Math.abs(info.offset.x) < 10 || Math.abs(info.velocity.x) < 300) {
@@ -63,8 +65,6 @@ export default function Progress({ account }: { account: DestinyAccount }) {
     }
 
     const direction = -Math.sign(info.velocity.x);
-
-    const characters = stores.filter((s) => !s.isVault);
 
     const selectedStoreIndex = selectedStoreId
       ? characters.findIndex((s) => s.id === selectedStoreId)
@@ -90,7 +90,8 @@ export default function Progress({ account }: { account: DestinyAccount }) {
 
   const dungeonNode = defs.PresentationNode.get(DUNGEON_NODE);
   const dungeonTitle = dungeonNode?.displayProperties.name;
-  const hasCharacterActivities = Boolean(profileInfo.characterActivities?.data?.[selectedStore.id]);
+  const dungeonCharacters = getDungeonCharacters(characters, profileInfo);
+  const hasCharacterActivities = dungeonCharacters.some((c) => c.activities.length > 0);
 
   const eventCardHash = profileInfo.profile.data?.activeEventCardHash;
   const activeEventCard =
@@ -277,7 +278,11 @@ export default function Progress({ account }: { account: DestinyAccount }) {
             <section id="dungeons">
               <CollapsibleTitle title={dungeonTitle} sectionId="dungeons">
                 <div className="progress-row">
-                  <Dungeons store={selectedStore} profileInfo={profileInfo} />
+                  <Dungeons
+                    characters={dungeonCharacters}
+                    selectedCharacterId={selectedStore.id}
+                    profileInfo={profileInfo}
+                  />
                 </div>
               </CollapsibleTitle>
             </section>

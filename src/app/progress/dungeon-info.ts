@@ -1,11 +1,14 @@
 import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
+import { DimStore } from 'app/inventory/store-types';
 import { DUNGEON_ACTIVITY_TYPE_HASH } from 'app/search/d2-known-values';
+import { emptyArray } from 'app/utils/empty';
 import {
   DestinyActivity,
   DestinyActivityDefinition,
   DestinyDisplayPropertiesDefinition,
   DestinyProfileResponse,
 } from 'bungie-api-ts/destiny2';
+import { getCharacterActivities } from './selectors';
 
 const MILLISECONDS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -55,21 +58,51 @@ interface DungeonVariant {
   modifierHashes: number[];
 }
 
+export interface DungeonCharacter {
+  id: string;
+  label: string;
+  activities: readonly DestinyActivity[];
+}
+
+export interface DungeonCharacterProgress {
+  id: string;
+  label: string;
+  complete: boolean | undefined;
+}
+
 interface DungeonDetails {
   displayProperties: DestinyDisplayPropertiesDefinition;
-  complete: boolean;
+  progress: DungeonCharacterProgress[];
   variants: DungeonVariant[];
+}
+
+/** Match the picker order, numbering characters only when they share a class. */
+export function getDungeonCharacters(
+  characters: readonly Pick<DimStore, 'id' | 'classType' | 'className'>[],
+  profileInfo: DestinyProfileResponse,
+): DungeonCharacter[] {
+  return characters.map((character) => {
+    const sameClass = characters.filter((other) => other.classType === character.classType);
+    return {
+      id: character.id,
+      label:
+        sameClass.length === 1
+          ? character.className
+          : `${character.className} ${sameClass.indexOf(character) + 1}`,
+      activities:
+        getCharacterActivities(profileInfo, character.id)?.availableActivities ?? emptyArray(),
+    };
+  });
 }
 
 function getDungeonName(activityDef: DestinyActivityDefinition): string {
   return activityDef.originalDisplayProperties?.name || activityDef.displayProperties.name;
 }
 
-export function buildDungeonDetails(
+function weeklyChallengeComplete(
   baseActivityHash: number,
   activities: readonly DestinyActivity[],
-  defs: D2ManifestDefinitions,
-): DungeonDetails | undefined {
+): boolean | undefined {
   const baseActivity = activities.find(
     (activity) =>
       activity.activityHash === baseActivityHash &&
@@ -77,32 +110,43 @@ export function buildDungeonDetails(
       (activity.canLead || activity.canJoin),
   );
 
+  if (!baseActivity) {
+    return undefined;
+  }
+
+  // Bungie removes completed weekly challenges. Only infer a clear if the activity is available.
+  return (baseActivity.challenges ?? []).every(
+    ({ objective }) => !objective.visible || objective.complete,
+  );
+}
+
+/** Show weekly progress across characters, with modifiers for the selected character only. */
+export function buildDungeonDetails(
+  baseActivityHash: number,
+  characters: readonly DungeonCharacter[],
+  selectedCharacterId: string,
+  defs: D2ManifestDefinitions,
+): DungeonDetails | undefined {
   const baseActivityDef = defs.Activity.get(baseActivityHash);
   const dungeonMode = defs.ActivityMode.get(DUNGEON_ACTIVITY_TYPE_HASH);
-
-  if (
-    !baseActivity ||
-    baseActivityDef?.activityTypeHash !== DUNGEON_ACTIVITY_TYPE_HASH ||
-    !dungeonMode
-  ) {
+  if (baseActivityDef?.activityTypeHash !== DUNGEON_ACTIVITY_TYPE_HASH || !dungeonMode) {
     return undefined;
   }
 
   const dungeonName = getDungeonName(baseActivityDef);
-
-  if (!dungeonName) {
+  const progress = characters.map(({ id, label, activities }) => ({
+    id,
+    label,
+    complete: weeklyChallengeComplete(baseActivityHash, activities),
+  }));
+  if (!dungeonName || progress.every((character) => character.complete === undefined)) {
     return undefined;
   }
 
-  const activeObjectives = (baseActivity.challenges ?? [])
-    .map((challenge) => challenge.objective)
-    .filter((objective) => objective.visible);
-
-  // Bungie removes the weekly challenge after it is completed. Once we
-  // confirm a dungeon is featured, a missing challenge indicates that
-  // this character completed it.
-  const complete =
-    activeObjectives.length === 0 || activeObjectives.every((objective) => objective.complete);
+  const selectedIndex = progress.findIndex(
+    (character) => character.id === selectedCharacterId && character.complete !== undefined,
+  );
+  const activities = characters[selectedIndex]?.activities ?? emptyArray();
 
   const variants = activities.flatMap((activity): DungeonVariant[] => {
     if (!activity.isVisible || (!activity.canLead && !activity.canJoin)) {
@@ -144,7 +188,7 @@ export function buildDungeonDetails(
       ...dungeonMode.displayProperties,
       name: dungeonName,
     },
-    complete,
+    progress,
     variants,
   };
 }
