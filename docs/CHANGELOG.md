@@ -13,6 +13,7 @@
 * Fixed Shift-click selection in Organizer after filtering out the previously selected item.
 * Fixed an issue where valid loadout searches could fail to save or disappear from search history.
 * Fixed an issue where an extra closing parenthesis could cause part of a search to be ignored.
+* Fixed an issue where saving a search could change its results by removing necessary quotes.
 
 ## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
 
