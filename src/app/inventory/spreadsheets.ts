@@ -260,11 +260,10 @@ export function downloadCsvFiles(type: 'weapon' | 'armor' | 'ghost'): ThunkResul
 }
 
 interface CSVRow {
-  Loadouts: string;
-  Notes: string;
-  Tag: string;
-  Hash: string;
-  Id: string;
+  Notes?: string;
+  Tag?: string;
+  Hash?: string;
+  Id?: string;
 }
 
 export function importTagsNotesFromCsv(files: File[]): ThunkResult<number | undefined> {
@@ -274,65 +273,54 @@ export function importTagsNotesFromCsv(files: File[]): ThunkResult<number | unde
       return;
     }
 
-    let total = 0;
-
+    // Validate the entire batch before changing any tags or notes.
+    const changes: { itemId: string; tag?: TagValue; note: string }[] = [];
     for (const file of files) {
       const results = await new Promise<Papa.ParseResult<CSVRow>>((resolve, reject) =>
         Papa.parse(file, {
           header: true,
+          skipEmptyLines: 'greedy',
           complete: resolve,
           error: reject,
         }),
       );
-      if (
-        results.errors?.length &&
-        !results.errors.every((e) => e.code === 'TooManyFields' || e.code === 'TooFewFields')
-      ) {
-        throw new Error(results.errors[0].message);
+      // Optional columns (e.g. perks) can vary in number from row to row.
+      const error = results.errors.find(
+        (e) => e.code !== 'TooManyFields' && e.code !== 'TooFewFields',
+      );
+      if (error) {
+        throw new Error(error.message);
       }
-      const contents = results.data;
-
-      if (!contents?.length) {
+      if (!results.data.length) {
         throw new DimError('Csv.EmptyFile');
       }
 
-      const row = contents[0];
-      if (!('Id' in row) || !('Hash' in row) || !('Tag' in row) || !('Notes' in row)) {
-        throw new DimError('Csv.WrongFields');
-      }
-
-      dispatch(
-        setItemTagsBulk(
-          filterMap(contents, (row) => {
-            if ('Id' in row && 'Hash' in row) {
-              row.Tag = row.Tag.toLowerCase();
-              row.Id = row.Id.replace(/"/g, ''); // strip quotes from row.Id
-              return {
-                tag: row.Tag in tagConfig ? tagConfig[row.Tag as TagValue].type : undefined,
-                itemId: row.Id,
-              };
-            }
-          }),
-        ),
-      );
-
-      for (const row of contents) {
-        if ('Id' in row && 'Hash' in row) {
-          row.Tag = row.Tag.toLowerCase();
-          row.Id = row.Id.replace(/"/g, ''); // strip quotes from row.Id
-          dispatch(
-            setItemNote({
-              note: row.Notes.substring(0, maxLength),
-              itemId: row.Id,
-            }),
-          );
+      for (const row of results.data) {
+        // Exported IDs may contain literal quotes to preserve precision in spreadsheets.
+        const itemId = row.Id?.trim().replace(/^"(\d+)"$/, '$1');
+        if (
+          !itemId ||
+          !/^[1-9]\d*$/.test(itemId) ||
+          !row.Hash?.trim() ||
+          row.Tag === undefined ||
+          row.Notes === undefined
+        ) {
+          throw new DimError('Csv.WrongFields');
         }
+        const tag = row.Tag.toLowerCase();
+        changes.push({
+          itemId,
+          tag: tag in tagConfig ? tagConfig[tag as TagValue].type : undefined,
+          note: row.Notes.substring(0, maxLength),
+        });
       }
-
-      total += contents.length;
     }
 
-    return total;
+    dispatch(setItemTagsBulk(changes.map(({ itemId, tag }) => ({ itemId, tag }))));
+    for (const { itemId, note } of changes) {
+      dispatch(setItemNote({ itemId, note }));
+    }
+    return changes.length;
   };
 }
 
