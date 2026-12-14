@@ -166,6 +166,15 @@ test.each(cases)('parse |%s|', (query) => {
   expect(ast).toMatchSnapshot('ast');
 });
 
+test.each(['is:weapon) -is:locked', '(is:weapon or is:armor))', 'is:weapon -is:locked)'])(
+  'rejects %s instead of returning the part before the unmatched parenthesis',
+  (query) => {
+    const ast = parseQuery(query);
+    expect(ast.op).toBe('noop');
+    expect(ast.error).toBeInstanceOf(Error);
+  },
+);
+
 test.each(equivalentSearches)('|%s| is equivalent to |%s|', (firstQuery, secondQuery) => {
   const firstAST = parseQuery(firstQuery);
   const secondAST = parseQuery(secondQuery);

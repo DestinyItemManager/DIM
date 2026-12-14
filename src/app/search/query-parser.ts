@@ -288,11 +288,15 @@ export function parseQuery(query: string): QueryAST {
     if (!tokens.peek()) {
       return { op: 'noop', startIndex: 0, length: 0 };
     }
+    const ast = parse(tokens);
+    // A group consumes its own closing parenthesis. Any left here would hide the rest of the query.
+    if (tokens.peek()?.type === ')') {
+      throw new Error('Unmatched closing parenthesis');
+    }
+    return ast;
   } catch (e) {
     return { op: 'noop', error: convertToError(e), startIndex: 0, length: 0 };
   }
-  const ast = parse(tokens);
-  return ast;
 }
 
 function isSameOp<T extends 'and' | 'or'>(binOp: T, op: QueryAST): op is AndOp | OrOp {
