@@ -9,7 +9,6 @@ interface CssExports {
   'fullstack': string;
   'masterwork': string;
   'quality': string;
-  'tuner': string;
 }
 export const cssExports: CssExports;
 export = cssExports;
