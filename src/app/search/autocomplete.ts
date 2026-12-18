@@ -225,7 +225,7 @@ export function filterSortRecentSearches(query: string, recentSearches: Search[]
 const caretEndRegex = /[\s)]|$/;
 
 /**
- * Find the position of the last "incomplete" filter segment of the query before the caretIndex.
+ * Find the positions of the "incomplete" filter segments of the query before the caretIndex.
  *
  * For example, given the query (with the caret at |):
  * name:foo bar| baz
