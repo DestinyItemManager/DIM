@@ -24,3 +24,5 @@ eslint.results.json
 /sonda-report.html
 sonda-report/
 .claude/
+/playwright-report
+/test-results

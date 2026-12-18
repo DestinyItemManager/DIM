@@ -467,4 +467,11 @@ export default tseslint.config(
       'no-restricted-imports': 'off',
     },
   },
+  {
+    name: 'e2e',
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-console': 'off',
+    },
+  },
 );

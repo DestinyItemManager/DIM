@@ -15,6 +15,8 @@ export default {
   verbose: true,
   testTimeout: 60000,
   roots: ['<rootDir>'],
+  // Only look in src: the Playwright tests in e2e/ are run separately with `pnpm test:e2e`
+  testMatch: ['<rootDir>/src/**/?(*.)+(spec|test).[jt]s?(x)'],
   extensionsToTreatAsEsm: ['.ts', '.tsx', '.mts'],
   modulePaths: tsconfig.compilerOptions.baseUrl ? [tsconfig.compilerOptions.baseUrl] : [],
   moduleNameMapper: {

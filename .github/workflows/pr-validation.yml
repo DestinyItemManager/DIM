@@ -58,6 +58,56 @@ jobs:
           path: junit.xml
           retention-days: 7
 
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Inline setup - required for fork PR compatibility
+      - uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+
+      # Restore only: the test job saves the manifest cache, and we don't want
+      # two jobs racing to save the same key.
+      - name: Restore Manifest
+        uses: actions/cache/restore@v6
+        with:
+          path: manifest-cache
+          key: destiny-manifest-${{ github.run_number }}
+          restore-keys: |
+            destiny-manifest-
+
+      - name: Download manifest
+        run: bash build/download-manifest.sh
+
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Typecheck e2e tests
+        run: pnpm exec tsc --noEmit -p e2e
+
+      - name: Run e2e tests
+        run: pnpm test:e2e
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
