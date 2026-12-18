@@ -319,6 +319,9 @@ export type Token = {
   | { type: 'comment'; content: string }
 );
 
+/** A filter token. Bare words (and quoted strings) have the keyword `keyword`. */
+export type FilterToken = Extract<Token, { type: 'filter' }>;
+
 // Parens: `(` can be followed by whitespace, while `)` can be preceded by it
 const parens = /(\(\s*|\s*\))/y;
 // A `-` followed by any amount of whitespace is the same as "not"

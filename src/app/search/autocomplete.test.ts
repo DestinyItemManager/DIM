@@ -3,10 +3,9 @@ import {
   autocompleteTermSuggestions,
   filterSortRecentSearches,
   makeFilterComplete,
-  PartialTerm,
 } from './autocomplete';
 import { buildItemSearchConfig } from './items/item-search-filter';
-import { lexer, quoteFilterString } from './query-parser';
+import { FilterToken, lexer, quoteFilterString } from './query-parser';
 
 /**
  * Given a string like "foo ba|r", find where the "|" is and remove it,
@@ -161,7 +160,10 @@ describe('autocompleteTermSuggestions', () => {
   ];
 
   // Mocked out filterComplete function that only knows item names
-  const filterCompleteMock = ({ keyword = 'name', args }: PartialTerm) => {
+  const filterCompleteMock = ({ keyword, args }: Pick<FilterToken, 'keyword' | 'args'>) => {
+    if (keyword === 'keyword') {
+      keyword = 'name';
+    }
     const result = itemNames.find((i) => i.includes(args));
     return result ? [`${keyword}:${quoteFilterString(result)}`] : [];
   };
@@ -273,19 +275,19 @@ describe('filterComplete', () => {
   const searchConfig = buildItemSearchConfig(2, 'en');
   const filterComplete = makeFilterComplete(searchConfig);
 
-  // Parse a term the way the autocompleter would
-  function parseTerm(term: string): PartialTerm {
+  // Lex a term the way the autocompleter would
+  function lexTerm(term: string): FilterToken {
     const [token] = lexer(term, { allowIncomplete: true });
     if (token?.type !== 'filter') {
       throw new Error(`Not a filter: ${term}`);
     }
-    return { keyword: token.keyword === 'keyword' ? undefined : token.keyword, args: token.args };
+    return token;
   }
 
   const terms = ['is:b', 'is:gun', 'jun', 'sni', 'stat:mob', 'stat', 'stat:', 'ote'];
 
   test.each(terms)('autocomplete terms for |%s|', (term) => {
-    const candidates = filterComplete(parseTerm(term));
+    const candidates = filterComplete(lexTerm(term));
     expect(candidates).toMatchSnapshot();
   });
 });

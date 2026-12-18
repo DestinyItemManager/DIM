@@ -4,7 +4,7 @@ import { chainComparator, compareBy, reverseComparator } from 'app/utils/compara
 import { ArmoryEntry, getArmorySuggestions } from './armory-search';
 import { filterDescriptionText } from './filter-description';
 import { canonicalFilterFormats } from './filter-types';
-import { lexer, makeCommentString, parseQuery, Token } from './query-parser';
+import { FilterToken, lexer, makeCommentString, parseQuery } from './query-parser';
 import { FiltersMap, SearchConfig, Suggestion } from './search-config';
 import { normalizeQuotes, plainString } from './text-utils';
 
@@ -224,22 +224,6 @@ export function filterSortRecentSearches(query: string, recentSearches: Search[]
 
 const caretEndRegex = /[\s)]|$/;
 
-/** A partially typed filter: `name:"arctic ha` => { keyword: 'name', args: 'arctic ha' } */
-export interface PartialTerm {
-  /** The filter name, or undefined for bare words */
-  keyword?: string;
-  /** The filter's value, unquoted */
-  args: string;
-}
-
-/** Convert a lexer filter token to a term */
-function tokenTerm(token: Token & { type: 'filter' }): PartialTerm {
-  return {
-    keyword: token.keyword === 'keyword' ? undefined : token.keyword,
-    args: token.args,
-  };
-}
-
 /**
  * Find the terms that could be being typed at the end of `queryUpToCaret`,
  * longest first. Freeform values can contain spaces, so a term can start at an
@@ -249,8 +233,8 @@ function tokenTerm(token: Token & { type: 'filter' }): PartialTerm {
 function findTerms<I, FilterCtx, SuggestionsCtx>(
   queryUpToCaret: string,
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
-): (PartialTerm & { startIndex: number })[] {
-  let firstTokens: (Token & { type: 'filter' })[] = [];
+): FilterToken[] {
+  let firstTokens: FilterToken[] = [];
   let extendable = false;
   try {
     for (const token of lexer(queryUpToCaret, { allowIncomplete: true })) {
@@ -290,11 +274,11 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
 
   // A multi-word term's value is its first token's value plus the rest of the text
   const normalized = normalizeQuotes(queryUpToCaret.toLowerCase());
-  return firstTokens.map((token) => {
-    const term = tokenTerm(token);
-    term.args += normalized.slice(token.startIndex + token.length);
-    return { ...term, startIndex: token.startIndex };
-  });
+  return firstTokens.map((token) => ({
+    ...token,
+    args: token.args + normalized.slice(token.startIndex + token.length),
+    length: normalized.length - token.startIndex,
+  }));
 }
 
 /**
@@ -304,7 +288,7 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
 export function autocompleteTermSuggestions<I, FilterCtx, SuggestionsCtx>(
   query: string,
   caretIndex: number,
-  filterComplete: (term: PartialTerm) => string[],
+  filterComplete: (term: Pick<FilterToken, 'keyword' | 'args'>) => string[],
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): SearchItem[] {
   if (!query) {
@@ -359,17 +343,17 @@ function findFilter<I, FilterCtx, SuggestionsCtx>(
   return filterName === 'is' ? filtersMap.isFilters[filterValue] : filtersMap.kvFilters[filterName];
 }
 
-/** Lex a suggestion like `name:"arctic haze"` into a term */
-function suggestionTerm(text: string): PartialTerm {
+/** Lex a suggestion like `name:"arctic haze"` into its filter name and value */
+function lexSuggestion(text: string): Pick<FilterToken, 'keyword' | 'args'> {
   try {
     const token = lexer(text, { allowIncomplete: true }).next().value;
     if (token?.type === 'filter') {
-      return tokenTerm(token);
+      return token;
     }
   } catch {
     // Not a valid filter, just match it as text
   }
-  return { args: text };
+  return { keyword: 'keyword', args: text };
 }
 
 /** Don't match `is:b` in the middle of `is:craftable`, but do match `is:gun` in `is:shotgun`. */
@@ -397,15 +381,16 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       }
     }
   }
-  const suggestions = searchConfig.suggestions.map((suggestion) => ({
-    suggestion,
-    ...suggestionTerm(suggestion.plainText),
-  }));
+  const suggestions = searchConfig.suggestions.map((suggestion) => {
+    const { keyword, args } = lexSuggestion(suggestion.plainText);
+    return { suggestion, keyword, args };
+  });
 
   // TODO: also search filter descriptions
-  return (typedTerm: PartialTerm): string[] => {
+  return (typedTerm: Pick<FilterToken, 'keyword' | 'args'>): string[] => {
     const term = { ...typedTerm, args: plainString(typedTerm.args, searchConfig.language) };
-    const typedPlain = term.keyword !== undefined ? `${term.keyword}:${term.args}` : term.args;
+    const bareWord = term.keyword === 'keyword';
+    const typedPlain = bareWord ? term.args : `${term.keyword}:${term.args}`;
     if (!typedPlain) {
       return [];
     }
@@ -427,25 +412,21 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       }
       // Once a filter name has been typed, only match within that filter's values,
       // so "stat:" doesn't match "basestat:". Otherwise match anywhere.
-      if (term.keyword !== undefined && keyword !== term.keyword) {
+      if (!bareWord && keyword !== term.keyword) {
         continue;
       }
-      const haystack = term.keyword !== undefined ? args : suggestion.plainText;
+      const haystack = bareWord ? suggestion.plainText : args;
       const index = haystack.indexOf(term.args);
-      if (
-        index === 0 ||
-        (index > 0 && (term.keyword === undefined || term.args.length >= minMidValueMatchLength))
-      ) {
+      if (index === 0 || (index > 0 && (bareWord || term.args.length >= minMidValueMatchLength))) {
         candidates.push({
           suggestion,
-          matchedStart:
-            index === 0 || (term.keyword === undefined && index === haystack.indexOf(':') + 1),
+          matchedStart: index === 0 || (bareWord && index === haystack.indexOf(':') + 1),
           remaining: haystack.length - index - term.args.length,
         });
       }
     }
 
-    const multiqueryTerms = term.keyword !== undefined && multiqueryTermsLookup[term.keyword];
+    const multiqueryTerms = multiqueryTermsLookup[term.keyword];
     if (multiqueryTerms) {
       // Complete the term after the last +, or offer to append another one
       const segments = term.args.split('+');
