@@ -59,6 +59,10 @@ describe('autocompleteTermSuggestions', () => {
     // A complete, non-freeform filter doesn't run on into the next word
     ['dupe:stats shot', 'dupe:stats is:shotgun'],
     ['(dupe:stats sho|)', '(dupe:stats is:shotgun)'],
+    ['dupe:stats shotg', 'dupe:stats is:shotgun'],
+    ['dupe:perks shotg', 'dupe:perks is:shotgun'],
+    ['dupe:stats+perks shotg', 'dupe:stats+perks is:shotgun'],
+    ['is:dupe shotg', 'is:dupe is:shotgun'],
     ['perkname:fate is:b', 'perkname:fate is:bow'],
     ['arctic is:b', 'arctic is:bow'],
     // Multiquery filters
