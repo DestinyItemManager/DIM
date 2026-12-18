@@ -236,7 +236,7 @@ const caretEndRegex = /[\s)]|$/;
 function findTerms<I, FilterCtx, SuggestionsCtx>(
   queryUpToCaret: string,
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
-): FilterToken[] {
+): Pick<FilterToken, 'startIndex' | 'keyword' | 'args'>[] {
   // Find the indexes where any incomplete filter starts. For example if the query is:
   // name:"foo" bar baz
   // then the open keywords are "bar baz" and "baz"
@@ -288,7 +288,8 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
   // A multi-word term's value is its first token's value plus the rest of the text
   const normalized = normalizeQuotes(queryUpToCaret.toLowerCase());
   return firstTokens.map((token) => ({
-    ...token,
+    startIndex: token.startIndex,
+    keyword: token.keyword,
     args: token.args + normalized.slice(token.startIndex + token.length),
   }));
 }
@@ -300,7 +301,7 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
 export function autocompleteTermSuggestions<I, FilterCtx, SuggestionsCtx>(
   query: string,
   caretIndex: number,
-  filterComplete: (term: FilterToken) => string[],
+  filterComplete: (term: Pick<FilterToken, 'keyword' | 'args'>) => string[],
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): SearchItem[] {
   if (!query) {
@@ -401,7 +402,7 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
   });
 
   // TODO: also search filter descriptions
-  return (typedTerm: FilterToken): string[] => {
+  return (typedTerm: Pick<FilterToken, 'keyword' | 'args'>): string[] => {
     const term = { ...typedTerm, args: plainString(typedTerm.args, searchConfig.language) };
     const bareWord = term.keyword === 'keyword';
     const typedPlain = bareWord ? term.args : `${term.keyword}:${term.args}`;
