@@ -303,7 +303,17 @@ function isSameOp<T extends 'and' | 'or'>(binOp: T, op: QueryAST): op is AndOp |
 
 // Lexer token types
 type NoArgTokenType = '(' | ')' | 'not' | 'or' | 'and' | 'implicit_and';
-export type Token = { startIndex: number; length: number; quoted?: boolean } & (
+export type Token = {
+  startIndex: number;
+  length: number;
+  quoted?: boolean;
+  /**
+   * Only produced when lexing with `allowIncomplete`: this token is cut off by
+   * the end of the input (e.g. unterminated quotes, or a filter name with no
+   * arguments yet).
+   */
+  incomplete?: boolean;
+} & (
   | { type: NoArgTokenType }
   | { type: 'filter'; keyword: string; args: string }
   | { type: 'comment'; content: string }
@@ -356,8 +366,15 @@ export class QueryLexerOpenQuotesError extends QueryLexerError {
  *
  * Example: "is:blue -is:maxpower" turns into:
  * ["filter", "is", "blue"], ["implicit_and"], ["not"], ["filter", "is", "maxpower"]
+ *
+ * With `allowIncomplete`, a filter that is cut off by the end of the input (as
+ * it would be while the user is still typing it, e.g. `name:"arctic ha` or
+ * `memento:`) is yielded as a token marked `incomplete` instead of throwing.
  */
-export function* lexer(query: string): Generator<Token> {
+export function* lexer(
+  query: string,
+  { allowIncomplete = false }: { allowIncomplete?: boolean } = {},
+): Generator<Token> {
   query = query.toLowerCase();
   query = normalizeQuotes(query);
 
@@ -397,6 +414,9 @@ export function* lexer(query: string): Generator<Token> {
     return undefined;
   };
 
+  /** Set when consumeString hits the end of input in allowIncomplete mode. */
+  let unterminated = false;
+
   /**
    * Consume and return the contents of a quoted string.
    */
@@ -433,6 +453,10 @@ export function* lexer(query: string): Generator<Token> {
       }
     }
 
+    if (allowIncomplete) {
+      unterminated = true;
+      return str;
+    }
     throw new QueryLexerOpenQuotesError(
       `Unterminated quotes: |${query.slice(initial)}| ${initial}`,
       initial,
@@ -457,6 +481,7 @@ export function* lexer(query: string): Generator<Token> {
         keyword: 'keyword',
         args: quotedString,
         quoted: true,
+        incomplete: unterminated || undefined,
       };
     } else if (extract(negation) !== undefined) {
       // minus sign is the same as "not"
@@ -493,6 +518,9 @@ export function* lexer(query: string): Generator<Token> {
         }
       } else if ((match = extract(filterArgs)) !== undefined) {
         args = match;
+      } else if (allowIncomplete && i === query.length) {
+        args = '';
+        unterminated = true;
       } else {
         throw new QueryLexerError(
           `missing keyword arguments for ${keyword}`,
@@ -508,6 +536,7 @@ export function* lexer(query: string): Generator<Token> {
         keyword,
         args,
         quoted,
+        incomplete: unterminated || undefined,
       };
     } else if ((match = extract(bareWords)) !== undefined) {
       // bare words that aren't keywords are effectively "keyword" type filters

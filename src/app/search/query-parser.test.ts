@@ -210,3 +210,32 @@ test.each(quotes)('|%s| quoting roundtrip', (str) => {
     throw new Error(`Failed: ${quoted}`);
   }
 });
+
+// With allowIncomplete, a filter cut off by the end of the input is returned as
+// an incomplete token rather than throwing.
+const incompleteCases: [query: string, lastToken: Partial<Token> | 'throws'][] = [
+  ['name:"arctic ha', { keyword: 'name', args: 'arctic ha', quoted: true, incomplete: true }],
+  ['"arctic ha', { keyword: 'keyword', args: 'arctic ha', quoted: true, incomplete: true }],
+  ['memento:', { keyword: 'memento', args: '', incomplete: true }],
+  ['is:bow name:', { keyword: 'name', args: '', incomplete: true }],
+  [
+    'name:"arctic haze"',
+    { keyword: 'name', args: 'arctic haze', quoted: true, incomplete: undefined },
+  ],
+  ['is:bow', { keyword: 'is', args: 'bow', incomplete: undefined }],
+  // Only the end of the input can be incomplete
+  ['name: foo', 'throws'],
+];
+
+test.each(incompleteCases)('lex incomplete |%s|', (query, lastToken) => {
+  const lex = () => [...lexer(query, { allowIncomplete: true })];
+  if (lastToken === 'throws') {
+    expect(lex).toThrow();
+    return;
+  }
+  expect(lex().at(-1)).toMatchObject(lastToken);
+  // Without the option, incomplete input still fails
+  if (lastToken.incomplete) {
+    expect(() => [...lexer(query)]).toThrow();
+  }
+});

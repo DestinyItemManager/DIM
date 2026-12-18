@@ -2,6 +2,7 @@ import { Search, SearchType } from '@destinyitemmanager/dim-api-types';
 import {
   autocompleteTermSuggestions,
   filterSortRecentSearches,
+  findTermStarts,
   makeFilterComplete,
 } from './autocomplete';
 import { buildItemSearchConfig } from './items/item-search-filter';
@@ -33,7 +34,24 @@ describe('autocompleteTermSuggestions', () => {
     ['not(', 'Expected failure'],
     ['memento:', 'memento:any'],
     ['foo memento:', 'foo memento:any'],
+    // Search within the value once a filter name has been typed
+    ['is:gun', 'is:shotgun'],
+    ['stat:rpm:>', 'stat:rpm:>='],
+    ['stat:rpm:<', 'stat:rpm:<='],
+    ['tag:ju', 'tag:junk'],
+    ['-is:b', '-is:bow'],
+    ['is:weapon or is:b', 'is:weapon or is:bow'],
+    // A complete, non-freeform filter doesn't run on into the next word
     ['dupe:stats shot', 'dupe:stats is:shotgun'],
+    ['(dupe:stats sho|)', '(dupe:stats is:shotgun)'],
+    ['perkname:fate is:b', 'perkname:fate is:bow'],
+    ['arctic is:b', 'arctic is:bow'],
+    // Multiquery filters
+    ['dupe:st', 'dupe:stats'],
+    ['dupe:stats', 'dupe:stats+item'],
+    ['dupe:stats+', 'dupe:stats+item'],
+    ['dupe:stats+per', 'dupe:stats+perks'],
+    ['dupe:stats+per is:b', 'dupe:stats+per is:bow'],
   ];
 
   const plainStringCases: [query: string, mockCandidate: string][] = [['jotu', 'jötunn']];
@@ -83,10 +101,11 @@ describe('autocompleteTermSuggestions', () => {
     ['toil and trou', 'name:"toil and trouble"'],
     ['perkname:"fate of', 'perkname:"fate of all fools"'],
     ['perkname:fate of', 'perkname:"fate of all fools"'],
-    // Expected (or at least not yet supported) failures:
     ['rare curio or arctic haz', 'rare curio or name:"arctic haze"'],
-    ['name:heritage arctic haze', 'name:heritage name:"arctic haze"'], // this actually works in the app but relies on the full manifest
+    ['name:heritage arctic haze', 'name:heritage name:"arctic haze"'],
     ['adept pali', 'adept name:"the palindrome"'],
+    ['is:arc toil and tr', 'is:arc name:"toil and trouble"'],
+    ['dupe:stats arctic haz', 'dupe:stats name:"arctic haze"'],
   ];
 
   // Item names the autocompleter should know about for the above multiWordCases to complete
@@ -137,6 +156,42 @@ describe('autocompleteTermSuggestions', () => {
       expect(candidates[0]?.query.body).toBe(expected);
     },
   );
+});
+
+describe('findTermStarts', () => {
+  const searchConfig = buildItemSearchConfig(2, 'en');
+
+  // The terms the autocompleter will try to complete for a query, longest first
+  const cases: [query: string, expectedTerms: string[]][] = [
+    ['shot', ['shot']],
+    ['arctic haz', ['arctic haz', 'haz']],
+    ['toil and trou', ['toil and trou', 'trou']],
+    ['is:weapon arctic haz', ['arctic haz', 'haz']],
+    ['perkname:fate of', ['perkname:fate of', 'of']],
+    ['name:heritage arctic haze', ['name:heritage arctic haze', 'arctic haze', 'haze']],
+    // Incomplete quotes are the whole term
+    ['name:"arctic haz', ['name:"arctic haz']],
+    ['is:bow "arctic haz', ['"arctic haz']],
+    // Filters waiting on a value
+    ['memento:', ['memento:']],
+    ['foo memento:', ['memento:']],
+    // Non-freeform filters can't be extended by following words, nor can freeform ones extend into a filter
+    ['dupe:stats shot', ['shot']],
+    ['is:arc toil', ['toil']],
+    ['arctic is:b', ['is:b']],
+    ['perkname:fate is:b', ['is:b']],
+    // Completed quotes and groups end a term
+    ['"rare curio" arctic', ['arctic']],
+    ['name:"arctic haze"', []],
+    ['(is:bow)', []],
+    ['(is:bow sho', ['sho']],
+    ['is:bow -is:v', ['is:v']],
+  ];
+
+  test.each(cases)('terms for |%s|', (query, expectedTerms) => {
+    const starts = findTermStarts(query, searchConfig);
+    expect(starts.map((i) => query.slice(i))).toEqual(expectedTerms);
+  });
 });
 
 describe('filterSortRecentSearches', () => {
@@ -231,7 +286,16 @@ describe('filterComplete', () => {
   const searchConfig = buildItemSearchConfig(2, 'en');
   const filterComplete = makeFilterComplete(searchConfig);
 
-  const terms = [['is:b'], ['jun'], ['sni'], ['stat:mob'], ['stat'], ['stat:'], ['ote']];
+  const terms = [
+    ['is:b'],
+    ['is:gun'],
+    ['jun'],
+    ['sni'],
+    ['stat:mob'],
+    ['stat'],
+    ['stat:'],
+    ['ote'],
+  ];
 
   test.each(terms)('autocomplete terms for |%s|', (term) => {
     const candidates = filterComplete(term);
