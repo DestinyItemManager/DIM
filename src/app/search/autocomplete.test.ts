@@ -5,7 +5,7 @@ import {
   makeFilterComplete,
 } from './autocomplete';
 import { buildItemSearchConfig } from './items/item-search-filter';
-import { quoteFilterString } from './query-parser';
+import { FilterToken, lexer, quoteFilterString } from './query-parser';
 
 /**
  * Given a string like "foo ba|r", find where the "|" is and remove it,
@@ -49,6 +49,36 @@ describe('autocompleteTermSuggestions', () => {
     ['not(', 'Expected failure'],
     ['memento:', 'memento:any'],
     ['foo memento:', 'foo memento:any'],
+    // Search within the value once a filter name has been typed
+    ['is:gun', 'is:shotgun'],
+    ['stat:rpm:>', 'stat:rpm:>='],
+    ['stat:rpm:<', 'stat:rpm:<='],
+    ['tag:ju', 'tag:junk'],
+    ['-is:b', '-is:bow'],
+    ['is:weapon or is:b', 'is:weapon or is:bow'],
+    // A complete, non-freeform filter doesn't run on into the next word
+    ['dupe:stats shot', 'dupe:stats is:shotgun'],
+    ['(dupe:stats sho|)', '(dupe:stats is:shotgun)'],
+    ['dupe:stats shotg', 'dupe:stats is:shotgun'],
+    ['dupe:perks shotg', 'dupe:perks is:shotgun'],
+    ['dupe:stats+perks shotg', 'dupe:stats+perks is:shotgun'],
+    ['is:dupe shotg', 'is:dupe is:shotgun'],
+    ['perkname:fate is:b', 'perkname:fate is:bow'],
+    ['arctic is:b', 'arctic is:bow'],
+    // Multiquery filters
+    ['dupe:st', 'dupe:stats'],
+    ['dupe:stats', 'dupe:stats+item'],
+    ['dupe:stats+', 'dupe:stats+item'],
+    ['dupe:stats+per', 'dupe:stats+perks'],
+    ['dupe:stats+per is:b', 'dupe:stats+per is:bow'],
+    // Odds and ends
+    ['IS:B', 'is:bow'],
+    ['not:b', 'not:bow'],
+    ['season:<', 'season:<current'],
+    ['/* note */ is:b', '/* note */ is:bow'],
+    ['is:bow ', 'Expected failure'],
+    ['-', 'Expected failure'],
+    ['(is:bow)', 'Expected failure'],
   ];
 
   const plainStringCases: [query: string, mockCandidate: string][] = [['jotu', 'jötunn']];
@@ -98,10 +128,23 @@ describe('autocompleteTermSuggestions', () => {
     ['toil and trou', 'name:"toil and trouble"'],
     ['perkname:"fate of', 'perkname:"fate of all fools"'],
     ['perkname:fate of', 'perkname:"fate of all fools"'],
-    // Expected (or at least not yet supported) failures:
     ['rare curio or arctic haz', 'rare curio or name:"arctic haze"'],
-    ['name:heritage arctic haze', 'name:heritage name:"arctic haze"'], // this actually works in the app but relies on the full manifest
+    ['name:heritage arctic haze', 'name:heritage name:"arctic haze"'],
     ['adept pali', 'adept name:"the palindrome"'],
+    ['is:arc toil and tr', 'is:arc name:"toil and trouble"'],
+    ['dupe:stats arctic haz', 'dupe:stats name:"arctic haze"'],
+    ['-arctic haz', '-name:"arctic haze"'],
+    ['not arctic haz', 'not name:"arctic haze"'],
+    ['is:bow or arctic haz', 'is:bow or name:"arctic haze"'],
+    ['arctic ha|z is:bow', 'name:"arctic haze" is:bow'],
+    ['arctic ', 'name:"arctic haze"'],
+    ['name:“arctic haz', 'name:"arctic haze"'],
+    ["name:'ager\\'s sce", 'name:"ager\'s scepter"'],
+    ['name:"Arctic Haz', 'name:"arctic haze"'],
+    ['((arctic haz', '((name:"arctic haze"'],
+    ['is:bow "arctic haz', 'is:bow name:"arctic haze"'],
+    ['arctic "haz', 'arctic name:"arctic haze"'],
+    ['name:"arctic haze"', 'Expected failure'],
   ];
 
   // Item names the autocompleter should know about for the above multiWordCases to complete
@@ -120,23 +163,13 @@ describe('autocompleteTermSuggestions', () => {
     'the palindrome',
   ];
 
-  // Mocked out filterComplete function that only knows a few tricks
-  const filterCompleteMock = (term: string) => {
-    const parts = term.split(':');
-    let filter = 'name';
-    if (parts.length > 1) {
-      filter = parts.shift()!;
+  // Mocked out filterComplete function that only knows item names
+  const filterCompleteMock = ({ keyword, args }: Pick<FilterToken, 'keyword' | 'args'>) => {
+    if (keyword === 'keyword') {
+      keyword = 'name';
     }
-
-    let value = parts[0];
-    if (value.startsWith("'") || value.startsWith('"')) {
-      value = value.slice(1);
-    }
-    if (value.endsWith("'") || value.endsWith('"')) {
-      value = value.slice(0, value.length - 1);
-    }
-    const result = itemNames.find((i) => i.includes(value));
-    return result ? [`${filter}:${quoteFilterString(result)}`] : [];
+    const result = itemNames.find((i) => i.includes(args));
+    return result ? [`${keyword}:${quoteFilterString(result)}`] : [];
   };
 
   test.each(multiWordCases)(
@@ -149,7 +182,7 @@ describe('autocompleteTermSuggestions', () => {
         filterCompleteMock,
         searchConfig,
       );
-      expect(candidates[0]?.query.body).toBe(expected);
+      expect(candidates[0]?.query.body ?? 'Expected failure').toBe(expected);
     },
   );
 });
@@ -246,10 +279,19 @@ describe('filterComplete', () => {
   const searchConfig = buildItemSearchConfig(2, 'en');
   const filterComplete = makeFilterComplete(searchConfig);
 
-  const terms = [['is:b'], ['jun'], ['sni'], ['stat:mob'], ['stat'], ['stat:'], ['ote']];
+  // Lex a term the way the autocompleter would
+  function lexTerm(term: string): FilterToken {
+    const [token] = lexer(term, { allowIncomplete: true });
+    if (token?.type !== 'filter') {
+      throw new Error(`Not a filter: ${term}`);
+    }
+    return token;
+  }
+
+  const terms = ['is:b', 'is:gun', 'jun', 'sni', 'stat:mob', 'stat', 'stat:', 'ote'];
 
   test.each(terms)('autocomplete terms for |%s|', (term) => {
-    const candidates = filterComplete(term);
+    const candidates = filterComplete(lexTerm(term));
     expect(candidates).toMatchSnapshot();
   });
 });

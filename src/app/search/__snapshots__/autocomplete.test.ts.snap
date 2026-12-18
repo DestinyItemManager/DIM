@@ -27,6 +27,13 @@ exports[`filterComplete autocomplete terms for |is:b| 1`] = `
 ]
 `;
 
+exports[`filterComplete autocomplete terms for |is:gun| 1`] = `
+[
+  "is:shotgun",
+  "is:machinegun",
+]
+`;
+
 exports[`filterComplete autocomplete terms for |jun| 1`] = `
 [
   "tag:junk",
