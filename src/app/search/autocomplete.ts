@@ -290,7 +290,6 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
   return firstTokens.map((token) => ({
     ...token,
     args: token.args + normalized.slice(token.startIndex + token.length),
-    length: normalized.length - token.startIndex,
   }));
 }
 
