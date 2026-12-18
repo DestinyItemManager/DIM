@@ -22,27 +22,35 @@ import { mapKeys, once } from 'es-toolkit';
  * Font of X mods conditionally boost a single stat. This maps from
  * mod hash to boosted stat hash.
  */
-const fontModHashToStatHash = once(() => {
-  const baseFontModHashToStatHash: HashLookup<ArmorStatHashes> = {
-    4046357305: StatHashes.Weapons, // InventoryItem "Weapons Font"
-    686455429: StatHashes.Health, // InventoryItem "Health Font"
-    1193713026: StatHashes.Class, // InventoryItem "Class Font"
-    1781551382: StatHashes.Grenade, // InventoryItem "Grenade Font"
-    1130820873: StatHashes.Super, // InventoryItem "Super Font"
-    633101315: StatHashes.Melee, // InventoryItem "Melee Font"
-  };
+const baseFontModHashToStatHash: HashLookup<ArmorStatHashes> = {
+  4046357305: StatHashes.Weapons, // InventoryItem "Weapons Font"
+  686455429: StatHashes.Health, // InventoryItem "Health Font"
+  1193713026: StatHashes.Class, // InventoryItem "Class Font"
+  1781551382: StatHashes.Grenade, // InventoryItem "Grenade Font"
+  1130820873: StatHashes.Super, // InventoryItem "Super Font"
+  633101315: StatHashes.Melee, // InventoryItem "Melee Font"
+};
 
-  return {
-    ...baseFontModHashToStatHash,
-    ...mapKeys(baseFontModHashToStatHash, (_val, hash) => mapToOtherModCostVariant(Number(hash))!),
-  };
-});
+export const fontModHashes = Object.keys(baseFontModHashToStatHash).map(Number);
+
+const fontModHashToStatHash = once(() => ({
+  ...baseFontModHashToStatHash,
+  ...mapKeys(baseFontModHashToStatHash, (_val, hash) => mapToOtherModCostVariant(Number(hash))!),
+}));
+
+export function getFontStat(modHash: number) {
+  return fontModHashToStatHash()[modHash];
+}
 
 /**
  * The boost for 0, 1, 2, 3 mods equipped. From
  * https://www.bungie.net/7/en/News/Article/twid_07_10_2025
  */
 const boostForNumFontStacks = [0, 20, 40, 50];
+
+export function getFontBoost(count: number) {
+  return boostForNumFontStacks[Math.min(count, boostForNumFontStacks.length - 1)];
+}
 
 type FontModStatBoosts = {
   [statHash in ArmorStatHashes]?: {
@@ -56,7 +64,7 @@ type FontModStatBoosts = {
 function getFontMods(mods: PluggableInventoryItemDefinition[]) {
   const boosts: FontModStatBoosts = {};
   for (const mod of mods) {
-    const statHash = fontModHashToStatHash()[mod.hash];
+    const statHash = getFontStat(mod.hash);
     if (statHash) {
       (boosts[statHash] ??= { statHash, plugDef: mod, count: 0, value: 0 }).count += 1;
     }
@@ -64,7 +72,18 @@ function getFontMods(mods: PluggableInventoryItemDefinition[]) {
 
   return mapValues(boosts, (boost) => ({
     ...boost,
-    value: boostForNumFontStacks[boost.count] ?? boostForNumFontStacks.at(-1),
+    value: getFontBoost(boost.count),
+  }));
+}
+
+export function getFontStatChanges(mods: PluggableInventoryItemDefinition[]) {
+  return mapValues(getFontMods(mods), (fonts) => ({
+    name: fonts.plugDef.displayProperties.name,
+    icon: bungieNetPath(fonts.plugDef.displayProperties.icon),
+    hash: fonts.plugDef.hash,
+    count: fonts.count,
+    source: 'runtimeEffect' as const,
+    value: fonts.value,
   }));
 }
 
@@ -72,7 +91,7 @@ function getFontMods(mods: PluggableInventoryItemDefinition[]) {
  * Does this list of mods have mods that dynamically grant stats, such as Font mods?
  */
 export function includesRuntimeStatMods(modHashes: number[]) {
-  return modHashes.some((mod) => fontModHashToStatHash()[mod] !== undefined);
+  return modHashes.some((mod) => getFontStat(mod) !== undefined);
 }
 
 /**
@@ -187,20 +206,12 @@ export function getTotalModStatChanges(
   processPlugs(lockedModAssignments, 'armorPlug');
 
   if (includeRuntimeStatBenefits) {
-    const lockedMods = lockedModAssignments.map(([m]) => m);
-    const fontCounts = getFontMods(lockedMods);
+    const fontChanges = getFontStatChanges(lockedModAssignments.map(([m]) => m));
     for (const statHash of armorStats) {
-      const fonts = fontCounts[statHash];
-      if (fonts) {
-        totals[statHash].value += fonts.value;
-        totals[statHash].breakdown!.push({
-          name: fonts.plugDef.displayProperties.name,
-          icon: bungieNetPath(fonts.plugDef.displayProperties.icon),
-          hash: fonts.plugDef.hash,
-          count: fonts.count,
-          source: 'runtimeEffect',
-          value: fonts.value,
-        });
+      const fontChange = fontChanges[statHash];
+      if (fontChange) {
+        totals[statHash].value += fontChange.value;
+        totals[statHash].breakdown!.push(fontChange);
       }
     }
   }

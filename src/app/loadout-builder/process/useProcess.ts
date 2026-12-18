@@ -2,6 +2,7 @@ import { SetBonusCounts } from '@destinyitemmanager/dim-api-types';
 import { PluggableInventoryItemDefinition } from 'app/inventory/item-types';
 import { unlockedPlugSetItemsSelector } from 'app/inventory/selectors';
 import { DimStore } from 'app/inventory/store-types';
+import { Loadout } from 'app/loadout/loadout-types';
 import { ModMap } from 'app/loadout/mod-assignment-utils';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { infoLog } from 'app/utils/log';
@@ -16,6 +17,7 @@ import {
   ModStatChanges,
   StatRanges,
 } from '../types';
+import { FontOptionsByBucket } from './font-mod-options';
 import { getAutoMods } from './mappers';
 import { runProcess } from './process-wrapper';
 
@@ -33,8 +35,12 @@ interface ProcessState {
      * which will fail in ways indistinguishable from legitimate mismatches.
      */
     mods: PluggableInventoryItemDefinition[];
+    replaceableFonts: PluggableInventoryItemDefinition[];
+    loadout: Loadout;
+    desiredStatRanges: DesiredStatRange[];
     armorEnergyRules: ArmorEnergyRules;
     modStatChanges: ModStatChanges;
+    includeRuntimeStatBenefits: boolean;
     combos: number;
     processTime: number;
     statRangesFiltered?: StatRanges;
@@ -53,6 +59,8 @@ let lastProgress = 0;
  */
 export function useProcess({
   selectedStore,
+  loadout,
+  replaceableFonts,
   filteredItems,
   lockedModMap,
   setBonuses,
@@ -62,9 +70,13 @@ export function useProcess({
   desiredStatRanges,
   anyExotic,
   autoStatMods,
+  fontOptions,
+  includeRuntimeStatBenefits,
   strictUpgrades,
 }: {
   selectedStore: DimStore;
+  loadout: Loadout;
+  replaceableFonts: PluggableInventoryItemDefinition[];
   filteredItems: ItemsByBucket;
   lockedModMap: ModMap;
   setBonuses: SetBonusCounts;
@@ -74,6 +86,8 @@ export function useProcess({
   desiredStatRanges: DesiredStatRange[];
   anyExotic: boolean;
   autoStatMods: boolean;
+  fontOptions?: FontOptionsByBucket;
+  includeRuntimeStatBenefits: boolean;
   strictUpgrades: boolean;
 }) {
   const [{ result, processing, totalCombos, completedCombos, startTime, resultStoreId }, setState] =
@@ -87,6 +101,29 @@ export function useProcess({
     });
   const autoModDefs = useAutoMods(selectedStore.id);
   const firstTime = result === null;
+  const resultContext = useMemo(
+    () => ({
+      loadout:
+        includeRuntimeStatBenefits === (loadout.parameters?.includeRuntimeStatBenefits ?? true)
+          ? loadout
+          : { ...loadout, parameters: { ...loadout.parameters, includeRuntimeStatBenefits } },
+      mods: lockedModMap.allMods,
+      replaceableFonts,
+      desiredStatRanges,
+      armorEnergyRules,
+      modStatChanges,
+      includeRuntimeStatBenefits,
+    }),
+    [
+      loadout,
+      lockedModMap.allMods,
+      replaceableFonts,
+      desiredStatRanges,
+      armorEnergyRules,
+      modStatChanges,
+      includeRuntimeStatBenefits,
+    ],
+  );
 
   // Normally we'd just use the cleanup function in the main useEffect, but we
   // want to be able to short circuit updates without killing in-progress
@@ -101,7 +138,11 @@ export function useProcess({
     [],
   );
   // This allows for some memoization of the inputs to the worker
-  const inputsRef = useRef<ProcessInputs>(undefined);
+  const lastRunRef = useRef<{
+    input: ProcessInputs;
+    storeId: string;
+    context: typeof resultContext;
+  }>(undefined);
 
   useEffect(() => {
     const doProcess = async () => {
@@ -118,6 +159,7 @@ export function useProcess({
         }
       };
 
+      const lastRun = lastRunRef.current;
       const processInfo = runProcess({
         autoModDefs,
         filteredItems,
@@ -129,20 +171,32 @@ export function useProcess({
         desiredStatRanges,
         anyExotic,
         autoStatMods,
+        fontOptions,
         stopOnFirstSet: false,
         strictUpgrades,
-        lastInput: inputsRef.current,
+        lastInput: lastRun?.storeId === selectedStore.id ? lastRun.input : undefined,
         onProgress: handleProgress,
       });
       if (processInfo === undefined) {
         infoLog('loadout optimizer', 'Inputs were equal to the previous run, not recalculating');
+        if (lastRun && lastRun.context !== resultContext) {
+          // A different set of replaceable Fonts can produce identical worker inputs.
+          // Update a finished result now, or use the new context when this run finishes.
+          lastRun.context = resultContext;
+          setState((state) =>
+            state.result && !state.processing
+              ? { ...state, result: { ...state.result, ...resultContext } }
+              : state,
+          );
+        }
         return;
       }
 
       const { cleanup, resultPromise, input } = processInfo;
       cleanupRef.current?.();
       cleanupRef.current = cleanup;
-      inputsRef.current = input;
+      const run = { input, storeId: selectedStore.id, context: resultContext };
+      lastRunRef.current = run;
 
       setState((state) => ({
         processing: true,
@@ -155,23 +209,35 @@ export function useProcess({
 
       try {
         const { sets, combos, statRangesFiltered, processInfo, processTime } = await resultPromise;
+        if (cleanupRef.current !== cleanup) {
+          return;
+        }
+        const context = run.context;
         setState((oldState) => ({
           ...oldState,
           processing: false,
           result: {
             sets,
-            mods: lockedModMap.allMods,
-            armorEnergyRules,
-            modStatChanges,
+            ...context,
             combos,
             processTime,
             statRangesFiltered,
             processInfo,
           },
         }));
+      } catch (error) {
+        // Switching search options terminates the old workers. Their rejection
+        // must not clear the active search or surface as an unhandled error.
+        if (cleanupRef.current === cleanup) {
+          lastRunRef.current = undefined;
+          setState((state) => ({ ...state, processing: false }));
+          throw error;
+        }
       } finally {
         cleanup();
-        cleanupRef.current = undefined;
+        if (cleanupRef.current === cleanup) {
+          cleanupRef.current = undefined;
+        }
       }
     };
 
@@ -192,6 +258,8 @@ export function useProcess({
     anyExotic,
     armorEnergyRules,
     autoStatMods,
+    fontOptions,
+    resultContext,
     lockedModMap,
     setBonuses,
     perks,

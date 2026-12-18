@@ -73,6 +73,10 @@ export const LoadoutMods = memo(function LoadoutMods({
   onRemoveMod,
   onClearUnsetModsChanged,
   onAutoStatModsChanged,
+  autoFontMods,
+  onAutoFontModsChanged,
+  replaceFontMods,
+  onReplaceFontModsChanged,
   onIncludeRuntimeStatsChanged,
 }: {
   loadout: Loadout;
@@ -89,6 +93,10 @@ export const LoadoutMods = memo(function LoadoutMods({
   onRemoveMod?: (mod: ResolvedLoadoutMod) => void;
   onClearUnsetModsChanged?: (checked: boolean) => void;
   onAutoStatModsChanged?: (checked: boolean) => void;
+  autoFontMods?: boolean;
+  onAutoFontModsChanged?: (checked: boolean) => void;
+  replaceFontMods?: boolean;
+  onReplaceFontModsChanged?: (checked: boolean) => void;
   onIncludeRuntimeStatsChanged?: (checked: boolean) => void;
 }) {
   const isPhonePortrait = useIsPhonePortrait();
@@ -163,6 +171,7 @@ export const LoadoutMods = memo(function LoadoutMods({
       {(!hideShowModPlacements ||
         onClearUnsetModsChanged ||
         onAutoStatModsChanged ||
+        onAutoFontModsChanged ||
         onIncludeRuntimeStatsChanged) &&
         (allMods.length > 0 || onUpdateMods) && (
           <div className={styles.buttons}>
@@ -206,6 +215,28 @@ export const LoadoutMods = memo(function LoadoutMods({
                 </CheckButton>
                 <div className={styles.fineprint}>{t('LoadoutBuilder.AlwaysAutoMods')}</div>
               </>
+            )}
+            {onAutoFontModsChanged && (
+              <PressTip tooltip={t('LoadoutBuilder.AutoFontModsDescription')}>
+                <CheckButton
+                  name="autoFontMods"
+                  checked={Boolean(autoFontMods)}
+                  onChange={onAutoFontModsChanged}
+                >
+                  {t('LoadoutBuilder.AutoFontMods')}
+                </CheckButton>
+              </PressTip>
+            )}
+            {onReplaceFontModsChanged && (
+              <PressTip tooltip={t('LoadoutBuilder.ReplaceFontModsDescription')}>
+                <CheckButton
+                  name="replaceFontMods"
+                  checked={Boolean(replaceFontMods)}
+                  onChange={onReplaceFontModsChanged}
+                >
+                  {t('LoadoutBuilder.ReplaceFontMods')}
+                </CheckButton>
+              </PressTip>
             )}
           </div>
         )}
