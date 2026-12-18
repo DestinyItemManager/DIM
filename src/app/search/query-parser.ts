@@ -307,11 +307,7 @@ export type Token = {
   startIndex: number;
   length: number;
   quoted?: boolean;
-  /**
-   * Only produced when lexing with `allowIncomplete`: this token is cut off by
-   * the end of the input (e.g. unterminated quotes, or a filter name with no
-   * arguments yet).
-   */
+  /** With `allowIncomplete`, the token was cut off by the end of the input */
   incomplete?: boolean;
 } & (
   | { type: NoArgTokenType }
@@ -367,9 +363,8 @@ export class QueryLexerOpenQuotesError extends QueryLexerError {
  * Example: "is:blue -is:maxpower" turns into:
  * ["filter", "is", "blue"], ["implicit_and"], ["not"], ["filter", "is", "maxpower"]
  *
- * With `allowIncomplete`, a filter that is cut off by the end of the input (as
- * it would be while the user is still typing it, e.g. `name:"arctic ha` or
- * `memento:`) is yielded as a token marked `incomplete` instead of throwing.
+ * With `allowIncomplete`, a filter still being typed at the end of the input
+ * (`name:"arctic ha`, `memento:`) is yielded as `incomplete` instead of throwing.
  */
 export function* lexer(
   query: string,
@@ -414,7 +409,6 @@ export function* lexer(
     return undefined;
   };
 
-  /** Set when consumeString hits the end of input in allowIncomplete mode. */
   let unterminated = false;
 
   /**

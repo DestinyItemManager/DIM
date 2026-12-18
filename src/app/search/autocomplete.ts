@@ -225,33 +225,22 @@ export function filterSortRecentSearches(query: string, recentSearches: Search[]
 const caretEndRegex = /[\s)]|$/;
 
 /**
- * Find where the term the user is in the middle of typing (ending at the end of
- * `queryUpToCaret`) could start. Because freeform values (item names, perk
- * names, notes) can contain spaces, there may be more than one possibility:
- * typing `is:weapon arctic haz` could be completing `arctic haz` or just `haz`.
- *
- * A multi-word term can only *start* at an unquoted freeform filter (a bare
- * word, or something like `name:` or `perkname:`) and can only *continue*
- * through further unquoted bare words (and the words "and"/"or", as in "toil
- * and trouble"). So in `dupe:stats shot`, only `shot` is a candidate, since
- * `dupe:` doesn't take freeform text.
- *
- * @returns the start indexes of possible terms, longest term first.
+ * Find where the term being typed at the end of `queryUpToCaret` could start,
+ * longest first. Freeform values can contain spaces, so a term can start at an
+ * unquoted freeform filter (`arctic`, `name:arctic`) and continue through bare
+ * words: `is:weapon arctic haz` => [`arctic haz`, `haz`].
  */
 export function findTermStarts<I, FilterCtx, SuggestionsCtx>(
   queryUpToCaret: string,
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): number[] {
   let termStarts: number[] = [];
-  // Whether the term we're tracking can be extended by a following bare word
   let extendable = false;
   try {
-    // We can use the query lexer for this to scan through tokens in the query without parsing the whole AST.
     for (const token of lexer(queryUpToCaret, { allowIncomplete: true })) {
       switch (token.type) {
         case 'filter': {
           if (token.quoted && !token.incomplete) {
-            // Complete quoted tokens are definitively finished.
             termStarts = [];
             extendable = false;
             break;
@@ -269,17 +258,14 @@ export function findTermStarts<I, FilterCtx, SuggestionsCtx>(
         case 'and':
         case 'or':
         case 'implicit_and':
-          // ignore these - they neither start an incomplete filter section, nor end it
           break;
         default:
-          // reset, we saw something that's definitely not part of a filter
           termStarts = [];
           extendable = false;
           break;
       }
     }
   } catch (e) {
-    // Anything the lexer still can't handle is at least worth trying to complete from where it went wrong.
     if (e instanceof QueryLexerError) {
       termStarts = [e.startIndex];
     }
@@ -350,48 +336,19 @@ function findFilter<I, FilterCtx, SuggestionsCtx>(
   return filterName === 'is' ? filtersMap.isFilters[filterValue] : filtersMap.kvFilters[filterName];
 }
 
-/** A filter term split into its parts, e.g. `name:"arctic ha` => { keyword: 'name', args: 'arctic ha' } */
-interface TermParts {
-  /** The filter name before the first colon, if there is one. */
-  keyword?: string;
-  /** Everything after the keyword (or the whole term, if there's no keyword), without quotes. */
-  args: string;
+/** `name:"arctic ha` => { keyword: 'name', args: 'arctic ha' }, `shot` => { args: 'shot' } */
+function splitTerm(term: string): { keyword?: string; args: string } {
+  const [, keyword, , args] = /^(?:([a-z]+):)?(["']?)(.*?)\2?$/s.exec(term)!;
+  return { keyword, args };
 }
 
-/** The `keyword:` prefix of a filter, as the lexer recognizes it. */
-const termKeywordRegex = /^([a-z]+):/;
-
-function splitTerm(term: string): TermParts {
-  const match = termKeywordRegex.exec(term);
-  return match
-    ? { keyword: match[1], args: unquote(term.slice(match[0].length)) }
-    : { args: unquote(term) };
-}
-
-/** Strip a leading quote and its matching closing quote, if present. */
-function unquote(s: string) {
-  const quote = s[0];
-  if (quote === '"' || quote === "'") {
-    s = s.slice(1);
-    if (s.endsWith(quote)) {
-      s = s.slice(0, -1);
-    }
-  }
-  return s;
-}
-
-/**
- * Once a filter name has been typed, how many characters of its value must be
- * typed before we'll match them in the middle of a suggested value (e.g.
- * `is:gun` => `is:shotgun`, but `is:b` doesn't match `is:craftable`).
- */
+/** Don't match `is:b` in the middle of `is:craftable`, but do match `is:gun` in `is:shotgun`. */
 const minMidValueMatchLength = 3;
 
 interface Candidate {
   suggestion: Suggestion;
-  /** Whether the typed text matched the start of the suggestion's value (or the start of the whole suggestion). */
   matchedStart: boolean;
-  /** How many characters of the suggestion come after the matched text. */
+  /** Characters left to type after the match */
   remaining: number;
 }
 
@@ -439,46 +396,31 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       if (!filterLowPrioritySuggestions(suggestion)) {
         continue;
       }
-      if (term.keyword !== undefined) {
-        // Once a filter name has been typed, we are on a path through known
-        // terms, not wildly guessing, so only that filter's suggestions are
-        // considered, matched on their values. This way "stat:" matches
-        // "stat:" but not "basestat:", and "is:gun" matches "is:shotgun".
-        if (keyword !== term.keyword) {
-          continue;
-        }
-        const index = args.indexOf(term.args);
-        // Matching in the middle of a value is too noisy until a few characters have been typed
-        if (index === 0 || (index > 0 && term.args.length >= minMidValueMatchLength)) {
-          candidates.push({
-            suggestion,
-            matchedStart: index === 0,
-            remaining: args.length - index - term.args.length,
-          });
-        }
-      } else {
-        // Otherwise the typed text could be part of anything: "stat" matches
-        // "stat:" and "basestat:", "shot" matches "is:shotgun".
-        const { plainText } = suggestion;
-        const index = plainText.indexOf(term.args);
-        if (index !== -1) {
-          candidates.push({
-            suggestion,
-            matchedStart: index === 0 || index === plainText.indexOf(':') + 1,
-            remaining: plainText.length - index - term.args.length,
-          });
-        }
+      // Once a filter name has been typed, only match within that filter's values,
+      // so "stat:" doesn't match "basestat:". Otherwise match anywhere.
+      if (term.keyword !== undefined && keyword !== term.keyword) {
+        continue;
+      }
+      const haystack = term.keyword !== undefined ? args : suggestion.plainText;
+      const index = haystack.indexOf(term.args);
+      if (
+        index === 0 ||
+        (index > 0 && (term.keyword === undefined || term.args.length >= minMidValueMatchLength))
+      ) {
+        candidates.push({
+          suggestion,
+          matchedStart:
+            index === 0 || (term.keyword === undefined && index === haystack.indexOf(':') + 1),
+          remaining: haystack.length - index - term.args.length,
+        });
       }
     }
 
     const multiqueryTerms = term.keyword !== undefined && multiqueryTermsLookup[term.keyword];
     if (multiqueryTerms) {
-      // For multiquery filters, offer to complete the term after the last +.
-      // If the user has typed a complete term (or nothing), offer to append
-      // another one.
+      // Complete the term after the last +, or offer to append another one
       const segments = term.args.split('+');
       let typing = segments.pop()!;
-      // Earlier terms that aren't valid get dropped from the suggestion
       const existingTerms = segments.filter((t) => multiqueryTerms.includes(t));
       if (multiqueryTerms.includes(typing)) {
         existingTerms.push(typing);
