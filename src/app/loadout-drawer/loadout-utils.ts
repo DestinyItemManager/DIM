@@ -1,4 +1,3 @@
-import { LoadoutParameters } from '@destinyitemmanager/dim-api-types';
 import { D1ManifestDefinitions } from 'app/destiny1/d1-definitions';
 import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
 import { t } from 'app/i18next-t';
@@ -16,11 +15,7 @@ import { calculateAssumedItemEnergy, isAssumedMasterworked } from 'app/loadout/a
 import { UNSET_PLUG_HASH } from 'app/loadout/known-values';
 import { isLoadoutBuilderItem } from 'app/loadout/loadout-item-utils';
 import { fitMostMods } from 'app/loadout/mod-assignment-utils';
-import {
-  isInsertableArmor2Mod,
-  mapToAvailableModCostVariant,
-  sortMods,
-} from 'app/loadout/mod-utils';
+import { isInsertableArmor2Mod, mapToAvailableModCostVariant } from 'app/loadout/mod-utils';
 import { getTotalModStatChanges } from 'app/loadout/stats';
 import { D1BucketHashes } from 'app/search/d1-known-values';
 import {
@@ -86,11 +81,13 @@ export const fromEquippedTypes: (BucketHashes | D1BucketHashes)[] = [
   BucketHashes.Ships,
   BucketHashes.Vehicle,
   BucketHashes.Emblems,
+  BucketHashes.Artifacts,
 ];
 
 // Bucket hashes, in order, that are contained within ingame loadouts
 const inGameLoadoutBuckets: BucketHashes[] = [
   BucketHashes.Subclass,
+  BucketHashes.Artifacts,
   BucketHashes.KineticWeapons,
   BucketHashes.EnergyWeapons,
   BucketHashes.PowerWeapons,
@@ -107,6 +104,7 @@ const inGameLoadoutBuckets: BucketHashes[] = [
  */
 export const singularBucketHashes = [
   BucketHashes.Subclass,
+  BucketHashes.Artifacts,
   BucketHashes.Emblems,
   BucketHashes.Emotes,
 ];
@@ -133,7 +131,7 @@ export function newLoadout(name: string, items: LoadoutItem[], classType?: Desti
 /**
  * Create a socket overrides structure from the item's currently plugged sockets.
  * This will ignore all default plugs except for abilities where the default values
- * will be included.
+ * will be included. Used for Subclass and Artifact sockets.
  */
 export function createSocketOverridesFromEquipped(item: DimItem) {
   if (item.sockets) {
@@ -177,18 +175,14 @@ export function createSocketOverridesFromEquipped(item: DimItem) {
 /**
  * Create a new loadout that includes all the equipped items and mods on the character.
  */
-export function newLoadoutFromEquipped(
-  name: string,
-  dimStore: DimStore,
-  artifactUnlocks: LoadoutParameters['artifactUnlocks'],
-) {
+export function newLoadoutFromEquipped(name: string, dimStore: DimStore) {
   const items = dimStore.items.filter(
     (item) =>
       item.equipped && itemCanBeInLoadout(item) && fromEquippedTypes.includes(item.bucket.hash),
   );
   const loadoutItems = items.map((i) => {
     const item = convertToLoadoutItem(i, true);
-    if (i.bucket.hash === BucketHashes.Subclass) {
+    if (i.bucket.hash === BucketHashes.Subclass || i.bucket.hash === BucketHashes.Artifacts) {
       item.socketOverrides = createSocketOverridesFromEquipped(i);
     }
     return item;
@@ -200,12 +194,6 @@ export function newLoadoutFromEquipped(
   if (mods.length) {
     loadout.parameters = {
       mods,
-    };
-  }
-  if (artifactUnlocks?.unlockedItemHashes.length) {
-    loadout.parameters = {
-      ...loadout.parameters,
-      artifactUnlocks,
     };
   }
   // Save "fashion" mods for equipped items
@@ -594,6 +582,7 @@ const matchByHash = [
   BucketHashes.Emotes,
   D1BucketHashes.Horn,
   D1BucketHashes.Shader,
+  BucketHashes.Artifacts,
 ];
 
 /**
@@ -728,13 +717,16 @@ export function getInstancedLoadoutItem(allItems: DimItem[], loadoutItem: Loadou
  */
 const itemsByHash = weakMemoize((allItems: DimItem[]) => Map.groupBy(allItems, (i) => i.hash));
 
+/**
+ * This is for subclasses, artifacts, and emblems - it finds all matching items
+ * by hash and then picks the one that's on the desired character It's also used
+ * for moving consumables in search loadouts
+ */
 export function getUninstancedLoadoutItem(
   allItems: DimItem[],
   hash: number,
   storeId: string | undefined,
 ) {
-  // This is for subclasses and emblems - it finds all matching items by hash and then picks the one that's on the desired character
-  // It's also used for moving consumables in search loadouts
   const candidates = itemsByHash(allItems).get(hash) ?? [];
   // the copy of this item being held by the specified store
   const heldItem =
@@ -934,7 +926,11 @@ export function resolveLoadoutModHashes(
     }
   }
 
-  return mods.sort((a, b) => sortMods(a.resolvedMod, b.resolvedMod));
+  // Return mods in their stored order. The worker stores tuning mods in slot
+  // order and fitMostMods relies on that to place each one back on its item, so
+  // this resolver must not reorder them. Display sorting (see sortMods) is done by
+  // the components that render mods, not here.
+  return mods;
 }
 
 /**

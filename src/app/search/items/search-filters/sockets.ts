@@ -18,7 +18,7 @@ import {
 } from 'app/utils/socket-utils';
 import { StringLookup } from 'app/utils/util-types';
 import { DestinyItemSubType, DestinyRecordState } from 'bungie-api-ts/destiny2';
-import craftingMementos from 'data/d2/crafting-mementos.json';
+import craftingMementos from 'data/d2/crafting-mementos.json' with { type: 'json' };
 import {
   ItemCategoryHashes,
   PlugCategoryHashes,
@@ -363,6 +363,17 @@ const socketFilters: ItemFilterDefinition[] = [
       item.sockets?.allSockets.some((s) =>
         s.plugged?.plugDef.itemCategoryHashes?.includes(ItemCategoryHashes.WeaponModsOriginTraits),
       ),
+  },
+  {
+    keywords: 'tieredweapon',
+    description: tl('Filter.TieredWeapon'),
+    destinyVersion: 2,
+    filter: () => (item) =>
+      // only legendary weapons
+      item.rarity === 'Legendary' &&
+      // non-exotic craftable weapons & weapons with tier upgrade slots
+      (Boolean(item.patternUnlockRecord) ||
+        item.sockets?.allSockets?.some((s) => s.socketDefinition.socketTypeHash === 1236068212)),
   },
 ];
 

@@ -1,7 +1,117 @@
 ## Next
 
+* The Tag column in the Organizer can now be clicked to change an item's tag.
+* The Tag column in the Organizer can now be clicked to change an item's tag.
+
+## 8.152.0 <span class="changelog-date">(2026-11-23)</span>
+
+* Added Any 2-Piece and Any 4-Piece set bonus support to Loadout Optimizer.
+
+## 8.151.0 <span class="changelog-date">(2026-11-15)</span>
+
+## 8.150.0 <span class="changelog-date">(2026-11-08)</span>
+
+* Compare opened from an Adept, Timelost, or Harrowed weapon now includes its ordinary version.
+* Improved Stream Deck connection setup with step-by-step instructions and clearer error notifications.
+* Added Stream Deck loadout browsing support and richer item display metadata.
+
+## 8.149.0 <span class="changelog-date">(2026-11-01)</span>
+
+## 8.148.0 <span class="changelog-date">(2026-10-25)</span>
+
+## 8.147.0 <span class="changelog-date">(2026-10-18)</span>
+
+* Highlight improved stats in Loadout Optimizer's better-stats mode.
+
+## 8.146.0 <span class="changelog-date">(2026-10-12)</span>
+
+* Display active armor set bonuses in the loadout editor.
+* Fix "Only show uncollected items" not hiding acquired emotes/ghost projections
+
+## 8.145.0 <span class="changelog-date">(2026-10-04)</span>
+
+* Add `subclass:prismatic` autocomplete to Loadouts search.
+* Fix external site links in Armory overlapping the sheet close button.
+* Loadout CSV export now handles new artifacts
+* Add seasonal hub orders and daily & weekly objectives to progress page
+* Loadouts with negative stats will no longer be marked as "Wrong Stat Minimums".
+* Always reserve space for the set bonus on the loadouts page, which keeps everything lined up.
+
+## 8.144.0 <span class="changelog-date">(2026-09-27)</span>
+
+## 8.143.0 <span class="changelog-date">(2026-09-20)</span>
+
+## 8.142.0 <span class="changelog-date">(2026-09-13)</span>
+
+## 8.141.0 <span class="changelog-date">(2026-09-06)</span>
+
+## 8.140.0 <span class="changelog-date">(2026-08-30)</span>
+
+## 8.139.0 <span class="changelog-date">(2026-08-23)</span>
+
+* Replaced tier pips to better match the in-game graphics.
+* Fixed some D1 weapons not showing kinetic damage type
+
+## 8.138.1 <span class="changelog-date">(2026-08-17)</span>
+
+* Fixed bad contrast on anti-champion/kinetic element icons
+* Fixed items that didn't have an anti-champion type
+
+## 8.138.0 <span class="changelog-date">(2026-08-16)</span>
+
+* Added anti-champion type to the item tile and moved it next to damage type in the item popup.
+* You can now sort and group by anti-champion type in the inventory screen.
+* Added `is:tieredweapon` filter to list weapons with tiers.
+* Add compare filter buttons for breaker type, breaker type + slot, and breaker type + element.
+* Set bonuses in the optimizer's picker are now sorted alphabetically.
+* Artifacts in shared loadouts are now automatically matched to the same artifact in your inventory. You don't have to choose it anymore.
+
+## 8.137.0 <span class="changelog-date">(2026-08-09)</span>
+
+* Added a share button to the loadout edit sheet.
+* Add basic handling for using Artifacts in loadouts
+* Show chronologs under the vault instead of silver.
+* Add error advice to turn off auto translation.
+* Add a warning about PS3/XB360 not happening
+* Perks with more than one option are now shift-clickable in Organizer.
+* Most places that support shift-click (sorting columns in Compare, selecting pills in Loadouts and Bounties) now also support long-press on mobile.
+* Clamp stats in Loadout Optimizer sets so negative stats don't reduce the total.
+* Prevent armory links from overlapping the close button
+* Fixed the Loadout Optimizer returning no builds when a search (like tier:5) matched only exotic armor in multiple slots.
+
+## 8.136.0 <span class="changelog-date">(2026-08-02)</span>
+
+## 8.135.0 <span class="changelog-date">(2026-07-26)</span>
+
+* In Loadout Optimizer, set bonuses are now searchable. They also always show up in a single column instead of side-by-side.
+
+## 8.134.0 <span class="changelog-date">(2026-07-19)</span>
+
+* Reject Bungie OAuth callbacks whose state parameter is missing when no state was stored, closing a login CSRF where an attacker-supplied code could be exchanged.
+* The Loadout Optimizer is up to 2x faster when activity mods are locked.
+* Loadout Optimizer no longer waits for vendors to load.
+* Link to the user guide for why Loadout Optimizer / Loadout Analyzer can be slow from the Loadouts and LO pages.
+* Added missing `is:inloadout` filter suggestion.
+
+## 8.133.0 <span class="changelog-date">(2026-07-12)</span>
+
+* Fixed saved loadouts placing tuning mods on the wrong armor piece when applying or previewing them. You must re-save the loadout via optimizer one time.
+* Exotic armor ornaments are correctly shown as unlocked in Fashion and are no longer skipped when applying loadouts.
+* The Loadout Optimizer is dramatically faster, especially "show all sets" searches.
+* The Loadout Optimizer now applies tuning mods to Tier 5 exotics even when no exotic is pinned.
+* The Loadout Optimizer now waits for vendor items to finish loading before starting its search, instead of starting a search and immediately restarting it.
+* Fixed the Loadout Optimizer wrongly rejecting some sets with locked general mods when no stat constraints were set.
+* Tiered Adept weapons now show correct stats.
+* Fixed stats for max-enhanced adept weapons below weapon level 20.
+* Vendor data now reloads when the app refreshes.
+
+## 8.132.0 <span class="changelog-date">(2026-07-05)</span>
+
 * Fixed a bug that prevented saving searches on the loadouts page
 * Improved Loadout Optimizer speed.
+* Actually show all items for sale in Eververse after Monument of Triumph release.
+* Only render community perk description links that are http(s) URLs
+* Loadout Optimizer now considers tuning mods on exotic armor when you select a specific exotic or Any Exotic.
 
 ## 8.131.0 <span class="changelog-date">(2026-06-28)</span>
 

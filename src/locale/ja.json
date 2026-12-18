@@ -12,7 +12,7 @@
     "ErrorLoadInventory": "Destiny {{version}} のキャラクターと所持アイテムの情報をロードできません",
     "ErrorLoadManifest": "Bungieからのデータ読み込みに失敗しました",
     "ErrorLoading": "Bungie.netからDestinyのアカウント情報をロードできません",
-    "MissingAccountWarning": "ここに自分のアカウントが表示されない場合は、正しい Bungie.net アカウントにログインしていないか、 Bungie.net がメンテナンスでダウンしている可能性があります。",
+    "MissingAccountWarning": "If you don't see your account here, you may not have logged in to the right Bungie.net account, or Bungie.net may be down for maintenance. DIM cannot load PS3 or Xbox 360 Destiny 1 accounts.",
     "MissingDescription": "表示しようとしているアカウントは、Bungie.netプロフィールにリンクされていません。以下のアカウントから選択してください。",
     "MissingTitle": "アカウントが見つかりません",
     "NoCharacters": "このBungie.netアカウントには、Destinyのキャラクターが関連付けられていません。別のアカウントでログインしてみてください。",
@@ -47,6 +47,7 @@
   },
   "Bucket": {
     "Armor": "防具",
+    "Artifact": "Artifact",
     "Class": "サブクラス",
     "General": "全般",
     "Ghost": "ゴースト",
@@ -108,8 +109,7 @@
       "Unmatched": "このアイテムは比較されているアイテムのタイプと一致しません。"
     },
     "InitialItem": "比較ツールが起動されたアイテムです",
-    "IsVendorItem": "このアイテムは保管庫にありませんが、 {{vendorName}} が販売しています。",
-    "NoModArmor": "Pre-mods"
+    "IsVendorItem": "このアイテムは保管庫にありませんが、 {{vendorName}} が販売しています。"
   },
   "Cooldown": {
     "Grenade": "グレネードのクールダウン: {{cooldown}}",
@@ -147,6 +147,7 @@
     "Description": "Bungie.net がダウンしているか確認するには、Destiny 2公式アプリで所持品データを読み込めるか試してください。",
     "ReadTheGuide": "トラブルシューティングの手順については、ユーザーガイド(メニュー内のリンク) をご覧ください。",
     "SystemDown": "Destinyに関連するすべてのアプリに影響する内容で、 DIM チームにて修正したり回避ができない内容です。",
+    "TranslateExtension": "Disable automatic translation as it can break DIM and other apps.",
     "Troubleshooting": "トラブルシューティングガイド"
   },
   "FarmingMode": {
@@ -323,6 +324,7 @@
       "Tagged": "タグ付けされたアイテムだけを表示します。"
     },
     "Tier": "レベルに応じたアイテムを表示します。",
+    "TieredWeapon": "Shows weapons that can drop tiered or be upgraded to have tiers.",
     "Timelost": "\\(時間超越\\)",
     "Tracked": "クエスト、バウンティのステータスを基に表示",
     "Transferable": "キャラクター間で移動可能なアイテムを表示します。",
@@ -580,8 +582,9 @@
     "RemoveStack": "この Mod をスタックから1つ外す",
     "Scaled": "縮尺",
     "SearchAMod": "Mod名または説明で検索",
-    "SearchASetBonus": "",
+    "SearchASetBonus": "セットボーナス名、パーツ名、または説明を検索",
     "SearchAnExotic": "エキゾチック名または説明で検索",
+    "SelectArtifactOptions": "Customize artifact",
     "SelectExotic": "使用するエキゾチックを選ぶ",
     "SelectMods": "Mod を選択",
     "SelectModsCount": "{{selected}}/{{maxSelectable}}",
@@ -664,6 +667,9 @@
     "AlwaysAutoMods": "常に戦略的アーマーとチューニングModは自動で選択します。",
     "AnyExotic": "任意のエキゾチック",
     "AnyExoticDescription": "指定なしで何らかのエキゾチックが必ず入るようになります。",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "戦略的アーマー",
     "AssumeMasterwork": "マスターワーク済みと仮定",
     "AssumeMasterworkOptions": {
@@ -734,8 +740,8 @@
     "ProcessingSets": "最高理論値の組み合わせを検索しています…",
     "SaveAs": "名前をつけて保存",
     "SetBonus": "セットボーナス",
-    "SetBonusModWarning": "This set contains an item with a configurable set bonus mod. Manually apply the correct mod to activate the desired set bonus.",
-    "SpeedReport": "PCのCPUコア {{cpus}} コアを使用し、{{time}} 秒で {{combos, number}} 種類の組み合わせを探しました。",
+    "SetBonusModWarning": "このセットには、セットボーナスMODを設定できるアイテムが含まれています。目的のセットボーナスを発動させるには、対応するMODを手動で装着してください。",
+    "SpeedReport": "{{time}} 秒で{{combos, number}}通りの組み合わせをCPUの{{cpus}}コアを使用して検証しました。最大使用コア数は設定から変更できます。",
     "StatConstraints": "ステータス値の優先度と範囲",
     "StatMax": "最大",
     "StatMin": "最小",
@@ -744,7 +750,8 @@
     "TierNumber": "T{{tier}}",
     "UnableToAddAllMods": "全てのModを追加することはできません。",
     "UnableToAddAllModsBody": "{{mods}} を適用するのに十分なModスロットがありませんでした。",
-    "UnlockItem": "アイテムのピン留めを解除"
+    "UnlockItem": "アイテムのピン留めを解除",
+    "WhySlow": "処理が遅い理由"
   },
   "LoadoutFilter": {
     "Contains": "フィルターテキストに一致するアイテムまたはMODを持つロードアウトを表示します。アイテム名にスペースが含まれる場合、引用符で囲んで検索してください。",
@@ -769,8 +776,6 @@
     "ApplyMods": "Modを適用",
     "ApplySearch": "検索 {{query}} を転送",
     "ArmorStats": "防具のステータス",
-    "ArtifactUnlocks": "アーティファクトのロック解除",
-    "ArtifactUnlocksDesc": "Bungie.net の仕様で DIM はアーティファクトmodをロードアウトに合わせて解除変更できません。ロードアウトを適用する前に、ゲーム内で使用するModのロック解除をする必要があります。",
     "ArtifactUnlocksWithSeason": "解除済のアーティファクト – シーズン{{seasonNumber}}",
     "BadLoadoutShare": "シェアしたロードアウトを読み込めません",
     "BadLoadoutShareBody": "読み込もうとしているロードアウトは無効です: {{error}}",
@@ -917,14 +922,14 @@
       "NumItems_other": "{{count}} 個 - 受信者は在庫から同等のアイテムを選択するよう求められます",
       "NumMods_other": "{{count}} 個のmod",
       "Placeholder": "共有リンクをロードしています",
-      "Subclass": "サブクラスのカスタマイズ",
+      "SocketOverrides": "Subclass/artifact customization",
       "Summary": "以下を含むこのロードアウトをシェアする：",
       "Title": "\"{{name}}\" をシェアする"
     },
     "ShareLoadout": "共有",
     "ShowModPlacement": "装備中のModを表示",
     "Snapshot": "ゲーム内ロードアウトとして保存",
-    "SocketOverrides": "サブクラスオプションの変更",
+    "SocketOverrides": "Changing subclass/artifact options",
     "SortByEditTime": "最終更新でソート",
     "SortByName": "名前でソート",
     "SubclassOptions": "{{subclass}} オプション",
@@ -1118,10 +1123,15 @@
     "Bounties": "バウンティ",
     "CatalystSource": "ソース: {{source}}",
     "CrucibleRank": "ランク",
+    "DailyObjectives": "Daily Objectives",
     "Items": "クエストアイテム",
     "Milestones": "マイルストーンと挑戦",
+    "NoDailyObjectives": "You have completed all your daily objectives",
     "NoEventChallenges": "すべてのイベントの挑戦を完了しました。",
     "NoTrackedTriumph": "追跡中の勝利の道のりはありません。DIM で好きなだけ追跡してください。",
+    "NoWeeklyObjectives": "You have completed all your weekly objectives",
+    "Objectives": "Objectives",
+    "Orders": "Orders",
     "PaleHeartPathfinder": "ペイルハートパスファインダー",
     "PercentMax": "最高まで{{pct}}%達成",
     "PercentPrestige": "リセットまで{{pct}}％達成",
@@ -1140,7 +1150,8 @@
     "RewardPassPrestigeRank": "プレステージランク {{rank}}",
     "SeasonalHub": "シーズンハブ",
     "StatTrackers": "追跡中ステータス",
-    "TrackedTriumphs": "追跡中の勝利の道のり"
+    "TrackedTriumphs": "追跡中の勝利の道のり",
+    "WeeklyObjectives": "Weekly Objectives"
   },
   "RecordBooks": {
     "HideCompleted": "完了した記録を非表示にする",
@@ -1226,6 +1237,7 @@
     "SizeItem": "アイテムサイズ",
     "SortByAmmoType": "弾のタイプ",
     "SortByAmount": "所持数(消耗品のみ対象)",
+    "SortByBreakerType": "Anti-Champion Type",
     "SortByClassType": "クラス専用武器",
     "SortByCrafted": "クラフト済 (D2)",
     "SortByDeepsight": "ディープサイト (D2)",
@@ -1371,24 +1383,30 @@
     "Usage": "このデバイス上でDIMが使用中の容量は {{usage, humanBytes}}です。(空き容量:{{quota, humanBytes}})\nBungie.net からダウンロードしたDestinyのアイテムデータも含みます。"
   },
   "StreamDeck": {
-    "Authorize": "アプリケーションに接続",
     "Enable": "Stream Deck プラグイン",
     "Error": {
+      "Authorization": "This Stream Deck action was blocked because the connection is not authorized. Click the Stream Deck icon in the toolbar and choose Connect Stream Deck to reconnect.",
       "Body": "Stream Deck プラグインへのデータ送信中にエラーが発生しました。プラグイン開発者に報告のご協力をお願いいたします。 {{error}}",
       "Title": "Stream Deck プラグイン エラー"
     },
     "FinePrint": "DIM Stream Deck プラグインとの接続を有効にします。 このプラグインは、DIM開発チームとは別のチームによるプロジェクトです。",
     "Install": "プラグインをインストールする",
-    "MissingAuthorization": "DIM に接続するには、Stream Deck アプリケーションを認証する必要があります。設定を開き、\"アプリケーションに接続\"をクリックします。",
+    "Setup": {
+      "ApproveStep": "Approve browser requests to open Stream Deck and allow local network access.",
+      "Checking": "Checking whether Stream Deck is connected and authorized…",
+      "ConfirmApproval": "Stream Deck is connected. Complete the approval prompts to finish setup.",
+      "Connect": "Connect Stream Deck",
+      "ConnectStep": "Choose Connect Stream Deck below.",
+      "Help": "Make sure Stream Deck is running and the DIM plugin is installed. In your browser's site permissions, allow local network access for DIM, then try again.",
+      "OpenApp": "Open Stream Deck and install the DIM plugin.",
+      "Retry": "Try again",
+      "Title": "Connect Stream Deck",
+      "outdated": "Your plugin is version {{version}}. Update it to {{minimum}} or newer, then try again.",
+      "unreachable": "DIM could not connect to the Stream Deck plugin on this computer.",
+      "waiting": "Waiting for connection approval…"
+    },
     "Tooltip": {
-      "Application": "Stream Deck アプリケーション",
-      "AuthRequired": "このボタンをクリックするか、設定から\"アプリケーションに接続\"をクリックします。",
-      "Error": "お使いのStream Deck プラグインはサポートが終了したため、最新バージョンにアップデートしてください。利用するには以下のバージョンが必要です：",
-      "ErrorConnection": "最新バージョンでも利用できない場合は、ブラウザの拡張機能や設定などでブロックしていないか確認してください。",
-      "ExtensionIssue": "拡張機能の問題",
-      "Plugin": "プラグイン",
-      "Title": "DIM Stream Deck プラグイン",
-      "Version": "バージョン:"
+      "Title": "DIM Stream Deck プラグイン"
     }
   },
   "StripSockets": {

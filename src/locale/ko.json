@@ -12,7 +12,7 @@
     "ErrorLoadInventory": "데스티니 {{version}} 캐릭터와 소지품 불러오기 실패",
     "ErrorLoadManifest": "Bungie에서 데스티니 정보 데이터베이스 불러오기 실패",
     "ErrorLoading": "Bungie.net에서 데스티니 계정 불러오기 실패",
-    "MissingAccountWarning": "여기에 계정이 보이지 않는다면 잘못된 Bungie.net 계정으로 로그인하였거나 Bungie.net이 점검 중일 수 있습니다.",
+    "MissingAccountWarning": "여기에 계정이 보이지 않는다면 잘못된 Bungie.net 계정으로 로그인하였거나 Bungie.net이 점검 중일 수 있습니다. DIM은 PS3이나 Xbox 360의 데스티니 1 계정을 불러올 수 없습니다.",
     "MissingDescription": "지금 확인하려는 계정은 Bungie.net 프로필과 연결된 계정이 아닙니다. 아래에서 본인의 계정을 선택하세요.",
     "MissingTitle": "계정을 찾을 수 없습니다",
     "NoCharacters": "이 Bungie.net 계정에 연동된 데스티니 캐릭터가 없습니다. 다른 계정으로 접속해보세요.",
@@ -47,6 +47,7 @@
   },
   "Bucket": {
     "Armor": "방어구",
+    "Artifact": "유물",
     "Class": "하위직업",
     "General": "일반",
     "Ghost": "고스트",
@@ -108,8 +109,7 @@
       "Unmatched": "비교되는 아이템의 유형과 일치하지 않습니다."
     },
     "InitialItem": "비교 도구가 실행된 아이템입니다.",
-    "IsVendorItem": "이 아이템은 소지품에 없으며, {{vendorName}}이(가) 판매하고 있습니다.",
-    "NoModArmor": "구형 방어구"
+    "IsVendorItem": "이 아이템은 소지품에 없으며, {{vendorName}}이(가) 판매하고 있습니다."
   },
   "Cooldown": {
     "Grenade": "수류탄 재사용 대기시간: {{cooldown}}",
@@ -147,6 +147,7 @@
     "Description": "Destiny 2 컴패니언 앱에서 소지품을 불러와서 Bungie.net 서버 상태를 확인해 보세요.",
     "ReadTheGuide": "문제가 발생한 경우 사용 설명서(메뉴의 링크)를 읽어보세요.",
     "SystemDown": "이 문제는 모든 데스티니 앱에 해당되며, DIM 팀이 고치거나 우회할 수 없습니다.",
+    "TranslateExtension": "DIM 및 다른 앱의 오작동을 방지하려면 자동 번역을 끄세요.",
     "Troubleshooting": "문제 해결 가이드"
   },
   "FarmingMode": {
@@ -323,6 +324,7 @@
       "Tagged": "태그가 있는 아이템을 표시합니다."
     },
     "Tier": "0~5 등급에 따라 아이템을 표시합니다.",
+    "TieredWeapon": "등급이 적용된 상태로 획득하거나, 등급을 부여할 수 있는 무기를 표시합니다.",
     "Timelost": "\\(잃어버린 시간\\)",
     "Tracked": "퀘스트/현상금을 추적 여부에 따라 표시합니다.",
     "Transferable": "캐릭터 간 이동 가능한 아이템",
@@ -580,8 +582,9 @@
     "RemoveStack": "동일한 개조 부품 제거",
     "Scaled": "확대 됨",
     "SearchAMod": "개조 부품 이름이나 설명 검색",
-    "SearchASetBonus": "",
+    "SearchASetBonus": "세트 보너스 이름, 특성 이름이나 설명 검색",
     "SearchAnExotic": "경이 이름이나 설명 검색",
+    "SelectArtifactOptions": "유물 사용자 정의",
     "SelectExotic": "경이 선택",
     "SelectMods": "개조 부품 선택",
     "SelectModsCount": "{{selected}}/{{maxSelectable}}",
@@ -664,6 +667,9 @@
     "AlwaysAutoMods": "계략 및 개조 부품이 항상 자동으로 선택됩니다.",
     "AnyExotic": "모든 경이",
     "AnyExoticDescription": "경이 아이템이 세트에 반드시 포함되어야 하지만, 어떤 경이 아이템이라도 상관없습니다.",
+    "AnySetBonus": "아무 세트 보너스",
+    "AnySetBonusDescription": "아무 방어구 세트에서 {{pieces}}개 세트 효과가 필요합니다.",
+    "AnySetBonusSelection": "아무 {{pieces}}개 세트",
     "Artifice": "계략",
     "AssumeMasterwork": "걸작 가정",
     "AssumeMasterworkOptions": {
@@ -735,7 +741,7 @@
     "SaveAs": "다른 이름으로 저장",
     "SetBonus": "세트 보너스",
     "SetBonusModWarning": "이 세트는 선택 가능한 세트 보너스 개조 부품을 포함하고 있습니다. 원하는 세트 보너스를 활성화하려면 수동으로 개조 부품을 적용하세요.",
-    "SpeedReport": "{{cpus}}개의 CPU 코어로 {{time}}초 동안 {{combos, number}}개 조합을 계산하였습니다.",
+    "SpeedReport": "{{cpus}}개의 CPU 코어로 {{time}}초 동안 {{combos, number}}개 조합을 계산하였습니다. 설정에서 최대 코어 수를 조절할 수 있습니다.",
     "StatConstraints": "능력치 우선도 & 범위",
     "StatMax": "최대",
     "StatMin": "최소",
@@ -744,7 +750,8 @@
     "TierNumber": "T{{tier}}",
     "UnableToAddAllMods": "모든 개조 부품을 추가할 수 없습니다.",
     "UnableToAddAllModsBody": "{{mods}}개의 개조 부품을 장착할 수 있는 공간이 없습니다.",
-    "UnlockItem": "아이템 고정 해제"
+    "UnlockItem": "아이템 고정 해제",
+    "WhySlow": "왜 이렇게 느린가요?"
   },
   "LoadoutFilter": {
     "Contains": "아이템이나 개조 부품이 필터와 일치하는 로드아웃을 표시합니다. 따옴표를 사용하여 이름에 공백이 포함된 아이템을 검색합니다.",
@@ -769,8 +776,6 @@
     "ApplyMods": "개조 부품 적용 중",
     "ApplySearch": "\"{{query}}\"로 검색된 아이템 이동",
     "ArmorStats": "방어구 능력치",
-    "ArtifactUnlocks": "유물 잠금 해제",
-    "ArtifactUnlocksDesc": "Bungie.net의 제한으로 인해 DIM이 유물을 자동으로 관리할 수 없습니다. 로드아웃을 적용하기 전에 게임 내에서 유물을 잠금 해제해야 합니다.",
     "ArtifactUnlocksWithSeason": "유물 잠금 해제 – S{{seasonNumber}}",
     "BadLoadoutShare": "공유된 로드아웃 불러오기 실패",
     "BadLoadoutShareBody": "불러오려는 로드아웃이 잘못되었습니다: {{error}}",
@@ -917,14 +922,14 @@
       "NumItems_other": "아이템 {{count}}개 - 받는 사람은 소지품에서 유사한 아이템을 선택하라는 메시지가 표시됩니다",
       "NumMods_other": "개조 부품 {{count}}개",
       "Placeholder": "공유 주소 가져오는 중",
-      "Subclass": "하위직업 사용자 정의",
+      "SocketOverrides": "하위직업/유물 사용자 정의",
       "Summary": "다음을 포함하는 로드아웃 공유:",
       "Title": "\"{{name}}\" 공유"
     },
     "ShareLoadout": "공유",
     "ShowModPlacement": "개조 부품 배치 표시",
     "Snapshot": "게임 내 로드아웃으로 저장",
-    "SocketOverrides": "하위직업 옵션 변경 중",
+    "SocketOverrides": "하위직업/유물 옵션 변경 중",
     "SortByEditTime": "수정한 날짜순 정렬",
     "SortByName": "이름순 정렬",
     "SubclassOptions": "{{subclass}} 옵션",
@@ -1118,10 +1123,15 @@
     "Bounties": "현상금",
     "CatalystSource": "출처: {{source}}",
     "CrucibleRank": "등급",
+    "DailyObjectives": "일일 활동 목표",
     "Items": "퀘스트 아이템",
     "Milestones": "이정표 & 도전",
+    "NoDailyObjectives": "모든 일일 활동 목표를 완료했습니다",
     "NoEventChallenges": "모든 이벤트 도전 완료",
     "NoTrackedTriumph": "추적 중인 업적이 없습니다. DIM에서 원하는 만큼 추적하세요.",
+    "NoWeeklyObjectives": "모든 주간 활동 목표를 완료했습니다",
+    "Objectives": "목표",
+    "Orders": "명령",
     "PaleHeartPathfinder": "창백한 심장 길잡이",
     "PercentMax": "최대까지 {{pct}}%",
     "PercentPrestige": "초기화까지 {{pct}}%",
@@ -1140,7 +1150,8 @@
     "RewardPassPrestigeRank": "명예 등급 {{rank}}",
     "SeasonalHub": "시즌 허브",
     "StatTrackers": "통계 추적기",
-    "TrackedTriumphs": "추적 중인 업적"
+    "TrackedTriumphs": "추적 중인 업적",
+    "WeeklyObjectives": "주간 활동 목표"
   },
   "RecordBooks": {
     "HideCompleted": "완료한 기록 숨기기",
@@ -1226,6 +1237,7 @@
     "SizeItem": "아이템 크기",
     "SortByAmmoType": "탄약 유형",
     "SortByAmount": "수량",
+    "SortByBreakerType": "대용사 유형",
     "SortByClassType": "필요한 직업",
     "SortByCrafted": "제작됨 (D2)",
     "SortByDeepsight": "심안 (D2)",
@@ -1371,24 +1383,30 @@
     "Usage": "DIM은 이 기기에서 {{quota, humanBytes}} 중 {{usage, humanBytes}}를 사용하고 있습니다. 이는 Bungie.net에서 다운로드한 데스티니 아이템 데이터베이스를 포함하고 있습니다."
   },
   "StreamDeck": {
-    "Authorize": "앱 연결",
     "Enable": "스트림덱 플러그인",
     "Error": {
+      "Authorization": "연결이 승인되지 않아 스트림덱 작업이 차단되었습니다. 도구 모음에서 스트림덱 아이콘을 클릭한 후 '스트림덱 연결'을 선택하여 다시 연결하세요.",
       "Body": "스트림덱 플러그인에 데이터를 전송하는 도중 오류가 발생하였습니다. 플러그인 개발자에게 문의하세요. {{error}}",
       "Title": "스트림덱 플러그인 오류"
     },
     "FinePrint": "DIM 스트림덱 플러그인으로 연결을 활성화합니다. 이 플러그인은 DIM 팀에 의해 작성되거나 지원되지 않는 별개의 프로젝트입니다.",
     "Install": "플러그인 설치",
-    "MissingAuthorization": "스트림덱 앱에서 인증해야 DIM에 연결할 수 있습니다. 설정으로 이동해서 \"앱 연결\"을 클릭하세요.",
+    "Setup": {
+      "ApproveStep": "브라우저에서 스트림덱 실행 및 로컬 네트워크 접근 요청을 허용하세요.",
+      "Checking": "스트림덱 연결 및 승인 상태를 확인하는 중…",
+      "ConfirmApproval": "스트림덱이 연결되었습니다. 설정을 완료하려면 표시되는 승인 요청을 허용하세요.",
+      "Connect": "스트림덱 연결",
+      "ConnectStep": "아래에서 스트림덱 연결을 선택하세요.",
+      "Help": "스트림덱이 실행 중이고 DIM 플러그인이 설치되어 있는지 확인하세요. 브라우저의 사이트 권한 설정에서 DIM의 로컬 네트워크 접근을 허용한 후 다시 시도하세요.",
+      "OpenApp": "스트림덱을 열고 DIM 플러그인을 설치하세요.",
+      "Retry": "재시도",
+      "Title": "스트림덱 연결",
+      "outdated": "현재 플러그인 버전은 {{version}}입니다. {{minimum}} 이상의 버전으로 업데이트한 후 다시 시도하세요.",
+      "unreachable": "DIM이 이 컴퓨터의 스트림덱 플러그인에 연결하지 못했습니다.",
+      "waiting": "연결 승인을 기다리는 중…"
+    },
     "Tooltip": {
-      "Application": "스트림덱 앱",
-      "AuthRequired": "이 버튼을 누르거나 설정으로 이동하여 \"앱 연결\"을 클릭하세요.",
-      "Error": "스트림덱 플러그인이 더 이상 지원되지 않습니다. 최신 버전으로 업데이트하세요. 플러그인 최소 요구 사항:",
-      "ErrorConnection": "이미 최신 버전을 사용 중이라면, 브라우저 확장 프로그램이 연결을 차단하고 있는지 확인하세요.",
-      "ExtensionIssue": "확장 프로그램 문제",
-      "Plugin": "플러그인",
-      "Title": "DIM 스트림덱 플러그인",
-      "Version": "버전:"
+      "Title": "DIM 스트림덱 플러그인"
     }
   },
   "StripSockets": {

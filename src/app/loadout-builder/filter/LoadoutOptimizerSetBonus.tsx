@@ -1,5 +1,6 @@
 import { SetBonusCounts } from '@destinyitemmanager/dim-api-types';
 import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
+import { languageSelector } from 'app/dim-api/selectors';
 import Sheet from 'app/dim-ui/Sheet';
 import { SheetHorizontalScrollContainer } from 'app/dim-ui/SheetHorizontalScrollContainer';
 import { TileGrid, TileGridTile } from 'app/dim-ui/TileGrid';
@@ -12,15 +13,28 @@ import { setBonusModToSet } from 'app/loadout/known-values';
 import LoadoutEditSection from 'app/loadout/loadout-edit/LoadoutEditSection';
 import { isLoadoutBuilderItem } from 'app/loadout/loadout-item-utils';
 import { useD2Definitions } from 'app/manifest/selectors';
+import { SearchInput } from 'app/search/SearchInput';
+import { startWordRegexp } from 'app/search/text-utils';
+import { AppIcon, asteriskIcon } from 'app/shell/icons';
 import { useIsPhonePortrait } from 'app/shell/selectors';
+import { isiOSBrowser } from 'app/utils/browsers';
 import { filterMap, mapValues, minOf } from 'app/utils/collections';
+import { localizedSorter } from 'app/utils/intl';
 import { getActiveSetBonusHash, getSetBonusModSocket } from 'app/utils/socket-utils';
-import { DestinyClass, DestinyItemSetPerkDefinition } from 'bungie-api-ts/destiny2';
+import {
+  DestinyClass,
+  DestinyEquipableItemSetDefinition,
+  DestinyItemSetPerkDefinition,
+} from 'bungie-api-ts/destiny2';
+import clsx from 'clsx';
 import { sum } from 'es-toolkit';
 import { Dispatch, memo, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { LoadoutBuilderAction } from '../loadout-builder-reducer';
+import { ANY_SET_BONUS, getSpecificSetBonusHashes } from '../types';
 import * as styles from './LoadoutOptimizerSetBonus.m.scss';
+
+const ANY_SET_BONUS_COUNTS = [2, 4] as const;
 
 const LoadoutOptimizerSetBonus = memo(function LoadoutOptimizerSetBonus({
   storeId,
@@ -178,10 +192,11 @@ export function SetBonusPicker({
   onClose: () => void;
 }) {
   const defs = useD2Definitions()!;
+  const isPhonePortrait = useIsPhonePortrait();
 
-  // TODO search functionality
-  // const language = useSelector(languageSelector);
-  // const [query, setQuery] = useState('');
+  const language = useSelector(languageSelector);
+  const [query, setQuery] = useState('');
+
   const [setBonuses, setSetBonuses] = useState(initialSetBonuses);
 
   const allItems = useSelector(allItemsSelector);
@@ -191,12 +206,50 @@ export function SetBonusPicker({
     [defs, allItems, vendorItems, classType],
   );
 
-  // Only allow choosing set bonuses the user has items for
-  const sets = Object.keys(possibleSetBonuses)
-    .map((h) => defs.EquipableItemSet.get(parseInt(h, 10)))
-    .filter((set) => !set.redacted);
+  const sets = useMemo(() => {
+    const allSets = Object.keys(possibleSetBonuses)
+      .map((h) => defs.EquipableItemSet.get(parseInt(h, 10)))
+      .filter((set) => !set.redacted)
+      .sort(localizedSorter(language, (set) => set.displayProperties.name));
+
+    if (!query.length) {
+      return allSets;
+    }
+
+    const regexp = startWordRegexp(query, language);
+    const searchFilter = (set: DestinyEquipableItemSetDefinition) =>
+      regexp.test(set.displayProperties.name) ||
+      regexp.test(set.displayProperties.description) ||
+      set.setPerks.some((perk) => {
+        const perkDef = defs.SandboxPerk.get(perk.sandboxPerkHash);
+        return (
+          perkDef &&
+          (regexp.test(perkDef.displayProperties.name) ||
+            regexp.test(perkDef.displayProperties.description))
+        );
+      });
+
+    return allSets.filter((set) => searchFilter(set));
+  }, [query, possibleSetBonuses, defs, language]);
 
   const totalSelected = sum(Object.values(setBonuses));
+  const selectedAnySetBonusCount = setBonuses[ANY_SET_BONUS] ?? 0;
+
+  const anySetBonusSelected = (requiredSetCount: number) =>
+    selectedAnySetBonusCount === requiredSetCount;
+
+  const anySetBonusDisabled = (requiredSetCount: number) =>
+    // At least one available set must actually have a perk at this piece count.
+    !Object.entries(possibleSetBonuses).some(([setHash, possibleCount]) => {
+      const setDef = defs.EquipableItemSet.get(Number(setHash));
+      return (
+        (possibleCount ?? 0) >= requiredSetCount &&
+        setDef.setPerks.some((perk) => perk.requiredSetCount === requiredSetCount)
+      );
+    }) ||
+    // Selecting this option must still fit within five armor slots.
+    (!anySetBonusSelected(requiredSetCount) &&
+      totalSelected - selectedAnySetBonusCount + requiredSetCount > 5);
 
   const selected = (perk: DestinyItemSetPerkDefinition, setHash: number) =>
     (setBonuses[setHash] ?? 0) >= perk.requiredSetCount;
@@ -235,18 +288,20 @@ export function SetBonusPicker({
     });
   };
 
+  // On iOS at least, focusing the keyboard pushes the content off the screen
+  const nativeAutoFocus = !isPhonePortrait && !isiOSBrowser();
+
   return (
     <Sheet
       header={
         <div>
           <h1>{t('LB.ChooseASetBonus')}</h1>
-          {/* TODO search functionality
           <SearchInput
             query={query}
             onQueryChanged={setQuery}
             placeholder={t('LB.SearchASetBonus')}
-            autoFocus
-          /> */}
+            autoFocus={nativeAutoFocus}
+          />
         </div>
       }
       footer={footer}
@@ -254,6 +309,23 @@ export function SetBonusPicker({
       freezeInitialHeight={true}
     >
       <div className={styles.container}>
+        <TileGrid header={t('LoadoutBuilder.AnySetBonus')}>
+          {ANY_SET_BONUS_COUNTS.map((requiredSetCount) => (
+            <TileGridTile
+              key={requiredSetCount}
+              selected={anySetBonusSelected(requiredSetCount)}
+              disabled={anySetBonusDisabled(requiredSetCount)}
+              title={t('Item.SetBonus.NPiece', { count: requiredSetCount })}
+              icon={<AnySetBonusIcon active={anySetBonusSelected(requiredSetCount)} />}
+              onClick={handlePerkClick(ANY_SET_BONUS, requiredSetCount)}
+            >
+              {t('LoadoutBuilder.AnySetBonusDescription', {
+                pieces: requiredSetCount,
+              })}
+            </TileGridTile>
+          ))}
+        </TileGrid>
+
         {sets.map((set) => (
           <TileGrid key={set.hash} header={set.displayProperties.name}>
             {set.setPerks.map((perk) => {
@@ -285,6 +357,27 @@ export function SetBonusPicker({
   );
 }
 
+function AnySetBonusIcon({ active = false }: { active?: boolean }) {
+  return (
+    <span className={clsx(styles.anySetBonusIcon, active && styles.activeAnySetBonusIcon)}>
+      <AppIcon icon={asteriskIcon} ariaHidden />
+    </span>
+  );
+}
+
+function AnySetBonusDisplay({ setCount }: { setCount: number }) {
+  return (
+    <div className={styles.anySetBonus}>
+      <AnySetBonusIcon />
+      <span>
+        {t('LoadoutBuilder.AnySetBonusSelection', {
+          pieces: setCount,
+        })}
+      </span>
+    </div>
+  );
+}
+
 function Footer({
   setBonuses,
   onSubmit,
@@ -311,13 +404,21 @@ function Footer({
 
 function SetBonusDisplay({ setBonuses }: { setBonuses: SetBonusCounts }) {
   const defs = useD2Definitions()!;
-  return Object.keys(setBonuses).map((setHash) => {
-    const setDef = defs.EquipableItemSet.get(Number(setHash));
-    return (
-      setDef &&
-      !setDef.redacted && (
-        <SetBonus key={setDef.hash} setBonus={setDef} setCount={setBonuses[Number(setHash)]} />
-      )
-    );
-  });
+  const anySetBonusCount = setBonuses[ANY_SET_BONUS];
+
+  return (
+    <>
+      {anySetBonusCount !== undefined && <AnySetBonusDisplay setCount={anySetBonusCount} />}
+
+      {getSpecificSetBonusHashes(setBonuses).map((setHash) => {
+        const setDef = defs.EquipableItemSet.get(setHash);
+        return (
+          setDef &&
+          !setDef.redacted && (
+            <SetBonus key={setDef.hash} setBonus={setDef} setCount={setBonuses[setHash]} />
+          )
+        );
+      })}
+    </>
+  );
 }

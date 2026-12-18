@@ -41,7 +41,7 @@ import { fragmentSocketCategoryHashes, getSocketsByCategoryHashes } from 'app/ut
 import { HashLookup } from 'app/utils/util-types';
 import { DestinyClass } from 'bungie-api-ts/destiny2';
 import { BucketHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
-import seasonalMods from 'data/d2/seasonal-armor-mods.json';
+import seasonalMods from 'data/d2/seasonal-armor-mods.json' with { type: 'json' };
 import {
   LoadoutAnalysisContext,
   LoadoutAnalysisResult,
@@ -117,7 +117,7 @@ export async function analyzeLoadout(
   }, {});
 
   const { modMap, unassignedMods } = categorizeArmorMods(originalModDefs, allItems);
-  if (unassignedMods.length) {
+  if (unassignedMods.length || loadoutParameters.artifactUnlocks) {
     findings.add(LoadoutFinding.InvalidMods);
   }
 
@@ -524,7 +524,7 @@ function getStatProblems(
     return {
       stats,
       canHitStats: resolvedStatConstraints.every(
-        (c) => c.ignored || (stats[c.statHash].value ?? 0) >= c.minStat,
+        (c) => c.ignored || Math.max(0, stats[c.statHash].value ?? 0) >= c.minStat,
       ),
     };
   };

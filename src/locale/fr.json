@@ -12,7 +12,7 @@
     "ErrorLoadInventory": "Impossible de charger vos personnages et inventaire Destiny {{version}}",
     "ErrorLoadManifest": "Impossible de charger la base de données d'information de Destiny depuis Bungie",
     "ErrorLoading": "Impossible de charger les comptes Destiny depuis Bungie.net",
-    "MissingAccountWarning": "Si vous ne voyez pas votre compte ici, vous ne vous êtes peut-être pas connecté au bon compte Bungie.net, ou Bungie.net est peut-être hors-ligne pour maintenance.",
+    "MissingAccountWarning": "Si vous ne voyez pas votre compte ici, vous ne vous êtes peut-être pas connecté au bon compte Bungie.net, ou Bungie.net est peut-être hors-ligne pour maintenance. DIM ne peut pas charger les comptes Destiny 1 pour PS3 et Xbox 360.",
     "MissingDescription": "Le compte que vous essayez de voir n'est pas un compte associé à votre profil Bungie.net. Sélectionnez un de vos comptes ci-dessous.",
     "MissingTitle": "Compte Introuvable",
     "NoCharacters": "Vous n'avez aucun personnage Destiny associé à ce compte Bungie.net. Essayez de vous connecter sur un compte différent.",
@@ -49,6 +49,7 @@
   },
   "Bucket": {
     "Armor": "Armure",
+    "Artifact": "Artéfact",
     "Class": "Doctrine",
     "General": "Général",
     "Ghost": "Spectre",
@@ -111,8 +112,7 @@
       "Unmatched": "Cet objet ne correspond pas au type d'objet comparé."
     },
     "InitialItem": "C'est l'objet depuis lequel l'outil de comparaison a été lancé",
-    "IsVendorItem": "Cet objet n'est pas dans votre inventaire, mais {{vendorName}} le vend.",
-    "NoModArmor": "Avant les mods"
+    "IsVendorItem": "Cet objet n'est pas dans votre inventaire, mais {{vendorName}} le vend."
   },
   "Cooldown": {
     "Grenade": "Délai de la Grenade: {{cooldown}}",
@@ -153,6 +153,7 @@
     "Description": "Essayez de charger votre inventaire dans l'application Compagnon de Destiny 2 pour voir si Bungie.net est hors-ligne.",
     "ReadTheGuide": "Lisez notre manuel d'utilisation (lien dans le menu) pour les étapes de dépannage.",
     "SystemDown": "Ceci affecte toutes les applications Destiny et l'équipe DIM ne peut pas le réparer ou le contourner.",
+    "TranslateExtension": "Désactiver la traduction automatique car elle peut causer des problêmes avec DIM et d'autres applications.",
     "Troubleshooting": "Guide de Dépannage"
   },
   "FarmingMode": {
@@ -338,6 +339,7 @@
       "Tagged": "Affiche les objets portant une étiquette."
     },
     "Tier": "Affiche les objets selon leur palier de 0 à 5.",
+    "TieredWeapon": "Affiche les armes qui peuvent être obtenues avec un palier ou être améliorées pour avoir un palier.",
     "Timelost": "\\(temps perdu\\)",
     "Tracked": "Affiche les quêtes/contrats selon si elles sont suivis ou non.",
     "Transferable": "Objets qui peuvent êtres déplacés entre les personnages.",
@@ -597,8 +599,9 @@
     "RemoveStack": "Retirer un exemplaire de ce mod",
     "Scaled": "Échelonné",
     "SearchAMod": "Rechercher un nom ou une description de mod",
-    "SearchASetBonus": "",
+    "SearchASetBonus": "Rechercher un bonus de set, un nom d'attribut ou une description",
     "SearchAnExotic": "Rechercher un nom ou une description d'exotique",
+    "SelectArtifactOptions": "Modifier l'artéfact",
     "SelectExotic": "Sélectionner exotique",
     "SelectMods": "Sélectionner les Mods",
     "SelectModsCount": "{{selected}}/{{maxSelectable}}",
@@ -681,6 +684,9 @@
     "AlwaysAutoMods": "Les mods d'artifice et d'ajustement seront toujours choisis automatiquement.",
     "AnyExotic": "N'importe quel exotique",
     "AnyExoticDescription": "Le build doit contenir un exotique, mais n'importe quel exotique fera l'affaire.",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "Artifice",
     "AssumeMasterwork": "Considérer pièce maîtresse",
     "AssumeMasterworkOptions": {
@@ -752,7 +758,7 @@
     "SaveAs": "Enregistrer sous",
     "SetBonus": "Bonus d'ensemble",
     "SetBonusModWarning": "Cet ensemble contient un objet avec un mod de bonus d'ensemble configurable. Appliquez manuellement le bon mod pour activer le bonus d'ensemble désiré.",
-    "SpeedReport": "{{combos, number}} combinaisons évaluées en {{time}} secondes, en utilisant {{cpus}} cœurs de processeur.",
+    "SpeedReport": "{{combos, number}} combinaisons évaluées en {{time}} secondes, en utilisant {{cpus}} cœurs de processeur. Modifiez le nombre de cœur maximal dans les paramètres.",
     "StatConstraints": "Priorités et fourchettes de stats",
     "StatMax": "Max",
     "StatMin": "Min",
@@ -761,7 +767,8 @@
     "TierNumber": "T{{tier}}",
     "UnableToAddAllMods": "Impossible d'ajouter tous les mods.",
     "UnableToAddAllModsBody": "Il n'y avait pas assez d'emplacements de mod disponibles pour placer {{mods}}.",
-    "UnlockItem": "Désépingler Objet"
+    "UnlockItem": "Désépingler Objet",
+    "WhySlow": "Pourquoi est-ce lent ?"
   },
   "LoadoutFilter": {
     "Contains": "Affiche les équipements ayant un objet ou un mod correspondant au texte du filtre. Recherchez des objets ayant des espaces dans leur nom en utilisant des guillemets.",
@@ -786,8 +793,6 @@
     "ApplyMods": "Ajout des mods",
     "ApplySearch": "Transférer la recherche \"{{query}}\"",
     "ArmorStats": "Statistiques d'armure",
-    "ArtifactUnlocks": "Déverrouillages d'artefact",
-    "ArtifactUnlocksDesc": "En raison des limitations de Bungie.net, DIM ne peut pas configurer automatiquement votre artefact. Vous devez effectuer ces déverrouillages en jeu avant d'appliquer l'équipement.",
     "ArtifactUnlocksWithSeason": "Déverrouillages d'artefact – S{{seasonNumber}}",
     "BadLoadoutShare": "Impossible de charger l'équipement partagé",
     "BadLoadoutShareBody": "L'équipement que vous essayez de charger est invalide : {{error}}",
@@ -946,14 +951,14 @@
       "NumMods_one": "{{count}} mod",
       "NumMods_other": "{{count}} mods",
       "Placeholder": "Chargement du lien de partage",
-      "Subclass": "Personnalisation de la doctrine",
+      "SocketOverrides": "Personnalisation de doctrine/artéfact",
       "Summary": "Partager cet équipement contenant :",
       "Title": "Partager \"{{name}}\""
     },
     "ShareLoadout": "Partager",
     "ShowModPlacement": "Afficher le placement des mods",
     "Snapshot": "Sauvegarder comme équipement en jeu",
-    "SocketOverrides": "Changement des options de doctrine",
+    "SocketOverrides": "Changement des options de doctrine/artéfact",
     "SortByEditTime": "Trier par dernière modification",
     "SortByName": "Trier par nom",
     "SubclassOptions": "Options de {{subclass}}",
@@ -1147,10 +1152,15 @@
     "Bounties": "Contrats",
     "CatalystSource": "Source : {{source}}",
     "CrucibleRank": "Rangs",
+    "DailyObjectives": "Objectifs quotidiens",
     "Items": "Objets de quête",
     "Milestones": "Jalons & Défis",
+    "NoDailyObjectives": "Vous avez terminé tous vos objectifs quotidiens",
     "NoEventChallenges": "Vous avez terminé tous les défis d'événement",
     "NoTrackedTriumph": "Vous n'avez aucun triomphe suivi. Suivez en autant que vous voulez sur DIM.",
+    "NoWeeklyObjectives": "Vous avez terminé tous vos objectifs hebdomadaires",
+    "Objectives": "Objectifs",
+    "Orders": "Ordres",
     "PaleHeartPathfinder": "Cheminement du cœur pâle",
     "PercentMax": "{{pct}}% du maximum",
     "PercentPrestige": "{{pct}}% du rang maximum",
@@ -1171,7 +1181,8 @@
     "RewardPassPrestigeRank": "Prestige rang {{rank}}",
     "SeasonalHub": "Hub saisonnier",
     "StatTrackers": "Compteur de Statistiques",
-    "TrackedTriumphs": "Triomphes Suivis"
+    "TrackedTriumphs": "Triomphes Suivis",
+    "WeeklyObjectives": "Objectifs hebdomadaires"
   },
   "RecordBooks": {
     "HideCompleted": "Cacher les exploits complétés",
@@ -1257,6 +1268,7 @@
     "SizeItem": "Taille des objets",
     "SortByAmmoType": "Type de munitions",
     "SortByAmount": "Taille de la pile",
+    "SortByBreakerType": "Type d'Anti-Champion",
     "SortByClassType": "Classe requise",
     "SortByCrafted": "Façonné (D2)",
     "SortByDeepsight": "Souvenance (D2)",
@@ -1404,24 +1416,30 @@
     "Usage": "DIM utilise {{usage, humanBytes}} sur {{quota, humanBytes}} disponible pour lui sur cet appareil. Cela inclus la base de données d'objets de Destiny téléchargée depuis Bungie.net."
   },
   "StreamDeck": {
-    "Authorize": "Connecter l'application",
     "Enable": "Extension Stream Deck",
     "Error": {
+      "Authorization": "This Stream Deck action was blocked because the connection is not authorized. Click the Stream Deck icon in the toolbar and choose Connect Stream Deck to reconnect.",
       "Body": "Une erreur s'est produite lors de l'envoi des données au plugin Stream Deck. Veuillez contacter le développeur du plugin. {{error}}",
       "Title": "Erreur du plugin Stream Deck"
     },
     "FinePrint": "Activer la connexion avec le plugin DIM Stream Deck. Ce plugin est un projet séparé qui n'est ni écrit ni supporté par l'équipe DIM.",
     "Install": "Installer le plugin",
-    "MissingAuthorization": "Vous devez autoriser l'application Stream Deck à se connecter à DIM. Allez dans les paramètres et cliquez sur \"Connecter l'application\".",
+    "Setup": {
+      "ApproveStep": "Approve browser requests to open Stream Deck and allow local network access.",
+      "Checking": "Checking whether Stream Deck is connected and authorized…",
+      "ConfirmApproval": "Stream Deck is connected. Complete the approval prompts to finish setup.",
+      "Connect": "Connect Stream Deck",
+      "ConnectStep": "Choose Connect Stream Deck below.",
+      "Help": "Make sure Stream Deck is running and the DIM plugin is installed. In your browser's site permissions, allow local network access for DIM, then try again.",
+      "OpenApp": "Open Stream Deck and install the DIM plugin.",
+      "Retry": "Try again",
+      "Title": "Connect Stream Deck",
+      "outdated": "Your plugin is version {{version}}. Update it to {{minimum}} or newer, then try again.",
+      "unreachable": "DIM could not connect to the Stream Deck plugin on this computer.",
+      "waiting": "Waiting for connection approval…"
+    },
     "Tooltip": {
-      "Application": "Application Stream Deck",
-      "AuthRequired": "Cliquez sur ce bouton ou allez dans les paramètres et cliquez sur \"Connecter l'application\".",
-      "Error": "Votre extension Stream Deck n'est plus prise en charge. Veuillez mettre à jour vers la dernière version. Cette extension nécessite au moins :",
-      "ErrorConnection": "si vous utilisez déjà la dernière version, vérifiez si une extension de navigateur bloque la connexion.",
-      "ExtensionIssue": "Problème d'extension",
-      "Plugin": "Extension",
-      "Title": "Extension Stream Deck pour DIM",
-      "Version": "Version :"
+      "Title": "Extension Stream Deck pour DIM"
     }
   },
   "StripSockets": {

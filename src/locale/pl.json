@@ -12,7 +12,7 @@
     "ErrorLoadInventory": "Nie można załadować Twoich postaci Destiny {{version}} oraz ekwipunku",
     "ErrorLoadManifest": "Nie można załadować bazy danych informacji Destiny od Bungie",
     "ErrorLoading": "Nie można załadować kont Destiny z Bungie.net",
-    "MissingAccountWarning": "Jeśli nie widzisz tutaj swojego konta, prawdopodobnie nie zalogowałeś się na odpowiednie konto Bungie.net lub Bungie.net może być wyłączony na czas prac technicznych.",
+    "MissingAccountWarning": "If you don't see your account here, you may not have logged in to the right Bungie.net account, or Bungie.net may be down for maintenance. DIM cannot load PS3 or Xbox 360 Destiny 1 accounts.",
     "MissingDescription": "Konto, które próbujesz wyświetlić nie jest kontem połączonym z Twoim profilem Bungie.net. Wybierz jedno z poniższych kont.",
     "MissingTitle": "Nie znaleziono konta",
     "NoCharacters": "Nie posiadasz żadnych postaci z Destiny powiązanych z tym kontem Bungie.net. Spróbuj zalogować się na inne konto.",
@@ -53,6 +53,7 @@
   },
   "Bucket": {
     "Armor": "Zbroja",
+    "Artifact": "Artifact",
     "Class": "Podklasa",
     "General": "Ogólne",
     "Ghost": "Duch",
@@ -117,8 +118,7 @@
       "Unmatched": "Ten przedmiot nie pasuje do typu porównywanych przedmiotów."
     },
     "InitialItem": "To przedmiot dla którego uruchomiono narzędzie porównania",
-    "IsVendorItem": "Ten przedmiot nie znajduje się w Twoim ekwipunku, jednak sprzedaje go {{vendorName}}.",
-    "NoModArmor": "Pre-mods"
+    "IsVendorItem": "Ten przedmiot nie znajduje się w Twoim ekwipunku, jednak sprzedaje go {{vendorName}}."
   },
   "Cooldown": {
     "Grenade": "Odnowienie granatu: {{cooldown}}",
@@ -165,6 +165,7 @@
     "Description": "Spróbuj załadować swój ekwipunek w aplikacji Destiny 2 Companion, aby sprawdzić, czy Bungie.net jest wyłączony.",
     "ReadTheGuide": "Przeczytaj nasz podręcznik użytkownika (link w menu), aby uzyskać informacje na temat rozwiązywania problemów.",
     "SystemDown": "Ma to wpływ na wszystkie aplikacje Destiny, a zespół DIM nie może tego naprawić ani obejść.",
+    "TranslateExtension": "Disable automatic translation as it can break DIM and other apps.",
     "Troubleshooting": "Przewodnik rozwiązywania problemów"
   },
   "FarmingMode": {
@@ -368,6 +369,7 @@
       "Tagged": "Pokazuje przedmioty, które mają dowolny tag."
     },
     "Tier": "Shows items based on their tier from 0-5.",
+    "TieredWeapon": "Shows weapons that can drop tiered or be upgraded to have tiers.",
     "Timelost": "\\(zagubion(y|a) w czasie\\)",
     "Tracked": "Pokazuje zadania/zlecenia na podstawie ich śledzonego stanu.",
     "Transferable": "Przedmioty, które można przenosić między postaciami.",
@@ -631,8 +633,9 @@
     "RemoveStack": "Remove a copy of this mod",
     "Scaled": "Skalowany",
     "SearchAMod": "Search for mod name or description",
-    "SearchASetBonus": "",
+    "SearchASetBonus": "Search for set bonus name, perk name or description",
     "SearchAnExotic": "Search for exotic name or description",
+    "SelectArtifactOptions": "Customize artifact",
     "SelectExotic": "Wybierz egzotyk",
     "SelectMods": "Wybierz modyfikacje",
     "SelectModsCount": "{{selected}}/{{maxSelectable}}",
@@ -715,6 +718,9 @@
     "AlwaysAutoMods": "Artifice and Tuning mods will always be chosen automatically.",
     "AnyExotic": "Dowolny Egzotyk",
     "AnyExoticDescription": "Zestawy muszą zawierać egzotyk, ale każdy egzotyk będzie działać.",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "Pomysłowość",
     "AssumeMasterwork": "Załóżmy, że Mistrzowskie",
     "AssumeMasterworkOptions": {
@@ -786,7 +792,7 @@
     "SaveAs": "Zapisz jako",
     "SetBonus": "Set Bonuses",
     "SetBonusModWarning": "This set contains an item with a configurable set bonus mod. Manually apply the correct mod to activate the desired set bonus.",
-    "SpeedReport": "Evaluated {{combos, number}} combinations in {{time}} seconds using {{cpus}} CPU cores.",
+    "SpeedReport": "Evaluated {{combos, number}} combinations in {{time}} seconds using {{cpus}} CPU cores. Adjust max cores in Settings.",
     "StatConstraints": "Stat Priorities & Ranges",
     "StatMax": "Maks",
     "StatMin": "Min",
@@ -795,7 +801,8 @@
     "TierNumber": "T{{tier}}",
     "UnableToAddAllMods": "Nie można dodać wszystkich modyfikacji.",
     "UnableToAddAllModsBody": "Nie ma wystarczającej ilości miejsc na modyfikacje, aby założyć {{mods}}.",
-    "UnlockItem": "Odepnij Przedmiot"
+    "UnlockItem": "Odepnij Przedmiot",
+    "WhySlow": "Why is this slow?"
   },
   "LoadoutFilter": {
     "Contains": "Shows loadouts which have an item or a mod matching the filter text. Search for items with spaces in their name using quotes.",
@@ -820,8 +827,6 @@
     "ApplyMods": "Zastosowywanie modyfikacji",
     "ApplySearch": "Przenieś wyszukanie \"{{query}}\"",
     "ArmorStats": "Statystyki Pancerza",
-    "ArtifactUnlocks": "Artifact Unlocks",
-    "ArtifactUnlocksDesc": "Due to Bungie.net limitations, DIM cannot automatically configure your artifact. You need to perform these unlocks in-game before applying the Loadout.",
     "ArtifactUnlocksWithSeason": "Artifact Unlocks – S{{seasonNumber}}",
     "BadLoadoutShare": "Nie można załadować udostępnionego Uzbrojenia",
     "BadLoadoutShareBody": "Uzbrojenie, które próbujesz załadować, jest nieprawidłowe: {{error}}",
@@ -1004,14 +1009,14 @@
       "NumMods_one": "{{count}} Modyfikacja",
       "NumMods_other": "{{count}} Modyfikacje(-ji)",
       "Placeholder": "Wczytywanie linku udostępniania",
-      "Subclass": "Dostosowanie podklasy",
+      "SocketOverrides": "Subclass/artifact customization",
       "Summary": "Udostępnij to Uzbrojenie zawierające:",
       "Title": "Udostępnij \"{{name}}\""
     },
     "ShareLoadout": "Udostępnij",
     "ShowModPlacement": "Pokaż Umieszczenie Modyfikacji",
     "Snapshot": "Save As In-Game Loadout",
-    "SocketOverrides": "Zmiana opcji podklasy",
+    "SocketOverrides": "Changing subclass/artifact options",
     "SortByEditTime": "Sortuj według ostatniej modyfikacji",
     "SortByName": "Sortuj według nazwy",
     "SubclassOptions": "Opcje {{subclass}}",
@@ -1205,10 +1210,15 @@
     "Bounties": "Zlecenia",
     "CatalystSource": "Source: {{source}}",
     "CrucibleRank": "Rangi",
+    "DailyObjectives": "Daily Objectives",
     "Items": "Przedmioty zadań",
     "Milestones": "Kamienie milowe i wyzwania",
+    "NoDailyObjectives": "You have completed all your daily objectives",
     "NoEventChallenges": "Ukończyłeś wszystkie wyzwania wydarzenia",
     "NoTrackedTriumph": "You have no tracked triumphs. Track as many as you like in DIM.",
+    "NoWeeklyObjectives": "You have completed all your weekly objectives",
+    "Objectives": "Objectives",
+    "Orders": "Orders",
     "PaleHeartPathfinder": "Pale Heart Pathfinder",
     "PercentMax": "{{pct}}% to maximum",
     "PercentPrestige": "{{pct}}% do resetu",
@@ -1233,7 +1243,8 @@
     "RewardPassPrestigeRank": "Prestige Rank {{rank}}",
     "SeasonalHub": "Seasonal Hub",
     "StatTrackers": "Śledzenie statystyk",
-    "TrackedTriumphs": "Śledzone triumfy"
+    "TrackedTriumphs": "Śledzone triumfy",
+    "WeeklyObjectives": "Weekly Objectives"
   },
   "RecordBooks": {
     "HideCompleted": "Ukryj ukończone zapisy",
@@ -1319,6 +1330,7 @@
     "SizeItem": "Rozmiar elementu",
     "SortByAmmoType": "Rodzaj amunicji",
     "SortByAmount": "Rozmiar stosu",
+    "SortByBreakerType": "Anti-Champion Type",
     "SortByClassType": "Wymagana klasa",
     "SortByCrafted": "Stworzone (D2)",
     "SortByDeepsight": "Rezonans Głębokiego Wglądu (D2)",
@@ -1470,24 +1482,30 @@
     "Usage": "DIM używa {{usage, humanBytes}} z {{quota, humanBytes}} dostępnych dla niego na tym urządzeniu. Obejmuje to pobrane bazy danych przedmiotów Destiny z Bungie.net."
   },
   "StreamDeck": {
-    "Authorize": "Połącz aplikację",
     "Enable": "Wtyczka Stream Deck",
     "Error": {
+      "Authorization": "This Stream Deck action was blocked because the connection is not authorized. Click the Stream Deck icon in the toolbar and choose Connect Stream Deck to reconnect.",
       "Body": "There was an error sending data to the Stream Deck plugin. Please contact the plugin developer. {{error}}",
       "Title": "Stream Deck Plugin Error"
     },
     "FinePrint": "Włącz połączenie ze wtyczką DIM Stream Deck. Ta wtyczka jest osobnym projektem, który nie jest napisany ani nie jest wspierany przez zespół DIM.",
     "Install": "Zainstaluj wtyczkę",
-    "MissingAuthorization": "You must authorize the Stream Deck application to connect to DIM. Go to settings and click \"Connect application\".",
+    "Setup": {
+      "ApproveStep": "Approve browser requests to open Stream Deck and allow local network access.",
+      "Checking": "Checking whether Stream Deck is connected and authorized…",
+      "ConfirmApproval": "Stream Deck is connected. Complete the approval prompts to finish setup.",
+      "Connect": "Connect Stream Deck",
+      "ConnectStep": "Choose Connect Stream Deck below.",
+      "Help": "Make sure Stream Deck is running and the DIM plugin is installed. In your browser's site permissions, allow local network access for DIM, then try again.",
+      "OpenApp": "Open Stream Deck and install the DIM plugin.",
+      "Retry": "Try again",
+      "Title": "Connect Stream Deck",
+      "outdated": "Your plugin is version {{version}}. Update it to {{minimum}} or newer, then try again.",
+      "unreachable": "DIM could not connect to the Stream Deck plugin on this computer.",
+      "waiting": "Waiting for connection approval…"
+    },
     "Tooltip": {
-      "Application": "Aplikacja Stream Deck",
-      "AuthRequired": "Click this button or go to settings and click \"Connect application\".",
-      "Error": "Your Stream Deck plugin is no longer supported. Please update to the latest version. This plugin requires at least:",
-      "ErrorConnection": "if you're already using the latest version, check if some browser extension is blocking the connection.",
-      "ExtensionIssue": "Extensions Issue",
-      "Plugin": "Plugin",
-      "Title": "DIM Stream Deck Plugin",
-      "Version": "Version:"
+      "Title": "DIM Stream Deck Plugin"
     }
   },
   "StripSockets": {

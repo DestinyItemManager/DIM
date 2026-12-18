@@ -12,7 +12,7 @@
     "ErrorLoadInventory": "Unable to load your Destiny {{version}} characters and inventory",
     "ErrorLoadManifest": "Unable to load Destiny info database from Bungie",
     "ErrorLoading": "Unable to load Destiny accounts from Bungie.net",
-    "MissingAccountWarning": "If you don't see your account here, you may not have logged in to the right Bungie.net account, or Bungie.net may be down for maintenance.",
+    "MissingAccountWarning": "If you don't see your account here, you may not have logged in to the right Bungie.net account, or Bungie.net may be down for maintenance. DIM cannot load PS3 or Xbox 360 Destiny 1 accounts.",
     "MissingDescription": "The account you're trying to view is not an account linked to your Bungie.net profile. Select one of your accounts below.",
     "MissingTitle": "Account Not Found",
     "NoCharacters": "You have no Destiny characters associated with this Bungie.net account. Try logging into a different account.",
@@ -49,6 +49,7 @@
   },
   "Bucket": {
     "Armor": "Armor",
+    "Artifact": "Artifact",
     "Class": "Subclass",
     "General": "General",
     "Ghost": "Ghost",
@@ -111,8 +112,7 @@
       "Unmatched": "This item doesn't match the type of items being compared."
     },
     "InitialItem": "This is the item the Compare tool was launched from",
-    "IsVendorItem": "This item is not in your inventory, but {{vendorName}} sells it.",
-    "NoModArmor": "Pre-mods"
+    "IsVendorItem": "This item is not in your inventory, but {{vendorName}} sells it."
   },
   "Cooldown": {
     "Grenade": "Grenade cooldown: {{cooldown}}",
@@ -153,6 +153,7 @@
     "Description": "Try loading your inventory in the Destiny 2 Companion App to see if Bungie.net is down.",
     "ReadTheGuide": "Read our User Guide (linked from the menu) for troubleshooting steps.",
     "SystemDown": "This affects all Destiny apps, and the DIM team cannot fix or bypass it.",
+    "TranslateExtension": "Disable automatic translation as it can break DIM and other apps.",
     "Troubleshooting": "Troubleshooting Guide"
   },
   "FarmingMode": {
@@ -338,6 +339,7 @@
       "Tagged": "Shows items that have any tag."
     },
     "Tier": "Shows items based on their tier from 0-5.",
+    "TieredWeapon": "Shows weapons that can drop tiered or be upgraded to have tiers.",
     "Timelost": "\\(Timelost\\)",
     "Tracked": "Shows quests/bounties based on their tracked status.",
     "Transferable": "Items that can be moved between characters.",
@@ -597,8 +599,9 @@
     "RemoveStack": "Remove a copy of this mod",
     "Scaled": "Scaled",
     "SearchAMod": "Search for mod name or description",
-    "SearchASetBonus": "",
+    "SearchASetBonus": "Search for set bonus name, perk name or description",
     "SearchAnExotic": "Search for exotic name or description",
+    "SelectArtifactOptions": "Customize artifact",
     "SelectExotic": "Select exotic",
     "SelectMods": "Select Mods",
     "SelectModsCount": "{{selected}}/{{maxSelectable}}",
@@ -681,6 +684,9 @@
     "AlwaysAutoMods": "Artifice and Tuning mods will always be chosen automatically.",
     "AnyExotic": "Any Exotic",
     "AnyExoticDescription": "Sets must contain an exotic, but any exotic will do.",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "Artifice",
     "AssumeMasterwork": "Assume Masterwork",
     "AssumeMasterworkOptions": {
@@ -752,7 +758,7 @@
     "SaveAs": "Save as",
     "SetBonus": "Set Bonuses",
     "SetBonusModWarning": "This set contains an item with a configurable set bonus mod. Manually apply the correct mod to activate the desired set bonus.",
-    "SpeedReport": "Evaluated {{combos, number}} combinations in {{time}} seconds using {{cpus}} CPU cores.",
+    "SpeedReport": "Evaluated {{combos, number}} combinations in {{time}} seconds using {{cpus}} CPU cores. Adjust max cores in Settings.",
     "StatConstraints": "Stat Priorities & Ranges",
     "StatMax": "Max",
     "StatMin": "Min",
@@ -761,7 +767,8 @@
     "TierNumber": "T{{tier}}",
     "UnableToAddAllMods": "Unable to add all mods.",
     "UnableToAddAllModsBody": "There weren't enough mod slots available to fit {{mods}}.",
-    "UnlockItem": "Unpin Item"
+    "UnlockItem": "Unpin Item",
+    "WhySlow": "Why is this slow?"
   },
   "LoadoutFilter": {
     "Contains": "Shows loadouts which have an item or a mod matching the filter text. Search for items with spaces in their name using quotes.",
@@ -786,8 +793,6 @@
     "ApplyMods": "Applying mods",
     "ApplySearch": "Transfer search \"{{query}}\"",
     "ArmorStats": "Armor Stats",
-    "ArtifactUnlocks": "Artifact Unlocks",
-    "ArtifactUnlocksDesc": "Due to Bungie.net limitations, DIM cannot automatically configure your artifact. You need to perform these unlocks in-game before applying the Loadout.",
     "ArtifactUnlocksWithSeason": "Artifact Unlocks – S{{seasonNumber}}",
     "BadLoadoutShare": "Unable to load shared loadout",
     "BadLoadoutShareBody": "The loadout you're trying to load is invalid: {{error}}",
@@ -946,14 +951,14 @@
       "NumMods_one": "{{count}} mod",
       "NumMods_other": "{{count}} mods",
       "Placeholder": "Loading share link",
-      "Subclass": "Subclass customization",
+      "SocketOverrides": "Subclass/artifact customization",
       "Summary": "Share this loadout containing:",
       "Title": "Share \"{{name}}\""
     },
     "ShareLoadout": "Share",
     "ShowModPlacement": "Show Mod Placement",
     "Snapshot": "Save As In-Game Loadout",
-    "SocketOverrides": "Changing subclass options",
+    "SocketOverrides": "Changing subclass/artifact options",
     "SortByEditTime": "Sort by last edited",
     "SortByName": "Sort by name",
     "SubclassOptions": "{{subclass}} options",
@@ -1147,10 +1152,15 @@
     "Bounties": "Bounties",
     "CatalystSource": "Source: {{source}}",
     "CrucibleRank": "Ranks",
+    "DailyObjectives": "Daily Objectives",
     "Items": "Quest Items",
     "Milestones": "Milestones & Challenges",
+    "NoDailyObjectives": "You have completed all your daily objectives",
     "NoEventChallenges": "You have completed all event challenges",
     "NoTrackedTriumph": "You have no tracked triumphs. Track as many as you like in DIM.",
+    "NoWeeklyObjectives": "You have completed all your weekly objectives",
+    "Objectives": "Objectives",
+    "Orders": "Orders",
     "PaleHeartPathfinder": "Pale Heart Pathfinder",
     "PercentMax": "{{pct}}% to maximum",
     "PercentPrestige": "{{pct}}% to reset",
@@ -1171,7 +1181,8 @@
     "RewardPassPrestigeRank": "Prestige Rank {{rank}}",
     "SeasonalHub": "Seasonal Hub",
     "StatTrackers": "Stat Trackers",
-    "TrackedTriumphs": "Tracked Triumphs"
+    "TrackedTriumphs": "Tracked Triumphs",
+    "WeeklyObjectives": "Weekly Objectives"
   },
   "RecordBooks": {
     "HideCompleted": "Hide completed records",
@@ -1257,6 +1268,7 @@
     "SizeItem": "Item size",
     "SortByAmmoType": "Ammo Type",
     "SortByAmount": "Stack Size",
+    "SortByBreakerType": "Anti-Champion Type",
     "SortByClassType": "Required Class",
     "SortByCrafted": "Crafted (D2)",
     "SortByDeepsight": "Deepsight (D2)",
@@ -1404,24 +1416,30 @@
     "Usage": "DIM is using {{usage, humanBytes}} out of {{quota, humanBytes}} available to it on this device. This includes the downloaded Destiny item databases from Bungie.net."
   },
   "StreamDeck": {
-    "Authorize": "Connect application",
     "Enable": "Stream Deck Plugin",
     "Error": {
+      "Authorization": "This Stream Deck action was blocked because the connection is not authorized. Click the Stream Deck icon in the toolbar and choose Connect Stream Deck to reconnect.",
       "Body": "There was an error sending data to the Stream Deck plugin. Please contact the plugin developer. {{error}}",
       "Title": "Stream Deck Plugin Error"
     },
     "FinePrint": "Enable the connection with the DIM Stream Deck plugin. This plugin is a separate project that is neither written by nor supported by the DIM team.",
     "Install": "Install plugin",
-    "MissingAuthorization": "You must authorize the Stream Deck application to connect to DIM. Go to settings and click \"Connect application\".",
+    "Setup": {
+      "ApproveStep": "Approve browser requests to open Stream Deck and allow local network access.",
+      "Checking": "Checking whether Stream Deck is connected and authorized…",
+      "ConfirmApproval": "Stream Deck is connected. Complete the approval prompts to finish setup.",
+      "Connect": "Connect Stream Deck",
+      "ConnectStep": "Choose Connect Stream Deck below.",
+      "Help": "Make sure Stream Deck is running and the DIM plugin is installed. In your browser's site permissions, allow local network access for DIM, then try again.",
+      "OpenApp": "Open Stream Deck and install the DIM plugin.",
+      "Retry": "Try again",
+      "Title": "Connect Stream Deck",
+      "outdated": "Your plugin is version {{version}}. Update it to {{minimum}} or newer, then try again.",
+      "unreachable": "DIM could not connect to the Stream Deck plugin on this computer.",
+      "waiting": "Waiting for connection approval…"
+    },
     "Tooltip": {
-      "Application": "Stream Deck Application",
-      "AuthRequired": "Click this button or go to settings and click \"Connect application\".",
-      "Error": "Your Stream Deck plugin is no longer supported. Please update to the latest version. This plugin requires at least:",
-      "ErrorConnection": "if you're already using the latest version, check if some browser extension is blocking the connection.",
-      "ExtensionIssue": "Extensions Issue",
-      "Plugin": "Plugin",
-      "Title": "DIM Stream Deck Plugin",
-      "Version": "Version:"
+      "Title": "DIM Stream Deck Plugin"
     }
   },
   "StripSockets": {

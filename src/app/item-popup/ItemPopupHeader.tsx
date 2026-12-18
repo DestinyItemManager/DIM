@@ -1,5 +1,6 @@
 import ArmorySheet from 'app/armory/ArmorySheet';
 import { itemConstants } from 'app/destiny2/d2-definitions';
+import BreakerTypeIcon from 'app/dim-ui/BreakerTypeIcon';
 import BungieImage, { bungieBackgroundStyles } from 'app/dim-ui/BungieImage';
 import ElementIcon from 'app/dim-ui/ElementIcon';
 import RichDestinyText from 'app/dim-ui/destiny-symbols/RichDestinyText';
@@ -9,8 +10,13 @@ import type { ItemRarityName } from 'app/search/d2-known-values';
 import { compact } from 'app/utils/collections';
 import { itemTypeName } from 'app/utils/item-utils';
 import { LookupTable } from 'app/utils/util-types';
+import { DestinyAmmunitionType } from 'bungie-api-ts/destiny2';
 import clsx from 'clsx';
 import { ItemCategoryHashes } from 'data/d2/generated-enums';
+import tier2 from 'images/tier-2.svg';
+import tier3 from 'images/tier-3.svg';
+import tier4 from 'images/tier-4.svg';
+import tier5 from 'images/tier-5.svg';
 import { useState } from 'react';
 import { DimItem } from '../inventory/item-types';
 import { AmmoIcon } from './AmmoIcon';
@@ -23,6 +29,7 @@ const rarityClassName: LookupTable<ItemRarityName, string> = {
   Legendary: styles.legendary,
   Exotic: styles.exotic,
 };
+const pips = [undefined, `~${tier2}`, `~${tier3}`, `~${tier4}`, `~${tier5}`];
 
 export default function ItemPopupHeader({
   item,
@@ -34,8 +41,6 @@ export default function ItemPopupHeader({
 }) {
   const [showArmory, setShowArmory] = useState(false);
   useHotkey('a', t('Hotkey.Armory'), () => setShowArmory(true));
-
-  const showElementIcon = Boolean(item.element);
 
   const linkToArmory = !noLink && item.destinyVersion === 2;
 
@@ -62,12 +67,22 @@ export default function ItemPopupHeader({
       <div className={styles.subtitle}>
         <div className={styles.type}>
           <div className={styles.itemType}>{itemTypeName(item)}</div>
-          {item.destinyVersion === 2 && item.ammoType > 0 && <AmmoIcon type={item.ammoType} />}
+          {item.destinyVersion === 2 && item.ammoType > 0 && (
+            <AmmoIcon
+              className={clsx(styles.elementIcon, {
+                [styles.fade]: item.ammoType === DestinyAmmunitionType.Primary,
+              })}
+              type={item.ammoType}
+            />
+          )}
         </div>
 
         <div className={styles.details}>
-          {showElementIcon && <ElementIcon element={item.element} className={styles.elementIcon} />}
-          <div className={styles.power}>{item.primaryStat?.value}</div>
+          {item.breakerType && (
+            <BreakerTypeIcon breakerType={item.breakerType} className={styles.elementIcon} />
+          )}
+          {item.element && <ElementIcon element={item.element} className={styles.elementIcon} />}
+          <div>{item.primaryStat?.value}</div>
           {item.maxStackSize > 1 &&
             !item.itemCategoryHashes.includes(ItemCategoryHashes.Mods_Ornament) && (
               <div className={styles.itemType}>
@@ -99,7 +114,7 @@ function SeasonTierBanner({ item }: { item: DimItem }) {
   const seasonIcon = item.iconDef.secondaryBackground;
   const backgrounds = compact([
     // Tier pips
-    item.tier > 0 && itemConstants.gearTierOverlayImagePaths[Math.min(item.tier - 1, 4)],
+    item.tier > 0 && pips[Math.min(item.tier - 1, 4)],
     // Black stripe
     item.iconDef.secondaryBackground && itemConstants.watermarkDropShadowPath,
   ]);

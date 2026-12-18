@@ -2,14 +2,8 @@
 
 .container {
   --set-bonus-icon-size: 34px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(504px, 1fr));
   padding: 10px 10px 16px 10px;
   gap: 14px;
-
-  @include phone-portrait {
-    grid-template-columns: 1fr;
-  }
 }
 
 .setBonuses {
@@ -29,6 +23,31 @@
   color: var(--theme-text-secondary);
   font-weight: normal;
   font-size: 12px;
+}
+
+.anySetBonus {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  gap: 3px;
+  white-space: nowrap;
+  background-color: var(--theme-item-popup-panel-bg);
+}
+
+.anySetBonusIcon {
+  composes: perkIcon from '../../item-popup/SetBonus.m.scss';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: calc(var(--set-bonus-icon-size, 24px) * 0.45);
+}
+
+.activeAnySetBonusIcon {
+  composes: activePerk from '../../item-popup/SetBonus.m.scss';
 }
 
 .footer {

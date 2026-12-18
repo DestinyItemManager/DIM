@@ -1,4 +1,5 @@
 import { AssumeArmorMasterwork, StatConstraint } from '@destinyitemmanager/dim-api-types';
+import { jest } from '@jest/globals';
 import { getBuckets } from 'app/destiny2/d2-buckets';
 import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
 import { DimItem } from 'app/inventory/item-types';
@@ -77,7 +78,7 @@ beforeAll(async () => {
   ]);
   allItems = stores.flatMap((store) => store.items);
   store = stores.find((s) => s.classType === DestinyClass.Hunter)!;
-  equippedLoadout = newLoadoutFromEquipped('Test Loadout', store, /* artifactUnlocks */ undefined);
+  equippedLoadout = newLoadoutFromEquipped('Test Loadout', store);
   const reducedVoidScavengerModHash = normalToReducedMod[voidScavengerModHash];
   const unlockedPlugs = new Set([reducedVoidScavengerModHash]);
   context = {

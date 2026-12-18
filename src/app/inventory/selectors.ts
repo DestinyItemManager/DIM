@@ -1,4 +1,4 @@
-import { ItemHashTag, LoadoutParameters } from '@destinyitemmanager/dim-api-types';
+import { ItemHashTag } from '@destinyitemmanager/dim-api-types';
 import { destinyVersionSelector } from 'app/accounts/selectors';
 import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
 import { currentProfileSelector, customStatsSelector } from 'app/dim-api/selectors';
@@ -6,12 +6,20 @@ import { tuningSocketReusablePlugSetHash } from 'app/loadout-builder/types';
 import { d2ManifestSelector } from 'app/manifest/selectors';
 import { createCollectibleFinder } from 'app/records/collectible-matching';
 import { filterUnlockedPlugs } from 'app/records/plugset-helpers';
+import { DEFAULT_ORNAMENTS } from 'app/search/d2-known-values';
 import { RootState } from 'app/store/types';
+import { compareBy } from 'app/utils/comparators';
 import { emptyArray, emptyObject, emptySet } from 'app/utils/empty';
+import { itemCanBeInLoadout } from 'app/utils/item-utils';
 import { currySelector } from 'app/utils/selectors';
+import { getSocketsByCategoryHash } from 'app/utils/socket-utils';
 import { DestinyItemPlug, DestinyProfileResponse } from 'bungie-api-ts/destiny2';
-import { D2CalculatedSeason } from 'data/d2/d2-season-info';
-import { BucketHashes, ItemCategoryHashes, TraitHashes } from 'data/d2/generated-enums';
+import {
+  BucketHashes,
+  ItemCategoryHashes,
+  SocketCategoryHashes,
+  TraitHashes,
+} from 'data/d2/generated-enums';
 import { createSelector } from 'reselect';
 import { getBuckets as getBucketsD1 } from '../destiny1/d1-buckets';
 import { getBuckets as getBucketsD2 } from '../destiny2/d2-buckets';
@@ -100,6 +108,7 @@ const visibleCurrencies = [
   3159615086, // Glimmer
   2817410917, // Bright Dust
   3147280338, // Silver
+  4041218086, // Chronologs
   2534352370, // Legendary Marks (D1)
   2749350776, // Silver (D1)
 ];
@@ -352,6 +361,33 @@ function gatherUnlockedPlugSetItems(
   return unlockedPlugs;
 }
 
+/**
+ * Ornament hashes the account owns, according to exotic armor cosmetic
+ * sockets' live plug data. Since Universal Exotic Armor Ornaments, exotic
+ * ornament unlocks are no longer reported in the profile plug sets (only the
+ * Default Ornament appears there), so each item instance's reusablePlugs
+ * canInsert flag is the only ownership signal. These unlocks are account-wide,
+ * so any one instance is authoritative.
+ */
+export const unlockedExoticOrnamentsSelector = createSelector(allItemsSelector, (allItems) => {
+  const unlocked = new Set<number>();
+  for (const item of allItems) {
+    if (item.isExotic && item.bucket.inArmor && item.sockets) {
+      for (const socket of getSocketsByCategoryHash(
+        item.sockets,
+        SocketCategoryHashes.ArmorCosmetics,
+      )) {
+        for (const plug of socket.reusablePlugItems ?? []) {
+          if (plug.canInsert && !DEFAULT_ORNAMENTS.includes(plug.plugItemHash)) {
+            unlocked.add(plug.plugItemHash);
+          }
+        }
+      }
+    }
+  }
+  return unlocked;
+});
+
 /** gets all the dynamic strings from a profile response */
 export const dynamicStringsSelector = createSelector(profileResponseSelector, (profileResp) => {
   if (profileResp) {
@@ -376,36 +412,17 @@ export const dynamicStringsSelector = createSelector(profileResponseSelector, (p
   }
 });
 
-/** A flat list of all currently active artifact unlocks. */
-export const artifactUnlocksSelector = currySelector(
+/** List of artifacts for a given character */
+export const availableArtifactsSelector = currySelector(
   createSelector(
-    profileResponseSelector,
-    (_state: RootState, characterId: string) => characterId,
-    (profileResponse: DestinyProfileResponse | undefined, characterId: string) =>
-      profileResponse && getArtifactUnlocks(profileResponse, characterId),
+    (state: RootState, storeId: string) => singleStoreSelector(storeId)(state),
+    (store) =>
+      store?.items
+        .filter((item) => item.bucket.hash === BucketHashes.Artifacts && itemCanBeInLoadout(item))
+        // TODO may not even need to sort, but find a way to sort by season or InventoryItem index field
+        .sort(compareBy((i) => i.hash)) ?? emptyArray<DimItem>(),
   ),
 );
-
-/** A flat list of all currently active artifact unlocks. */
-function getArtifactUnlocks(
-  profileResponse: DestinyProfileResponse,
-  characterId: string,
-): LoadoutParameters['artifactUnlocks'] {
-  // Lots of optional chaining because apparently this can be missing sometimes?
-  const artifactData = profileResponse?.characterProgressions.data?.[characterId]?.seasonalArtifact;
-  if (!artifactData?.tiers) {
-    return undefined;
-  }
-  const unlockedItemHashes =
-    artifactData.tiers
-      ?.flatMap((tier) => tier.items)
-      .filter((item) => item.isVisible && item.isActive)
-      .map((item) => item.itemHash) || [];
-  return {
-    unlockedItemHashes,
-    seasonNumber: D2CalculatedSeason,
-  };
-}
 
 /** Item infos (tags/notes) */
 export const itemInfosSelector = (state: RootState): ItemInfos =>

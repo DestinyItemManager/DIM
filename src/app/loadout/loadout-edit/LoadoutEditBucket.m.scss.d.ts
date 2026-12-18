@@ -5,6 +5,7 @@ interface CssExports {
   'buttons': string;
   'canDrop': string;
   'categoryArmor': string;
+  'categoryArtifact': string;
   'categoryGeneral': string;
   'categoryWeapons': string;
   'equipped': string;
@@ -14,6 +15,7 @@ interface CssExports {
   'items': string;
   'itemsInCategory': string;
   'missingItem': string;
+  'setBonusWrapper': string;
   'unequipped': string;
 }
 export const cssExports: CssExports;

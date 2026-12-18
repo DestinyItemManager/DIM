@@ -23,7 +23,10 @@ async function handleAuthReturn() {
   }
 
   const authorizationState = localStorage.getItem('authorizationState');
-  if (state !== authorizationState) {
+  // A missing stored state must count as a mismatch: without the `!authorizationState`
+  // guard a callback carrying no state passes on an empty localStorage (null !== null
+  // is false), which would exchange an attacker-supplied code into the victim's session.
+  if (!authorizationState || state !== authorizationState) {
     let error = "We expected the state parameter to match what we stored, but it didn't.";
     if (!authorizationState || authorizationState.length === 0) {
       error +=
@@ -37,8 +40,14 @@ async function handleAuthReturn() {
   try {
     const token = await getAccessTokenFromCode(code);
     setToken(token);
-    // If we have a stored path from before we logged in (e.g. a loadout or armory link), send them back to that
-    window.location.href = localStorage.getItem('returnPath') ?? $PUBLIC_PATH;
+    // If we have a stored path from before we logged in (e.g. a loadout or armory link), send them back to that.
+    // Only follow it if it stays on our own origin - a crafted value like "//evil.com" would otherwise be treated
+    // as a protocol-relative URL and redirect the user off-site once they've logged in.
+    const returnPath = localStorage.getItem('returnPath');
+    window.location.href =
+      returnPath && new URL(returnPath, window.location.origin).origin === window.location.origin
+        ? returnPath
+        : $PUBLIC_PATH;
   } catch (error) {
     if (error instanceof TypeError || (error instanceof HttpStatusError && error.status === -1)) {
       setError(

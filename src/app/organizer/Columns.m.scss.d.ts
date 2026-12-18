@@ -34,12 +34,12 @@ interface CssExports {
   'positive': string;
   'row': string;
   'selection': string;
-  'shapedIconOverlay': string;
   'shiftHeld': string;
   'sorter': string;
   'stats': string;
   'statsHeader': string;
   'table': string;
+  'tag': string;
   'talentGrid': string;
   'toolbar': string;
 }

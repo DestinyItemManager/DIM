@@ -7,7 +7,6 @@ import { SpecialtyModSlotIcon } from 'app/dim-ui/SpecialtyModSlotIcon';
 import { I18nKey, t, tl } from 'app/i18next-t';
 import ItemIcon, { DefItemIcon } from 'app/inventory/ItemIcon';
 import ItemPopupTrigger from 'app/inventory/ItemPopupTrigger';
-import TagIcon from 'app/inventory/TagIcon';
 import { TagValue, tagConfig } from 'app/inventory/dim-item-info';
 import { D1Item, DimItem, DimSocket, DimStat } from 'app/inventory/item-types';
 import { storesSelector } from 'app/inventory/selectors';
@@ -15,6 +14,7 @@ import { isHarmonizable } from 'app/inventory/store/deepsight';
 import { getEvent, getSeason } from 'app/inventory/store/season';
 import { getStatSortOrder } from 'app/inventory/store/stats';
 import { getStore } from 'app/inventory/stores-helpers';
+import ItemTagSelector from 'app/item-popup/ItemTagSelector';
 import { KillTrackerInfo } from 'app/item-popup/KillTracker';
 import NotesArea from 'app/item-popup/NotesArea';
 import { DimPlugTooltip } from 'app/item-popup/PlugTooltip';
@@ -71,12 +71,12 @@ import { InventoryWishListRoll } from 'app/wishlists/wishlists';
 import clsx from 'clsx';
 import { D2EventInfo } from 'data/d2/d2-event-info-v2';
 import { BreakerTypeHashes, BucketHashes, StatHashes } from 'data/d2/generated-enums';
-import shapedOverlay from 'images/shapedOverlay.png';
 import React from 'react';
 import { useSelector } from 'react-redux';
 import { createCustomStatColumns } from './CustomStatColumns';
 
 import CompareStat from 'app/compare/CompareStat';
+import BreakerTypeIcon from 'app/dim-ui/BreakerTypeIcon';
 import {
   buildNodeNames,
   buildSocketNames,
@@ -278,7 +278,6 @@ export function getColumns(
             {(ref, onClick) => (
               <div ref={ref} onClick={onClick} className="item">
                 <ItemIcon item={item} />
-                {item.crafted && <img src={shapedOverlay} className={styles.shapedIconOverlay} />}
               </div>
             )}
           </ItemPopupTrigger>
@@ -379,10 +378,11 @@ export function getColumns(
     c({
       id: 'tag',
       header: t('Organizer.Columns.Tag'),
-      className: styles.centered,
+      className: styles.tag,
       headerClassName: styles.centered,
       value: (item) => getTag(item) ?? '',
-      cell: (value) => value && <TagIcon tag={value} />,
+      cell: (_val, item) =>
+        item.taggable && <ItemTagSelector item={item} hideKeys hideButtonLabel />,
       sort: compareBy((tag) => (tag && tag in tagConfig ? tagConfig[tag].sortOrder : 1000)),
       filter: (value) => `tag:${value || 'none'}`,
       csv: (value) => ['Tag', value || undefined],
@@ -523,17 +523,13 @@ export function getColumns(
         id: 'breaker',
         header: t('Organizer.Columns.Breaker'),
         value: (item) => item.breakerType?.displayProperties.name,
-        cell: (value, item) =>
-          value && (
-            <BungieImage
-              className={styles.inlineIcon}
-              src={item.breakerType!.displayProperties.icon}
-            />
+        cell: (_, item) =>
+          item.breakerType && (
+            <BreakerTypeIcon className={styles.inlineIcon} breakerType={item.breakerType} />
           ),
         filter: (_val, item) =>
           item.breakerType
-            ? // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
-              `breaker:${breakerTypeNames[item.breakerType.hash as BreakerTypeHashes]}`
+            ? `breaker:${breakerTypeNames[item.breakerType.hash as BreakerTypeHashes]}`
             : undefined,
       }),
     destinyVersion === 2 &&

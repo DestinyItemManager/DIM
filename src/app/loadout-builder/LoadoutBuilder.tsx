@@ -7,6 +7,7 @@ import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
 import { savedLoStatConstraintsByClassSelector } from 'app/dim-api/selectors';
 import CharacterSelect from 'app/dim-ui/CharacterSelect';
 import CollapsibleTitle from 'app/dim-ui/CollapsibleTitle';
+import ExternalLink from 'app/dim-ui/ExternalLink';
 import PageWithMenu from 'app/dim-ui/PageWithMenu';
 import UserGuideLink from 'app/dim-ui/UserGuideLink';
 import { t } from 'app/i18next-t';
@@ -30,6 +31,7 @@ import { useD2Definitions } from 'app/manifest/selectors';
 import { searchFilterSelector } from 'app/search/items/item-search-filter';
 import { useSetSetting } from 'app/settings/hooks';
 import { AppIcon, disabledIcon, redoIcon, refreshIcon, undoIcon } from 'app/shell/icons';
+import { userGuideUrl } from 'app/shell/links';
 import { querySelector, useIsPhonePortrait } from 'app/shell/selectors';
 import { filterMap } from 'app/utils/collections';
 import { emptyArray, emptyObject } from 'app/utils/empty';
@@ -45,7 +47,6 @@ import { Dispatch, memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import {
   allItemsSelector,
-  artifactUnlocksSelector,
   createItemContextSelector,
   sortedStoresSelector,
   unlockedPlugSetItemsSelector,
@@ -154,7 +155,7 @@ export default memo(function LoadoutBuilder({
   } = loadoutParameters.modsByBucket ?? emptyObject();
 
   // Turn loadout items into real DimItems, filtering out unequippable items
-  const [_items, subclass, _warnitems] = useMemo(
+  const [_items, _artifact, subclass, _warnitems] = useMemo(
     () =>
       getItemsAndSubclassFromLoadout(
         itemCreationContext,
@@ -460,6 +461,12 @@ export default memo(function LoadoutBuilder({
   const remainingCombos = (totalCombos || 1) - completedCombos;
   const eta = remainingCombos / speed;
 
+  const whySlow = (
+    <ExternalLink href={userGuideUrl('Why-Loadout-Optimizer-is-slow-or-uses-a-lot-of-CPU')}>
+      {t('LoadoutBuilder.WhySlow')}
+    </ExternalLink>
+  );
+
   return (
     <PageWithMenu className={styles.page}>
       <PageWithMenu.Menu className={clsx(styles.menuContent, styles.wide)}>
@@ -501,6 +508,7 @@ export default memo(function LoadoutBuilder({
                       )}
                     </span>
                   )}
+                {whySlow}
               </div>
             </span>
           ) : (
@@ -511,6 +519,7 @@ export default memo(function LoadoutBuilder({
                   time: (result.processTime / 1000).toFixed(2),
                   cpus: getMaxParallelCores(),
                 })}
+                {whySlow}
               </span>
             )
           )}
@@ -551,6 +560,7 @@ export default memo(function LoadoutBuilder({
             selectedStore={selectedStore}
             lbDispatch={lbDispatch}
             desiredStatRanges={desiredStatRanges}
+            referenceStatConstraints={strictUpgradesStatConstraints}
             modStatChanges={result.modStatChanges}
             loadouts={loadouts}
             armorEnergyRules={result.armorEnergyRules}
@@ -617,20 +627,15 @@ export default memo(function LoadoutBuilder({
  */
 function useRelevantLoadouts(selectedStore: DimStore) {
   const allSavedLoadouts = useSelector(loadoutsSelector);
-  const artifactUnlocks = useSelector(artifactUnlocksSelector(selectedStore.id));
 
   // TODO: consider using fullyResolvedLoadoutsSelector
   const loadouts = useMemo(() => {
     const classLoadouts = allSavedLoadouts.filter((l) => l.classType === selectedStore.classType);
 
     // TODO: use a selector / weakMemoize for this?
-    const equippedLoadout = newLoadoutFromEquipped(
-      t('Loadouts.CurrentlyEquipped'),
-      selectedStore,
-      artifactUnlocks,
-    );
+    const equippedLoadout = newLoadoutFromEquipped(t('Loadouts.CurrentlyEquipped'), selectedStore);
     return [...classLoadouts, equippedLoadout];
-  }, [allSavedLoadouts, selectedStore, artifactUnlocks]);
+  }, [allSavedLoadouts, selectedStore]);
 
   return loadouts;
 }

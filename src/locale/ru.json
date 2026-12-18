@@ -12,7 +12,7 @@
     "ErrorLoadInventory": "Не удалось загрузить персонажей и инвентарь Destiny {{version}}",
     "ErrorLoadManifest": "Не удается загрузить информацию базы данных Destiny c Bungie.net",
     "ErrorLoading": "Не удалось загрузить учётные записи Destiny с Bungie.net",
-    "MissingAccountWarning": "Если вы не видите здесь свой аккаунт, возможно, вы не вошли в нужный аккаунт Bungie.net, или Bungie.net находится на обслуживании.",
+    "MissingAccountWarning": "If you don't see your account here, you may not have logged in to the right Bungie.net account, or Bungie.net may be down for maintenance. DIM cannot load PS3 or Xbox 360 Destiny 1 accounts.",
     "MissingDescription": "Учетная запись, которую вы пытаетесь просмотреть, не связана с вашим профилем Bungie.net. Выберите одну из ваших учетных записей ниже.",
     "MissingTitle": "Аккаунт не найден",
     "NoCharacters": "На данном аккаунте Bungie.net не имеется ни одного персонажа Destiny. Попробуйте авторизовать другой аккаунт.",
@@ -53,6 +53,7 @@
   },
   "Bucket": {
     "Armor": "Броня",
+    "Artifact": "Artifact",
     "Class": "Подкласс",
     "General": "Общее",
     "Ghost": "Призрак",
@@ -117,8 +118,7 @@
       "Unmatched": "Этот предмет не соответствует выбранным критериям сравниваемых предметов."
     },
     "InitialItem": "Это предмет, с которого была запущена функция Сравнить",
-    "IsVendorItem": "Этот предмет не находится в вашем инвентаре, но {{vendorName}} продаёт его.",
-    "NoModArmor": "До модов"
+    "IsVendorItem": "Этот предмет не находится в вашем инвентаре, но {{vendorName}} продаёт его."
   },
   "Cooldown": {
     "Grenade": "Перезарядка гранаты: {{cooldown}}",
@@ -165,6 +165,7 @@
     "Description": "Попробуйте загрузить свой инвентарь в приложении-компаньоне Destiny 2, чтобы убедиться, что Bungie.net недоступен.",
     "ReadTheGuide": "Прочтите наше Руководство (ссылка находится в меню) для того, чтобы узнать о шагах по устранению неполадок.",
     "SystemDown": "Это влияет на все приложения Destiny, и команда DIM не может это исправить или обойти.",
+    "TranslateExtension": "Disable automatic translation as it can break DIM and other apps.",
     "Troubleshooting": "Устранение неполадок"
   },
   "FarmingMode": {
@@ -368,6 +369,7 @@
       "Tagged": "С любым Тэгом."
     },
     "Tier": "Shows items based on their tier from 0-5.",
+    "TieredWeapon": "Shows weapons that can drop tiered or be upgraded to have tiers.",
     "Timelost": "\\(вневременн(ой|ая)\\)",
     "Tracked": "Контракты/Преследования по статусу отслеживания.",
     "Transferable": "Перемещаемые.",
@@ -631,8 +633,9 @@
     "RemoveStack": "Удалить копию этого модификатора",
     "Scaled": "Масштабированный",
     "SearchAMod": "Поиск по имени модификатора или описанию",
-    "SearchASetBonus": "",
+    "SearchASetBonus": "Search for set bonus name, perk name or description",
     "SearchAnExotic": "Поиск по имени экзота или описанию",
+    "SelectArtifactOptions": "Customize artifact",
     "SelectExotic": "Выбрать экзот",
     "SelectMods": "Выбрать моды",
     "SelectModsCount": "{{selected}}/{{maxSelectable}}",
@@ -715,6 +718,9 @@
     "AlwaysAutoMods": "Artifice and Tuning mods will always be chosen automatically.",
     "AnyExotic": "Любой экзот",
     "AnyExoticDescription": "Наборы должны содержать экзоты, но любой экзот подойдёт.",
+    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
+    "AnySetBonusSelection": "Any {{pieces}}-Piece",
     "Artifice": "Искусная",
     "AssumeMasterwork": "Предположить Абсолют",
     "AssumeMasterworkOptions": {
@@ -786,7 +792,7 @@
     "SaveAs": "Сохранить как",
     "SetBonus": "Set Bonuses",
     "SetBonusModWarning": "This set contains an item with a configurable set bonus mod. Manually apply the correct mod to activate the desired set bonus.",
-    "SpeedReport": "Evaluated {{combos, number}} combinations in {{time}} seconds using {{cpus}} CPU cores.",
+    "SpeedReport": "Evaluated {{combos, number}} combinations in {{time}} seconds using {{cpus}} CPU cores. Adjust max cores in Settings.",
     "StatConstraints": "Stat Priorities & Ranges",
     "StatMax": "Макс.",
     "StatMin": "Min",
@@ -795,7 +801,8 @@
     "TierNumber": "Т{{tier}}",
     "UnableToAddAllMods": "Не удалось добавить все моды.",
     "UnableToAddAllModsBody": "Не хватает слотов для модов для применения {{mods}}.",
-    "UnlockItem": "Открепить"
+    "UnlockItem": "Открепить",
+    "WhySlow": "Why is this slow?"
   },
   "LoadoutFilter": {
     "Contains": "Отображает комплекты, в которых есть предмет или модификатор, соответствующий тексту фильтра. Ищите предметы с пробелами в имени используя кавычки.",
@@ -820,8 +827,6 @@
     "ApplyMods": "Применение модов",
     "ApplySearch": "Передаю запрос \"{{query}}\"",
     "ArmorStats": "Характеристики брони",
-    "ArtifactUnlocks": "Разблокировка артефакта",
-    "ArtifactUnlocksDesc": "Из-за ограничений Bungie.net, DIM не может автоматически сконфигурировать ваш артефакт. Перед применением комплекта вам будет необходимо применить эти изменения в игре.",
     "ArtifactUnlocksWithSeason": "Разблокировка артефакта – Сезон {{seasonNumber}}",
     "BadLoadoutShare": "Не удается загрузить общий набор",
     "BadLoadoutShareBody": "Набор, который вы пытаетесь загрузить, недействителен: {{error}}",
@@ -1004,14 +1009,14 @@
       "NumMods_one": "{{count}} мод",
       "NumMods_other": "{{count}} мода(-ов)",
       "Placeholder": "Идёт загрузка общей ссылки",
-      "Subclass": "Настройка подкласса",
+      "SocketOverrides": "Subclass/artifact customization",
       "Summary": "Поделиться этим набором содержащим:",
       "Title": "Поделиться \"{{name}}\""
     },
     "ShareLoadout": "Поделиться",
     "ShowModPlacement": "Показать расположение модов",
     "Snapshot": "Сохранить как Набор в игре",
-    "SocketOverrides": "Изменение параметров подкласса",
+    "SocketOverrides": "Changing subclass/artifact options",
     "SortByEditTime": "Сортировать по дате обновления",
     "SortByName": "Сортировать по имени",
     "SubclassOptions": "Параметры {{subclass}}",
@@ -1205,10 +1210,15 @@
     "Bounties": "Баунти",
     "CatalystSource": "Source: {{source}}",
     "CrucibleRank": "Ранги",
+    "DailyObjectives": "Daily Objectives",
     "Items": "Предметы Заданий",
     "Milestones": "Испытания",
+    "NoDailyObjectives": "You have completed all your daily objectives",
     "NoEventChallenges": "Вы выполнили все испытания мероприятия",
     "NoTrackedTriumph": "Нет Отслеживаемых Триумфов. Отслеживайте сколько угодно в DIM.",
+    "NoWeeklyObjectives": "You have completed all your weekly objectives",
+    "Objectives": "Objectives",
+    "Orders": "Orders",
     "PaleHeartPathfinder": "Навигатор Бледного Сердца",
     "PercentMax": "{{pct}}% to maximum",
     "PercentPrestige": "{{pct}}% обнуления",
@@ -1233,7 +1243,8 @@
     "RewardPassPrestigeRank": "Prestige Rank {{rank}}",
     "SeasonalHub": "Seasonal Hub",
     "StatTrackers": "Трекеры",
-    "TrackedTriumphs": "Отслеживаемые Триумфы"
+    "TrackedTriumphs": "Отслеживаемые Триумфы",
+    "WeeklyObjectives": "Weekly Objectives"
   },
   "RecordBooks": {
     "HideCompleted": "Скрыть завершенные",
@@ -1319,6 +1330,7 @@
     "SizeItem": "Размер предмета",
     "SortByAmmoType": "Тип боеприпасов",
     "SortByAmount": "Количество",
+    "SortByBreakerType": "Anti-Champion Type",
     "SortByClassType": "Класс",
     "SortByCrafted": "Изготовленное (D2)",
     "SortByDeepsight": "Резонанс Глубинного зрения (D2)",
@@ -1470,24 +1482,30 @@
     "Usage": "DIM использует {{usage, humanBytes}} из {{quota, humanBytes}} доступного ему места на этом устройстве. В это также входят загруженные базы данных предметов Destiny с Bungie.net."
   },
   "StreamDeck": {
-    "Authorize": "Подключить приложение",
     "Enable": "Плагин Stream Deck",
     "Error": {
+      "Authorization": "This Stream Deck action was blocked because the connection is not authorized. Click the Stream Deck icon in the toolbar and choose Connect Stream Deck to reconnect.",
       "Body": "There was an error sending data to the Stream Deck plugin. Please contact the plugin developer. {{error}}",
       "Title": "Stream Deck Plugin Error"
     },
     "FinePrint": "Активировать соединение с плагином Stream Deck для DIM. Этот плагин — отдельный проект, который не был написан командой DIM и не поддерживается ею.",
     "Install": "Установить плагин",
-    "MissingAuthorization": "Вы должны авторизовать приложение Stream Deck для подключения к DIM. Перейдите в настройки и нажмите «Подключить приложение».",
+    "Setup": {
+      "ApproveStep": "Approve browser requests to open Stream Deck and allow local network access.",
+      "Checking": "Checking whether Stream Deck is connected and authorized…",
+      "ConfirmApproval": "Stream Deck is connected. Complete the approval prompts to finish setup.",
+      "Connect": "Connect Stream Deck",
+      "ConnectStep": "Choose Connect Stream Deck below.",
+      "Help": "Make sure Stream Deck is running and the DIM plugin is installed. In your browser's site permissions, allow local network access for DIM, then try again.",
+      "OpenApp": "Open Stream Deck and install the DIM plugin.",
+      "Retry": "Try again",
+      "Title": "Connect Stream Deck",
+      "outdated": "Your plugin is version {{version}}. Update it to {{minimum}} or newer, then try again.",
+      "unreachable": "DIM could not connect to the Stream Deck plugin on this computer.",
+      "waiting": "Waiting for connection approval…"
+    },
     "Tooltip": {
-      "Application": "Приложение Stream Deck",
-      "AuthRequired": "Нажмите эту кнопку или перейдите в настройки и нажмите «Подключить приложение».",
-      "Error": "Ваш плагин Stream Deck больше не поддерживается. Пожалуйста, обновите до последней версии. Этот плагин требует по крайней мере:",
-      "ErrorConnection": "если вы уже используете последнюю версию, проверьте, не блокирует ли соединение какое-либо расширение браузера.",
-      "ExtensionIssue": "Проблема с Расширениями",
-      "Plugin": "Плагин",
-      "Title": "Плагин DIM Stream Deck",
-      "Version": "Версия:"
+      "Title": "Плагин DIM Stream Deck"
     }
   },
   "StripSockets": {

@@ -4,7 +4,7 @@ import { DimItem } from 'app/inventory/item-types';
 import { ItemCreationContext, makeFakeItem } from 'app/inventory/store/d2-item-factory';
 import { ItemFilter } from 'app/search/filter-types';
 import { compact, count, filterMap } from 'app/utils/collections';
-import extraItemCollectibles from 'data/d2/unreferenced-collections-items.json';
+import extraItemCollectibles from 'data/d2/unreferenced-collections-items.json' with { type: 'json' };
 
 import { DimTitle } from 'app/inventory/store-types';
 import { getTitleInfo } from 'app/inventory/store/d2-store-factory';
@@ -308,6 +308,29 @@ export function hideCompletedRecords(node: DimPresentationNode): DimPresentation
   }
 
   return node;
+}
+
+/** Filter the node tree down to only collectibles that haven't been acquired yet. */
+export function hideAcquiredCollectibles(node: DimPresentationNode): DimPresentationNode {
+  if (node.childPresentationNodes) {
+    return {
+      ...node,
+      childPresentationNodes: filterMap(node.childPresentationNodes, (node) =>
+        dropEmptyNodes(hideAcquiredCollectibles(node)),
+      ),
+    };
+  }
+
+  if (!node.collectibles && !node.plugs) {
+    return node;
+  }
+
+  // should only need to filter collectibles/plugs, not metrics/records/craftables/etc
+  return {
+    ...node,
+    collectibles: node.collectibles?.filter((c) => c.state & DestinyCollectibleState.NotAcquired),
+    plugs: node.plugs?.filter((p) => !p.unlocked),
+  };
 }
 
 // TODO: how to flatten this down to individual category trees
