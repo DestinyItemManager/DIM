@@ -372,10 +372,21 @@ function lexSuggestion(text: string): Pick<FilterToken, 'keyword' | 'args'> {
 /** Don't match `is:b` in the middle of `is:craftable`, but do match `is:gun` in `is:shotgun`. */
 const minMidValueMatchLength = 3;
 
+/**
+ * A suggestion that matched what the user typed, plus where it matched. The
+ * suggestion is what we offer; the rest is only used to sort candidates.
+ */
 interface Candidate {
   suggestion: Suggestion;
+  /**
+   * Whether the typed text matched at a term start or segment start, e.g.
+   * "arm" in "is:armor" rather than in "is:sidearm". These sort first.
+   */
   matchedStart: boolean;
-  /** Characters left to type after the match */
+  /**
+   * Characters left to type after the match. For is/not, fewer sorts first, so
+   * "is:armor" comes before "is:armormod".
+   */
   remaining: number;
 }
 
