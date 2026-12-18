@@ -2,8 +2,9 @@ import { Search, SearchType } from '@destinyitemmanager/dim-api-types';
 import {
   autocompleteTermSuggestions,
   filterSortRecentSearches,
-  findTermStarts,
+  findTerms,
   makeFilterComplete,
+  PartialTerm,
 } from './autocomplete';
 import { buildItemSearchConfig } from './items/item-search-filter';
 import { quoteFilterString } from './query-parser';
@@ -124,23 +125,10 @@ describe('autocompleteTermSuggestions', () => {
     'the palindrome',
   ];
 
-  // Mocked out filterComplete function that only knows a few tricks
-  const filterCompleteMock = (term: string) => {
-    const parts = term.split(':');
-    let filter = 'name';
-    if (parts.length > 1) {
-      filter = parts.shift()!;
-    }
-
-    let value = parts[0];
-    if (value.startsWith("'") || value.startsWith('"')) {
-      value = value.slice(1);
-    }
-    if (value.endsWith("'") || value.endsWith('"')) {
-      value = value.slice(0, value.length - 1);
-    }
-    const result = itemNames.find((i) => i.includes(value));
-    return result ? [`${filter}:${quoteFilterString(result)}`] : [];
+  // Mocked out filterComplete function that only knows item names
+  const filterCompleteMock = ({ keyword = 'name', args }: PartialTerm) => {
+    const result = itemNames.find((i) => i.includes(args));
+    return result ? [`${keyword}:${quoteFilterString(result)}`] : [];
   };
 
   test.each(multiWordCases)(
@@ -158,7 +146,7 @@ describe('autocompleteTermSuggestions', () => {
   );
 });
 
-describe('findTermStarts', () => {
+describe('findTerms', () => {
   const searchConfig = buildItemSearchConfig(2, 'en');
 
   // The terms the autocompleter will try to complete for a query, longest first
@@ -189,8 +177,23 @@ describe('findTermStarts', () => {
   ];
 
   test.each(cases)('terms for |%s|', (query, expectedTerms) => {
-    const starts = findTermStarts(query, searchConfig);
-    expect(starts.map((i) => query.slice(i))).toEqual(expectedTerms);
+    const terms = findTerms(query, searchConfig);
+    expect(terms.map((t) => query.slice(t.startIndex))).toEqual(expectedTerms);
+  });
+
+  // How the longest term is split into filter name and value
+  const termCases: [query: string, expected: PartialTerm][] = [
+    ['is:b', { keyword: 'is', args: 'b' }],
+    ['shot', { keyword: undefined, args: 'shot' }],
+    ['memento:', { keyword: 'memento', args: '' }],
+    ['name:"Arctic Haz', { keyword: 'name', args: 'arctic haz' }],
+    ['perkname:fate of', { keyword: 'perkname', args: 'fate of' }],
+    ['perkname:"fate of', { keyword: 'perkname', args: 'fate of' }],
+    ['is:bow toil and trou', { keyword: undefined, args: 'toil and trou' }],
+  ];
+
+  test.each(termCases)('term for |%s|', (query, expected) => {
+    expect(findTerms(query, searchConfig)[0]).toMatchObject(expected);
   });
 });
 
@@ -298,7 +301,7 @@ describe('filterComplete', () => {
   ];
 
   test.each(terms)('autocomplete terms for |%s|', (term) => {
-    const candidates = filterComplete(term);
+    const candidates = filterComplete(findTerms(term, searchConfig)[0]);
     expect(candidates).toMatchSnapshot();
   });
 });

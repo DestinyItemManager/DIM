@@ -369,7 +369,7 @@ export class QueryLexerOpenQuotesError extends QueryLexerError {
 export function* lexer(
   query: string,
   { allowIncomplete = false }: { allowIncomplete?: boolean } = {},
-): Generator<Token> {
+): Generator<Token, void, undefined> {
   query = query.toLowerCase();
   query = normalizeQuotes(query);
 

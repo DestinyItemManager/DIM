@@ -4,9 +4,9 @@ import { chainComparator, compareBy, reverseComparator } from 'app/utils/compara
 import { ArmoryEntry, getArmorySuggestions } from './armory-search';
 import { filterDescriptionText } from './filter-description';
 import { canonicalFilterFormats } from './filter-types';
-import { lexer, makeCommentString, parseQuery, QueryLexerError } from './query-parser';
+import { lexer, makeCommentString, parseQuery, Token } from './query-parser';
 import { FiltersMap, SearchConfig, Suggestion } from './search-config';
-import { plainString } from './text-utils';
+import { normalizeQuotes, plainString } from './text-utils';
 
 /** The autocompleter/dropdown will suggest different types of searches */
 export const enum SearchItemType {
@@ -224,30 +224,45 @@ export function filterSortRecentSearches(query: string, recentSearches: Search[]
 
 const caretEndRegex = /[\s)]|$/;
 
+/** A partially typed filter: `name:"arctic ha` => { keyword: 'name', args: 'arctic ha' } */
+export interface PartialTerm {
+  /** The filter name, or undefined for bare words */
+  keyword?: string;
+  /** The filter's value, unquoted */
+  args: string;
+}
+
+/** Convert a lexer filter token to a term */
+function tokenTerm(token: Token & { type: 'filter' }): PartialTerm {
+  return {
+    keyword: token.keyword === 'keyword' ? undefined : token.keyword,
+    args: token.args,
+  };
+}
+
 /**
- * Find where the term being typed at the end of `queryUpToCaret` could start,
+ * Find the terms that could be being typed at the end of `queryUpToCaret`,
  * longest first. Freeform values can contain spaces, so a term can start at an
  * unquoted freeform filter (`arctic`, `name:arctic`) and continue through bare
  * words: `is:weapon arctic haz` => [`arctic haz`, `haz`].
  */
-export function findTermStarts<I, FilterCtx, SuggestionsCtx>(
+export function findTerms<I, FilterCtx, SuggestionsCtx>(
   queryUpToCaret: string,
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
-): number[] {
-  let termStarts: number[] = [];
+): (PartialTerm & { startIndex: number })[] {
+  let firstTokens: (Token & { type: 'filter' })[] = [];
   let extendable = false;
   try {
     for (const token of lexer(queryUpToCaret, { allowIncomplete: true })) {
       switch (token.type) {
         case 'filter': {
           if (token.quoted && !token.incomplete) {
-            termStarts = [];
+            firstTokens = [];
             extendable = false;
             break;
           }
           const bareWord = token.keyword === 'keyword' && !token.quoted;
-          termStarts =
-            bareWord && extendable ? [...termStarts, token.startIndex] : [token.startIndex];
+          firstTokens = bareWord && extendable ? [...firstTokens, token] : [token];
           extendable =
             !token.quoted &&
             canonicalFilterFormats(
@@ -260,18 +275,22 @@ export function findTermStarts<I, FilterCtx, SuggestionsCtx>(
         case 'implicit_and':
           break;
         default:
-          termStarts = [];
+          firstTokens = [];
           extendable = false;
           break;
       }
     }
-  } catch (e) {
-    if (e instanceof QueryLexerError) {
-      termStarts = [e.startIndex];
-    }
+  } catch {
+    return [];
   }
 
-  return termStarts;
+  // A multi-word term's value is its first token's value plus the rest of the text
+  const normalized = normalizeQuotes(queryUpToCaret.toLowerCase());
+  return firstTokens.map((token) => {
+    const term = tokenTerm(token);
+    term.args += normalized.slice(token.startIndex + token.length);
+    return { ...term, startIndex: token.startIndex };
+  });
 }
 
 /**
@@ -281,7 +300,7 @@ export function findTermStarts<I, FilterCtx, SuggestionsCtx>(
 export function autocompleteTermSuggestions<I, FilterCtx, SuggestionsCtx>(
   query: string,
   caretIndex: number,
-  filterComplete: (term: string) => string[],
+  filterComplete: (term: PartialTerm) => string[],
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): SearchItem[] {
   if (!query) {
@@ -293,9 +312,9 @@ export function autocompleteTermSuggestions<I, FilterCtx, SuggestionsCtx>(
 
   const queryUpToCaret = query.slice(0, caretIndex);
   // Find the first index that gives us suggestions and return those suggestions
-  for (const index of findTermStarts(queryUpToCaret, searchConfig)) {
+  for (const term of findTerms(queryUpToCaret, searchConfig)) {
+    const index = term.startIndex;
     const base = query.slice(0, index);
-    const term = queryUpToCaret.substring(index);
     const candidates = filterComplete(term);
 
     // new query is existing query minus match plus suggestion
@@ -336,10 +355,17 @@ function findFilter<I, FilterCtx, SuggestionsCtx>(
   return filterName === 'is' ? filtersMap.isFilters[filterValue] : filtersMap.kvFilters[filterName];
 }
 
-/** `name:"arctic ha` => { keyword: 'name', args: 'arctic ha' }, `shot` => { args: 'shot' } */
-function splitTerm(term: string): { keyword?: string; args: string } {
-  const [, keyword, , args] = /^(?:([a-z]+):)?(["']?)(.*?)\2?$/s.exec(term)!;
-  return { keyword, args };
+/** Lex a suggestion like `name:"arctic haze"` into a term */
+function suggestionTerm(text: string): PartialTerm {
+  try {
+    const token = lexer(text, { allowIncomplete: true }).next().value;
+    if (token?.type === 'filter') {
+      return tokenTerm(token);
+    }
+  } catch {
+    // Not a valid filter, just match it as text
+  }
+  return { args: text };
 }
 
 /** Don't match `is:b` in the middle of `is:craftable`, but do match `is:gun` in `is:shotgun`. */
@@ -369,17 +395,16 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
   }
   const suggestions = searchConfig.suggestions.map((suggestion) => ({
     suggestion,
-    ...splitTerm(suggestion.plainText),
+    ...suggestionTerm(suggestion.plainText),
   }));
 
   // TODO: also search filter descriptions
-  return (typed: string): string[] => {
-    if (!typed) {
+  return (typedTerm: PartialTerm): string[] => {
+    const term = { ...typedTerm, args: plainString(typedTerm.args, searchConfig.language) };
+    const typedPlain = term.keyword !== undefined ? `${term.keyword}:${term.args}` : term.args;
+    if (!typedPlain) {
       return [];
     }
-    const typedToLower = typed.toLowerCase();
-    const typedPlain = plainString(typedToLower, searchConfig.language);
-    const term = splitTerm(typedPlain);
 
     // because we are fighting against other elements for space in the suggestion dropdown,
     // we will entirely skip "not" and "<" and ">" and "<=" and ">=" suggestions,
@@ -502,8 +527,6 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
     // we will always add in (later) a suggestion of "what you've already typed so far"
     // so prevent "what's been typed" from appearing in the returned suggestions from this function
     const deDuped = new Set(candidates.map(({ suggestion }) => suggestion.rawText));
-    deDuped.delete(typed);
-    deDuped.delete(typedToLower);
     deDuped.delete(typedPlain);
     return [...deDuped];
   };
