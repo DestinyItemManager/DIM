@@ -12,6 +12,7 @@ import { useLoadStores } from 'app/inventory/store/hooks';
 import { useD2Definitions } from 'app/manifest/selectors';
 import ErrorPanel from 'app/shell/ErrorPanel';
 import { usePageTitle } from 'app/utils/hooks';
+import { isClassCompatible } from 'app/utils/item-utils';
 import { useSelector } from 'react-redux';
 import { VendorLocation } from '../Vendor';
 import VendorItems from '../VendorItems';
@@ -32,11 +33,13 @@ export default function SingleVendor({
   account,
   vendorHash,
   characterId,
+  filterByClass,
   updatePageTitle,
 }: {
   account: DestinyAccount;
   vendorHash: number;
   characterId: string;
+  filterByClass?: boolean;
   updatePageTitle?: boolean;
 }) {
   const buckets = useSelector(bucketsSelector);
@@ -85,7 +88,6 @@ export default function SingleVendor({
   // TODO:
   // * featured item
   // * enabled
-  // * filter by character class
   // * load all classes?
   const vendor = vendorResponse?.vendors.data?.[vendorHash];
 
@@ -139,7 +141,17 @@ export default function SingleVendor({
     if (!d2Vendor) {
       return <ErrorPanel error={new Error(`No known vendor with hash ${vendorHash}`)} />;
     }
-    d2Vendor = { ...d2Vendor, items: d2Vendor.items.filter((i) => itemFilter(i, d2Vendor!)) };
+    const classType = filterByClass
+      ? profileResponse?.characters?.data?.[characterId]?.classType
+      : undefined;
+    d2Vendor = {
+      ...d2Vendor,
+      items: d2Vendor.items.filter(
+        (i) =>
+          (classType === undefined || !i.item || isClassCompatible(i.item.classType, classType)) &&
+          itemFilter(i, d2Vendor!),
+      ),
+    };
     refreshTime = d2Vendor.component && new Date(d2Vendor.component.nextRefreshDate);
     if (refreshTime?.getFullYear() === 9999) {
       refreshTime = undefined;

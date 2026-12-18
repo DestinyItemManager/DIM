@@ -21,7 +21,7 @@ export default function Select({
   return (
     <div className={styles.select}>
       <label htmlFor={name}>{label}</label>
-      <select name={name} value={value} required={true} onChange={onChange}>
+      <select id={name} name={name} value={value} required={true} onChange={onChange}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.name ? option.name : option.value}

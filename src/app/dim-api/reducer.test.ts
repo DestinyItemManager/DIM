@@ -10,6 +10,7 @@ import { ProfileUpdateWithRollback } from './api-types';
 import {
   finishedUpdates,
   prepareToFlushUpdates,
+  profileLoaded,
   saveSearch,
   searchDeleted,
   searchUsed,
@@ -500,6 +501,46 @@ describe('dim api reducer', () => {
       }
     });
   }
+});
+
+describe('loadout searches', () => {
+  it('keeps loadout filters in history and allows saving and deleting them', () => {
+    const search = { query: 'is:fashiononly', type: SearchType.Loadout };
+    const recent = { ...search, usageCount: 1, lastUsage: 1000, saved: false };
+    const loaded = dimApi(
+      initialState,
+      profileLoaded({ account: currentAccount, profileResponse: { searches: [recent] } }),
+    );
+    expect(loaded.searches[2]).toEqual([recent]);
+    expect(loaded.updateQueue).toHaveLength(0);
+
+    const saved = dimApi(loaded, saveSearch({ ...search, saved: true }), currentAccount);
+    expect(saved.searches[2]).toEqual([{ ...recent, saved: true }]);
+    expect(saved.updateQueue).toMatchObject([
+      { action: 'save_search', payload: { ...search, saved: true } },
+    ]);
+    const deleted = dimApi(saved, searchDeleted(search), currentAccount);
+    expect(deleted.searches[2]).toHaveLength(0);
+  });
+
+  it('keeps the same query in item and loadout searches separate', () => {
+    const item = { query: 'name:arc', type: SearchType.Item };
+    const loadout = { ...item, type: SearchType.Loadout };
+    const used = dimApi(initialState, searchUsed(item), currentAccount);
+    const saved = dimApi(used, saveSearch({ ...loadout, saved: true }), currentAccount);
+    expect(saved.searches[2]).toMatchObject([
+      { ...item, saved: false },
+      { ...loadout, saved: true },
+    ]);
+    const both = dimApi(saved, saveSearch({ ...item, saved: true }), currentAccount);
+    const queued = dimApi(both, prepareToFlushUpdates(), currentAccount).updateQueue;
+    expect(queued.filter((update) => update.action === 'save_search')).toMatchObject([
+      { payload: { ...loadout, saved: true } },
+      { payload: { ...item, saved: true } },
+    ]);
+    const deleted = dimApi(both, searchDeleted(loadout), currentAccount);
+    expect(deleted.searches[2]).toMatchObject([{ ...item, saved: true }]);
+  });
 });
 
 describe('prepareToFlushUpdates', () => {

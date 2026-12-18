@@ -1,5 +1,26 @@
 ## Next
 
+* Fixed an issue where the Progress page could show extra dungeons as completed.
+
+## 8.154.0 <span class="changelog-date">(2026-12-14)</span>
+
+* Perk and keyword searches are faster on large inventories.
+* Perk and keyword searches are faster on large inventories.
+* Settings dropdowns now have accessible names and can be focused by clicking their labels.
+* Subvendor popups such as Focused Decoding now show gear for the selected character’s class.
+* Added regression tests for Bungie sign-in state validation.
+* Fixed a false “Better stats available” warning for loadouts with negative stats.
+* Quoted searches like `exactperk:"onslau` now suggest matching perks.
+* Add Dungeon weekly challenge info to Progress
+* Improved Organizer performance when selecting large numbers of items.
+* Fixed an issue where a failed CSV import could still apply some tags and notes.
+* Fixed Shift-click selection in Organizer after filtering out the previously selected item.
+* Fixed an issue where valid loadout searches could fail to save or disappear from search history.
+* Fixed an issue where an extra closing parenthesis could cause part of a search to be ignored.
+* Fixed an issue where saving a search could change its results by removing necessary quotes.
+
+## 8.153.0 <span class="changelog-date">(2026-11-30)</span>
+
 * The Tag column in the Organizer can now be clicked to change an item's tag.
 * The Tag column in the Organizer can now be clicked to change an item's tag.
 

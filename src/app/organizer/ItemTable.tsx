@@ -82,7 +82,7 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
   const [columnSorts, toggleColumnSort] = useTableColumnSorts([
     { columnId: 'name', sort: SortDirection.ASC },
   ]);
-  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+  const [selectedItemIds, setSelectedItemIds] = useState(() => new Set<string>());
   // Track the last selection for shift-selecting
   const lastSelectedId = useRef<string | null>(null);
   const [socketOverrides, onPlugClicked] = useSocketOverridesForItems();
@@ -254,7 +254,10 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
     [dispatch, columns, enabledColumns, itemType],
   );
 
-  const selectedItems = items.filter((i) => selectedItemIds.includes(i.id));
+  const selectedItems = useMemo(
+    () => items.filter((item) => selectedItemIds.has(item.id)),
+    [items, selectedItemIds],
+  );
 
   const onLock = loadingTracker.trackPromise(async (lock: boolean) => {
     dispatch(bulkLockItems(selectedItems, lock));
@@ -289,15 +292,19 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
             }
 
             if (e.ctrlKey) {
-              setSelectedItemIds(
-                selectedItemIds.findIndex((selectedItemId) => selectedItemId === row.item.id) === -1
-                  ? [...selectedItemIds, row.item.id]
-                  : selectedItemIds.filter((id) => id !== row.item.id),
-              );
+              setSelectedItemIds((selected) => {
+                const next = new Set(selected);
+                if (next.has(row.item.id)) {
+                  next.delete(row.item.id);
+                } else {
+                  next.add(row.item.id);
+                }
+                return next;
+              });
             }
           }
         : undefined,
-    [dispatch, selectedItemIds],
+    [dispatch],
   );
 
   const onMoveSelectedItems = useCallback(
@@ -316,20 +323,18 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
 
   const onTagSelectedItems = useCallback(
     (tagInfo: TagCommandInfo) => {
-      if (tagInfo.type && selectedItemIds.length) {
-        const selectedItems = items.filter((i) => selectedItemIds.includes(i.id));
+      if (tagInfo.type && selectedItems.length) {
         dispatch(bulkTagItems(selectedItems, tagInfo.type, true));
       }
     },
-    [dispatch, items, selectedItemIds],
+    [dispatch, selectedItems],
   );
 
   const onCompareSelectedItems = useCallback(() => {
-    if (selectedItemIds.length) {
-      const selectedItems = items.filter((i) => selectedItemIds.includes(i.id));
+    if (selectedItems.length) {
       dispatch(compareSelectedItems(selectedItems));
     }
-  }, [dispatch, items, selectedItemIds]);
+  }, [dispatch, selectedItems]);
 
   const gridSpec = `min-content ${filteredColumns
     .map((c) => c.gridWidth ?? 'min-content')
@@ -340,9 +345,9 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
    */
   const selectAllItems: React.ChangeEventHandler<HTMLInputElement> = () => {
     if (selectedItems.length === 0) {
-      setSelectedItemIds(rows.map((r) => r.item.id));
+      setSelectedItemIds(new Set(rows.map((r) => r.item.id)));
     } else {
-      setSelectedItemIds([]);
+      setSelectedItemIds(new Set());
     }
   };
 
@@ -353,21 +358,27 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
     const checked = e.target.checked;
     let changingIds = [item.id];
     if (shiftHeld && lastSelectedId.current) {
-      let startIndex = rows.findIndex((r) => r.item.id === lastSelectedId.current);
-      let endIndex = rows.findIndex((r) => r.item === item);
-      if (startIndex > endIndex) {
-        const tmp = startIndex;
-        startIndex = endIndex;
-        endIndex = tmp;
+      const anchorIndex = rows.findIndex((r) => r.item.id === lastSelectedId.current);
+      // Filtering can hide the previous selection. Start a new range at the clicked row.
+      if (anchorIndex !== -1) {
+        const clickedIndex = rows.findIndex((r) => r.item === item);
+        const start = Math.min(anchorIndex, clickedIndex);
+        const end = Math.max(anchorIndex, clickedIndex);
+        changingIds = rows.slice(start, end + 1).map((r) => r.item.id);
       }
-      changingIds = rows.slice(startIndex, endIndex + 1).map((r) => r.item.id);
     }
 
-    if (checked) {
-      setSelectedItemIds((selected) => [...new Set([...selected, ...changingIds])]);
-    } else {
-      setSelectedItemIds((selected) => selected.filter((i) => !changingIds.includes(i)));
-    }
+    setSelectedItemIds((selected) => {
+      const next = new Set(selected);
+      for (const id of changingIds) {
+        if (checked) {
+          next.add(id);
+        } else {
+          next.delete(id);
+        }
+      }
+      return next;
+    });
 
     lastSelectedId.current = item.id;
   };
@@ -518,7 +529,7 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
               <input
                 type="checkbox"
                 title={t('Organizer.SelectItem', { name: row.item.name })}
-                checked={selectedItemIds.includes(row.item.id)}
+                checked={selectedItemIds.has(row.item.id)}
                 onChange={(e) => selectItem(e, row.item)}
               />
             </div>

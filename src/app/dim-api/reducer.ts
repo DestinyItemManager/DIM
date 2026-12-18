@@ -21,7 +21,6 @@ import { recentSearchComparator } from 'app/search/autocomplete';
 import { CUSTOM_TOTAL_STAT_HASH } from 'app/search/d2-known-values';
 import { FilterContext } from 'app/search/items/item-filter-types';
 import { buildItemFiltersMap } from 'app/search/items/item-search-filter';
-import { LoadoutFilterContext } from 'app/search/loadouts/loadout-filter-types';
 import { buildLoadoutsFiltersMap } from 'app/search/loadouts/loadout-search-filter';
 import { parseAndValidateQuery } from 'app/search/search-filter';
 import { count, isEmpty, uniqBy } from 'app/utils/collections';
@@ -419,8 +418,8 @@ function profileLoaded(
       ? existingSearches
       : [...existingSearches];
     for (const search of profileResponse.searches ?? []) {
-      const foundSearchIndex = newSearches.findIndex(
-        (s) => s.query === search.query && search.type === s.type,
+      const foundSearchIndex = newSearches.findIndex((s) =>
+        matchesSearch(s, search.query, search.type),
       );
       if (foundSearchIndex >= 0) {
         newSearches[foundSearchIndex] = search;
@@ -719,7 +718,7 @@ function compactUpdate(
       key = `loadout-${update.payload}`;
       break;
     case 'save_search':
-      key = `${update.action}-${update.payload.query}`;
+      key = `${update.action}-${update.payload.type ?? SearchType.Item}-${update.payload.query}`;
       break;
     case 'item_hash_tag':
       // These store their ID in an object
@@ -1207,6 +1206,24 @@ function trackTriumph(
   draft.updateQueue.push(updateAction);
 }
 
+// Searches stored before loadout search was added are item searches.
+function matchesSearch(search: Search, query: string, type: SearchType) {
+  return search.query === query && (search.type ?? SearchType.Item) === (type ?? SearchType.Item);
+}
+
+function validateSearch(
+  query: string,
+  type: SearchType,
+  destinyVersion: DestinyVersion,
+  settings: Settings,
+) {
+  return type === SearchType.Loadout
+    ? parseAndValidateQuery(query, buildLoadoutsFiltersMap(destinyVersion))
+    : parseAndValidateQuery(query, buildItemFiltersMap(destinyVersion), {
+        customStats: settings.customStats ?? [],
+      } as FilterContext);
+}
+
 function searchUsed(
   draft: Draft<DimApiState>,
   account: DestinyAccount,
@@ -1216,16 +1233,7 @@ function searchUsed(
   const destinyVersion = account.destinyVersion;
 
   // Canonicalize the query so we always save it the same way
-  const { canonical, saveInHistory } =
-    type === SearchType.Item
-      ? parseAndValidateQuery(query, buildItemFiltersMap(destinyVersion), {
-          customStats: draft.settings.customStats ?? [],
-        } as FilterContext)
-      : parseAndValidateQuery(
-          query,
-          buildLoadoutsFiltersMap(destinyVersion),
-          {} as LoadoutFilterContext,
-        );
+  const { canonical, saveInHistory } = validateSearch(query, type, destinyVersion, draft.settings);
   if (!saveInHistory) {
     errorLog('searchUsed', 'Query not eligible to be saved in history', query);
     return;
@@ -1273,13 +1281,7 @@ function saveSearch(
   type: SearchType,
 ) {
   const destinyVersion = account.destinyVersion;
-  // Note: memoized
-  const filtersMap = buildItemFiltersMap(destinyVersion);
-
-  // Canonicalize the query so we always save it the same way
-  const { canonical, saveable } = parseAndValidateQuery(query, filtersMap, {
-    customStats: draft.settings.customStats ?? [],
-  } as FilterContext);
+  const { canonical, saveable } = validateSearch(query, type, destinyVersion, draft.settings);
   if (!saveable && saved) {
     errorLog('searchUsed', 'Query not eligible to be saved', query);
     return;
@@ -1287,19 +1289,19 @@ function saveSearch(
   query = canonical;
 
   // Look for any existing search, either by exact query match or canonical match
-  let existingSearch = draft.searches[destinyVersion].find((s) => s.query === query);
+  let existingSearch = draft.searches[destinyVersion].find((s) => matchesSearch(s, query, type));
 
   if (!existingSearch && !saved) {
     // If we're trying to unsave a search that doesn't exist, maybe it's saved under another version.
     existingSearch = draft.searches[destinyVersion].find((s) => {
-      if (!s.saved) {
+      if (!s.saved || (s.type ?? SearchType.Item) !== (type ?? SearchType.Item)) {
         return false;
       }
-      const { canonical } = parseAndValidateQuery(s.query, filtersMap, {
-        customStats: draft.settings.customStats ?? [],
-      } as FilterContext);
-      return canonical === query;
+      return validateSearch(s.query, type, destinyVersion, draft.settings).canonical === query;
     });
+    if (existingSearch) {
+      query = existingSearch.query;
+    }
   }
 
   if (!existingSearch && saveable) {
@@ -1347,17 +1349,10 @@ function deleteSearch(
   type: SearchType,
 ) {
   const destinyVersion = account.destinyVersion;
-  // Note: memoized
-  const filtersMap = buildItemFiltersMap(destinyVersion);
-
-  // Canonicalize the query so we always save it the same way
-  const { canonical } = parseAndValidateQuery(query, filtersMap, {
-    customStats: draft.settings.customStats ?? [],
-  } as FilterContext);
-
-  const existingSearches =
-    // Find the canonical match first, then the exact match
-    draft.searches[destinyVersion].filter((s) => s.query === canonical || s.query === query);
+  const { canonical } = validateSearch(query, type, destinyVersion, draft.settings);
+  const existingSearches = draft.searches[destinyVersion].filter(
+    (s) => matchesSearch(s, canonical, type) || matchesSearch(s, query, type),
+  );
 
   for (const s of existingSearches) {
     const updateAction: ProfileUpdateWithRollback = {
@@ -1385,20 +1380,13 @@ function cleanupInvalidSearches(draft: Draft<DimApiState>, account: DestinyAccou
     (s) => !s.saved && s.usageCount > 0,
   );
 
-  if (!searches.length) {
-    return;
-  }
-
-  // Note: memoized
-  const filtersMap = buildItemFiltersMap(account.destinyVersion);
-  for (const search of draft.searches[account.destinyVersion]) {
-    if (search.saved || search.usageCount <= 0) {
-      continue;
-    }
-
-    const { saveInHistory } = parseAndValidateQuery(search.query, filtersMap, {
-      customStats: draft.settings.customStats ?? [],
-    } as FilterContext);
+  for (const search of searches) {
+    const { saveInHistory } = validateSearch(
+      search.query,
+      search.type,
+      account.destinyVersion,
+      draft.settings,
+    );
     if (!saveInHistory) {
       deleteSearch(account, draft, search.query, search.type);
     }
@@ -1435,7 +1423,7 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
       const { destinyVersion } = update;
       const { query, type } = update.payload;
       const searches = draft.searches[destinyVersion!];
-      const existingSearch = searches.find((s) => s.query === query);
+      const existingSearch = searches.find((s) => matchesSearch(s, query, type));
 
       const lastUsage = $DIM_FLAVOR === 'test' ? 1000 : Date.now();
 
@@ -1454,10 +1442,10 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
       break;
     }
     case 'delete_search': {
-      const { query } = update.payload;
+      const { query, type } = update.payload;
       const { destinyVersion } = update;
       draft.searches[destinyVersion!] = draft.searches[destinyVersion!].filter(
-        (s) => s.query !== query,
+        (s) => !matchesSearch(s, query, type),
       );
       break;
     }
@@ -1551,10 +1539,10 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
       break;
     }
     case 'save_search': {
-      const { query, saved } = update.payload;
+      const { query, saved, type } = update.payload;
       const { destinyVersion } = update;
       const searches = draft.searches[destinyVersion!];
-      const existingSearch = searches.find((s) => s.query === query);
+      const existingSearch = searches.find((s) => matchesSearch(s, query, type));
       const lastUsage = $DIM_FLAVOR === 'test' ? 1000 : Date.now();
 
       // This might not exist if reversing a delete_search
@@ -1566,7 +1554,7 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
           usageCount: 1,
           saved,
           lastUsage,
-          type: update.payload.type,
+          type,
         });
       }
       break;

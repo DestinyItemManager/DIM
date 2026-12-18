@@ -306,6 +306,7 @@ export const MILESTONE_QUEST_BUCKET = 1801258597;
 // PRESENTATION NODE KNOWN VALUES
 //
 
+export const DUNGEON_NODE = 2196753074; // PresentationNode "Dungeons"
 export const RAID_NODE = 4025982223; // PresentationNode "Raids"
 export const SHADER_NODE = 1516796296; // PresentationNode "Shaders"
 export const ARMOR_NODE = 1605042242; // PresentationNode "Armor"
@@ -324,6 +325,7 @@ export const ENCOUNTERS_COMPLETED_OBJECTIVE = 1579649637;
 
 export const ARMSMASTER_ACTIVITY_MODIFIER = 3704166961;
 
+export const DUNGEON_ACTIVITY_TYPE_HASH = 608898761;
 export const RAID_ACTIVITY_TYPE_HASH = 2043403989;
 
 // milestones to manually mark as raid, because they don't adequately identify themselves in defs

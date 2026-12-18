@@ -288,11 +288,15 @@ export function parseQuery(query: string): QueryAST {
     if (!tokens.peek()) {
       return { op: 'noop', startIndex: 0, length: 0 };
     }
+    const ast = parse(tokens);
+    // A group consumes its own closing parenthesis. Any left here would hide the rest of the query.
+    if (tokens.peek()?.type === ')') {
+      throw new Error('Unmatched closing parenthesis');
+    }
+    return ast;
   } catch (e) {
     return { op: 'noop', error: convertToError(e), startIndex: 0, length: 0 };
   }
-  const ast = parse(tokens);
-  return ast;
 }
 
 function isSameOp<T extends 'and' | 'or'>(binOp: T, op: QueryAST): op is AndOp | OrOp {
@@ -561,6 +565,9 @@ export function* lexer(
 }
 
 const quoteNeedingCharacters = /[\s()]/;
+// Outside a filter argument, these can become operators, a filter, or a comment.
+const keywordSyntax = /^(?:-|[a-z]+:|\/\*|and$|or$|not$)/;
+
 /**
  * Quote a string if it's needed.
  *
@@ -570,11 +577,11 @@ const quoteNeedingCharacters = /[\s()]/;
  * quoteFilterString("foobar") => "foobar"
  * quoteFilterString("foo\"bar") => foobar"
  */
-export function quoteFilterString(arg: string) {
+export function quoteFilterString(arg: string, forceQuotes = false) {
   const hasSingle = unescapedSingleQuoteCharacters.test(arg);
   const hasDouble = unescapedDoubleQuoteCharacters.test(arg);
   const hasOthers = quoteNeedingCharacters.test(arg);
-  if (!hasSingle && !hasDouble && !hasOthers) {
+  if (arg && !forceQuotes && !hasSingle && !hasDouble && !hasOthers) {
     return arg;
   }
 
@@ -608,7 +615,7 @@ export function canonicalizeQuery(query: QueryAST, depth = 0): string {
     switch (query.op) {
       case 'filter':
         return query.type === 'keyword'
-          ? quoteFilterString(query.args)
+          ? quoteFilterString(query.args, keywordSyntax.test(query.args))
           : `${query.type}:${quoteFilterString(query.args)}`;
       case 'not':
         return `-${canonicalizeQuery(query.operand, depth + 1)}`;
