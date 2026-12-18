@@ -225,21 +225,19 @@ export function filterSortRecentSearches(query: string, recentSearches: Search[]
 const caretEndRegex = /[\s)]|$/;
 
 /**
- * Find the "incomplete" filter segments of the query that end at the caret.
+ * Find the position of the last "incomplete" filter segment of the query before the caretIndex.
  *
  * For example, given the query (with the caret at |):
  * name:foo bar| baz
- * This should return the filters for "name:foo bar" and "bar". Freeform values
- * like item names can contain spaces, so a segment can start at an unquoted
- * freeform filter and continue through bare words.
+ * This should return the filters for "name:foo bar" and "bar"
  *
- * @returns the filters that could be incomplete, with args extended to the caret, longest first
+ * @returns the filters at various points that could be incomplete filters
  */
 function findTerms<I, FilterCtx, SuggestionsCtx>(
   queryUpToCaret: string,
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): FilterToken[] {
-  // Find where any incomplete filter starts. For example if the query is:
+  // Find the indexes where any incomplete filter starts. For example if the query is:
   // name:"foo" bar baz
   // then the open keywords are "bar baz" and "baz"
   let firstTokens: FilterToken[] = [];
@@ -247,6 +245,7 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
   let extendable = false;
   try {
     // We can use the query lexer for this to scan through tokens in the query without parsing the whole AST.
+    // allowIncomplete keeps unmatched quotes as a token, because that's *definitely* something to autocomplete!
     for (const token of lexer(queryUpToCaret, { allowIncomplete: true })) {
       switch (token.type) {
         // We're trying to complete any filter. Maybe it's actually complete, which is OK because we just won't return a suggestion
@@ -279,8 +278,6 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
       }
     }
   } catch {
-    // Unmatched quotes are *definitely* something to autocomplete, but allowIncomplete
-    // already handles those. Anything else the lexer rejects, we can't complete.
     return [];
   }
   // After a space, only a freeform term can still be in progress
@@ -397,7 +394,7 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       }
     }
   }
-  // suggestions might include quotes, so we lex them into filter name and value to ignore quotes & colon
+  // these filters might include quotes, so we lex them into two text segments to ignore quotes & colon
   // i.e. `name:test` can find `name:"test item"`
   const suggestions = searchConfig.suggestions.map((suggestion) => {
     const { keyword, args } = lexSuggestion(suggestion.plainText);
@@ -428,10 +425,9 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       if (!filterLowPrioritySuggestions(suggestion)) {
         continue;
       }
-      // if there's already a colon typed, we are on a path through known terms,
-      // not wildly guessing, so we only match within that filter's values, from
-      // the beginning of the value instead of middle snippets (until enough has
-      // been typed that a middle snippet is meaningful, e.g. "is:gun" => "is:shotgun").
+      // for most searches (non-string-based), if there's already a colon typed,
+      // we are on a path through known terms, not wildly guessing, so we only match
+      // from beginning of the typed string, instead of middle snippets from suggestions.
 
       // this way, "stat:" matches "stat:" but not "basestat:"
       // and "stat" matches "stat:" and "basestat:"
@@ -449,13 +445,13 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       }
     }
 
-    // TODO: sort this first?? it depends on term in a couple places
+    // TODO: sort this first?? it depends on term in one place
 
     const multiqueryTerms = multiqueryTermsLookup[term.keyword];
     if (multiqueryTerms) {
-      // For multiquery filters, complete the term after the last +. If the user
-      // has typed a + (or a complete term, or hasn't typed anything) they're
-      // looking to add another query term, so offer to append one.
+      // For multiquery filters, if the user has typed a + (or hasn't typed
+      // anything) they're looking to add another query term, so offer to append
+      // one.
       const segments = term.args.split('+');
       let typing = segments.pop()!;
       const existingTerms = segments.filter((t) => multiqueryTerms.includes(t));
