@@ -160,7 +160,7 @@ describe('autocompleteTermSuggestions', () => {
   ];
 
   // Mocked out filterComplete function that only knows item names
-  const filterCompleteMock = ({ keyword, args }: Pick<FilterToken, 'keyword' | 'args'>) => {
+  const filterCompleteMock = ({ keyword, args }: FilterToken) => {
     if (keyword === 'keyword') {
       keyword = 'name';
     }

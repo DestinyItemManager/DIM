@@ -301,7 +301,7 @@ function findTerms<I, FilterCtx, SuggestionsCtx>(
 export function autocompleteTermSuggestions<I, FilterCtx, SuggestionsCtx>(
   query: string,
   caretIndex: number,
-  filterComplete: (term: Pick<FilterToken, 'keyword' | 'args'>) => string[],
+  filterComplete: (term: FilterToken) => string[],
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): SearchItem[] {
   if (!query) {
@@ -402,7 +402,7 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
   });
 
   // TODO: also search filter descriptions
-  return (typedTerm: Pick<FilterToken, 'keyword' | 'args'>): string[] => {
+  return (typedTerm: FilterToken): string[] => {
     const term = { ...typedTerm, args: plainString(typedTerm.args, searchConfig.language) };
     const bareWord = term.keyword === 'keyword';
     const typedPlain = bareWord ? term.args : `${term.keyword}:${term.args}`;
