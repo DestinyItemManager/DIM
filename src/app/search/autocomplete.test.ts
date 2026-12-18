@@ -2,7 +2,6 @@ import { Search, SearchType } from '@destinyitemmanager/dim-api-types';
 import {
   autocompleteTermSuggestions,
   filterSortRecentSearches,
-  findTerms,
   makeFilterComplete,
   PartialTerm,
 } from './autocomplete';
@@ -76,6 +75,7 @@ describe('autocompleteTermSuggestions', () => {
     ['/* note */ is:b', '/* note */ is:bow'],
     ['is:bow ', 'Expected failure'],
     ['-', 'Expected failure'],
+    ['(is:bow)', 'Expected failure'],
   ];
 
   const plainStringCases: [query: string, mockCandidate: string][] = [['jotu', 'jötunn']];
@@ -137,6 +137,11 @@ describe('autocompleteTermSuggestions', () => {
     ['arctic ', 'name:"arctic haze"'],
     ['name:“arctic haz', 'name:"arctic haze"'],
     ["name:'ager\\'s sce", 'name:"ager\'s scepter"'],
+    ['name:"Arctic Haz', 'name:"arctic haze"'],
+    ['((arctic haz', '((name:"arctic haze"'],
+    ['is:bow "arctic haz', 'is:bow name:"arctic haze"'],
+    ['arctic "haz', 'arctic name:"arctic haze"'],
+    ['name:"arctic haze"', 'Expected failure'],
   ];
 
   // Item names the autocompleter should know about for the above multiWordCases to complete
@@ -171,75 +176,9 @@ describe('autocompleteTermSuggestions', () => {
         filterCompleteMock,
         searchConfig,
       );
-      expect(candidates[0]?.query.body).toBe(expected);
+      expect(candidates[0]?.query.body ?? 'Expected failure').toBe(expected);
     },
   );
-});
-
-describe('findTerms', () => {
-  const searchConfig = buildItemSearchConfig(2, 'en');
-
-  // The terms the autocompleter will try to complete for a query, longest first
-  const cases: [query: string, expectedTerms: string[]][] = [
-    ['shot', ['shot']],
-    ['arctic haz', ['arctic haz', 'haz']],
-    ['toil and trou', ['toil and trou', 'trou']],
-    ['is:weapon arctic haz', ['arctic haz', 'haz']],
-    ['perkname:fate of', ['perkname:fate of', 'of']],
-    ['name:heritage arctic haze', ['name:heritage arctic haze', 'arctic haze', 'haze']],
-    // Incomplete quotes are the whole term
-    ['name:"arctic haz', ['name:"arctic haz']],
-    ['is:bow "arctic haz', ['"arctic haz']],
-    // Filters waiting on a value
-    ['memento:', ['memento:']],
-    ['foo memento:', ['memento:']],
-    // Non-freeform filters can't be extended by following words, nor can freeform ones extend into a filter
-    ['dupe:stats shot', ['shot']],
-    ['is:arc toil', ['toil']],
-    ['arctic is:b', ['is:b']],
-    ['perkname:fate is:b', ['is:b']],
-    // Completed quotes and groups end a term
-    ['"rare curio" arctic', ['arctic']],
-    ['name:"arctic haze"', []],
-    ['(is:bow)', []],
-    ['(is:bow sho', ['sho']],
-    ['is:bow -is:v', ['is:v']],
-    ['-arctic haz', ['arctic haz', 'haz']],
-    ['not arctic haz', ['arctic haz', 'haz']],
-    ['((arctic haz', ['arctic haz', 'haz']],
-    ['/* note */ is:b', ['is:b']],
-    // "or" between filters doesn't join them
-    ['is:bow or arctic haz', ['arctic haz', 'haz']],
-    ['arctic "haz', ['"haz']],
-    // After a space, only a freeform term continues
-    ['is:bow ', []],
-    ['arctic ', ['arctic ']],
-    ['-', []],
-  ];
-
-  test.each(cases)('terms for |%s|', (query, expectedTerms) => {
-    const terms = findTerms(query, searchConfig);
-    expect(terms.map((t) => query.slice(t.startIndex))).toEqual(expectedTerms);
-  });
-
-  // How the longest term is split into filter name and value
-  const termCases: [query: string, expected: PartialTerm][] = [
-    ['is:b', { keyword: 'is', args: 'b' }],
-    ['shot', { keyword: undefined, args: 'shot' }],
-    ['memento:', { keyword: 'memento', args: '' }],
-    ['name:"Arctic Haz', { keyword: 'name', args: 'arctic haz' }],
-    ['perkname:fate of', { keyword: 'perkname', args: 'fate of' }],
-    ['perkname:"fate of', { keyword: 'perkname', args: 'fate of' }],
-    ['is:bow toil and trou', { keyword: undefined, args: 'toil and trou' }],
-    ['IS:B', { keyword: 'is', args: 'b' }],
-    ['name:“arctic haz', { keyword: 'name', args: 'arctic haz' }],
-    ["name:'ager\\'s sce", { keyword: 'name', args: "ager's sce" }],
-    ['name:jötu', { keyword: 'name', args: 'jötu' }],
-  ];
-
-  test.each(termCases)('term for |%s|', (query, expected) => {
-    expect(findTerms(query, searchConfig)[0]).toMatchObject(expected);
-  });
 });
 
 describe('filterSortRecentSearches', () => {
@@ -334,19 +273,19 @@ describe('filterComplete', () => {
   const searchConfig = buildItemSearchConfig(2, 'en');
   const filterComplete = makeFilterComplete(searchConfig);
 
-  const terms = [
-    ['is:b'],
-    ['is:gun'],
-    ['jun'],
-    ['sni'],
-    ['stat:mob'],
-    ['stat'],
-    ['stat:'],
-    ['ote'],
+  const terms: [term: string, parsed: PartialTerm][] = [
+    ['is:b', { keyword: 'is', args: 'b' }],
+    ['is:gun', { keyword: 'is', args: 'gun' }],
+    ['jun', { args: 'jun' }],
+    ['sni', { args: 'sni' }],
+    ['stat:mob', { keyword: 'stat', args: 'mob' }],
+    ['stat', { args: 'stat' }],
+    ['stat:', { keyword: 'stat', args: '' }],
+    ['ote', { args: 'ote' }],
   ];
 
-  test.each(terms)('autocomplete terms for |%s|', (term) => {
-    const candidates = filterComplete(findTerms(term, searchConfig)[0]);
+  test.each(terms)('autocomplete terms for |%s|', (_term, parsed) => {
+    const candidates = filterComplete(parsed);
     expect(candidates).toMatchSnapshot();
   });
 });

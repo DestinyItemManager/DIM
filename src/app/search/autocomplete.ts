@@ -246,7 +246,7 @@ function tokenTerm(token: Token & { type: 'filter' }): PartialTerm {
  * unquoted freeform filter (`arctic`, `name:arctic`) and continue through bare
  * words: `is:weapon arctic haz` => [`arctic haz`, `haz`].
  */
-export function findTerms<I, FilterCtx, SuggestionsCtx>(
+function findTerms<I, FilterCtx, SuggestionsCtx>(
   queryUpToCaret: string,
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): (PartialTerm & { startIndex: number })[] {
