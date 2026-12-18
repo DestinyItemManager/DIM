@@ -229,7 +229,7 @@ const caretEndRegex = /[\s)]|$/;
  *
  * For example, given the query (with the caret at |):
  * name:foo bar| baz
- * This should return the filters for "name:foo bar" and "bar"
+ * This should return [{ keyword: "name", args: "foo bar", startIndex: 0 }, { keyword: "keyword", args: "bar", startIndex: 9 }]
  *
  * @returns the filters at various points that could be incomplete filters
  */
