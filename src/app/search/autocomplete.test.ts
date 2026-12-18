@@ -53,6 +53,13 @@ describe('autocompleteTermSuggestions', () => {
     ['dupe:stats+', 'dupe:stats+item'],
     ['dupe:stats+per', 'dupe:stats+perks'],
     ['dupe:stats+per is:b', 'dupe:stats+per is:bow'],
+    // Odds and ends
+    ['IS:B', 'is:bow'],
+    ['not:b', 'not:bow'],
+    ['season:<', 'season:<current'],
+    ['/* note */ is:b', '/* note */ is:bow'],
+    ['is:bow ', 'Expected failure'],
+    ['-', 'Expected failure'],
   ];
 
   const plainStringCases: [query: string, mockCandidate: string][] = [['jotu', 'jötunn']];
@@ -107,6 +114,13 @@ describe('autocompleteTermSuggestions', () => {
     ['adept pali', 'adept name:"the palindrome"'],
     ['is:arc toil and tr', 'is:arc name:"toil and trouble"'],
     ['dupe:stats arctic haz', 'dupe:stats name:"arctic haze"'],
+    ['-arctic haz', '-name:"arctic haze"'],
+    ['not arctic haz', 'not name:"arctic haze"'],
+    ['is:bow or arctic haz', 'is:bow or name:"arctic haze"'],
+    ['arctic ha|z is:bow', 'name:"arctic haze" is:bow'],
+    ['arctic ', 'name:"arctic haze"'],
+    ['name:“arctic haz', 'name:"arctic haze"'],
+    ["name:'ager\\'s sce", 'name:"ager\'s scepter"'],
   ];
 
   // Item names the autocompleter should know about for the above multiWordCases to complete
@@ -174,6 +188,17 @@ describe('findTerms', () => {
     ['(is:bow)', []],
     ['(is:bow sho', ['sho']],
     ['is:bow -is:v', ['is:v']],
+    ['-arctic haz', ['arctic haz', 'haz']],
+    ['not arctic haz', ['arctic haz', 'haz']],
+    ['((arctic haz', ['arctic haz', 'haz']],
+    ['/* note */ is:b', ['is:b']],
+    // "or" between filters doesn't join them
+    ['is:bow or arctic haz', ['arctic haz', 'haz']],
+    ['arctic "haz', ['"haz']],
+    // After a space, only a freeform term continues
+    ['is:bow ', []],
+    ['arctic ', ['arctic ']],
+    ['-', []],
   ];
 
   test.each(cases)('terms for |%s|', (query, expectedTerms) => {
@@ -190,6 +215,10 @@ describe('findTerms', () => {
     ['perkname:fate of', { keyword: 'perkname', args: 'fate of' }],
     ['perkname:"fate of', { keyword: 'perkname', args: 'fate of' }],
     ['is:bow toil and trou', { keyword: undefined, args: 'toil and trou' }],
+    ['IS:B', { keyword: 'is', args: 'b' }],
+    ['name:“arctic haz', { keyword: 'name', args: 'arctic haz' }],
+    ["name:'ager\\'s sce", { keyword: 'name', args: "ager's sce" }],
+    ['name:jötu', { keyword: 'name', args: 'jötu' }],
   ];
 
   test.each(termCases)('term for |%s|', (query, expected) => {

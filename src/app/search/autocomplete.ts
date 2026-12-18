@@ -283,6 +283,10 @@ export function findTerms<I, FilterCtx, SuggestionsCtx>(
   } catch {
     return [];
   }
+  // After a space, only a freeform term can still be in progress
+  if (!extendable && /\s$/.test(queryUpToCaret)) {
+    return [];
+  }
 
   // A multi-word term's value is its first token's value plus the rest of the text
   const normalized = normalizeQuotes(queryUpToCaret.toLowerCase());
