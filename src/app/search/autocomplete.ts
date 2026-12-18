@@ -356,17 +356,29 @@ function findFilter<I, FilterCtx, SuggestionsCtx>(
   return filterName === 'is' ? filtersMap.isFilters[filterValue] : filtersMap.kvFilters[filterName];
 }
 
+/**
+ * Lexed suggestions, by text. Lexing every suggestion up front is slow, and the
+ * suggestions barely change when the search config is rebuilt, so each is lexed
+ * only when first needed.
+ */
+const lexedSuggestions = new Map<string, Pick<FilterToken, 'keyword' | 'args'>>();
+
 /** Lex a suggestion like `name:"arctic haze"` into its filter name and value */
 function lexSuggestion(text: string): Pick<FilterToken, 'keyword' | 'args'> {
-  try {
-    const token = lexer(text, { allowIncomplete: true }).next().value;
-    if (token?.type === 'filter') {
-      return token;
+  let lexed = lexedSuggestions.get(text);
+  if (!lexed) {
+    lexed = { keyword: 'keyword', args: text };
+    try {
+      const token = lexer(text, { allowIncomplete: true }).next().value;
+      if (token?.type === 'filter') {
+        lexed = { keyword: token.keyword, args: token.args };
+      }
+    } catch {
+      // Not a valid filter, just match it as text
     }
-  } catch {
-    // Not a valid filter, just match it as text
+    lexedSuggestions.set(text, lexed);
   }
-  return { keyword: 'keyword', args: text };
+  return lexed;
 }
 
 /** Don't match `is:b` in the middle of `is:craftable`, but do match `is:gun` in `is:shotgun`. */
@@ -405,13 +417,6 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       }
     }
   }
-  // these filters might include quotes, so we lex them into two text segments to ignore quotes & colon
-  // i.e. `name:test` can find `name:"test item"`
-  const suggestions = searchConfig.suggestions.map((suggestion) => {
-    const { keyword, args } = lexSuggestion(suggestion.plainText);
-    return { suggestion, keyword, args };
-  });
-
   // TODO: also search filter descriptions
   return (typedTerm: Pick<FilterToken, 'keyword' | 'args'>): string[] => {
     const term = { ...typedTerm, args: plainString(typedTerm.args, searchConfig.language) };
@@ -432,7 +437,7 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
       (includesAdvancedMath || !/[<>]=?$/.test(s.plainText));
 
     const candidates: Candidate[] = [];
-    for (const { suggestion, keyword, args } of suggestions) {
+    for (const suggestion of searchConfig.suggestions) {
       if (!filterLowPrioritySuggestions(suggestion)) {
         continue;
       }
@@ -442,10 +447,16 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
 
       // this way, "stat:" matches "stat:" but not "basestat:"
       // and "stat" matches "stat:" and "basestat:"
-      if (!bareWord && keyword !== term.keyword) {
-        continue;
+      let haystack = suggestion.plainText;
+      if (!bareWord) {
+        // Checking the prefix first means we only lex this filter's suggestions
+        if (!haystack.startsWith(`${term.keyword}:`)) {
+          continue;
+        }
+        // these filters might include quotes, so we lex them into two text segments to ignore quotes & colon
+        // i.e. `name:test` can find `name:"test item"`
+        haystack = lexSuggestion(haystack).args;
       }
-      const haystack = bareWord ? suggestion.plainText : args;
       const index = haystack.indexOf(term.args);
       if (index === 0 || (index > 0 && (bareWord || term.args.length >= minMidValueMatchLength))) {
         candidates.push({
