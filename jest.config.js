@@ -10,7 +10,8 @@ const tsconfigPaths = { ...tsconfig.compilerOptions.paths };
 delete tsconfigPaths['*'];
 
 export default {
-  testEnvironment: 'jsdom',
+  // jsdom, plus sharing big test data like the manifest between test files - see the file
+  testEnvironment: '<rootDir>/src/testing/jest-environment.cjs',
   reporters: ['default', 'jest-junit'],
   verbose: true,
   testTimeout: 60000,
