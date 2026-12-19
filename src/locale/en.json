@@ -482,6 +482,7 @@
     "MissingSilver": "Your Silver balance is only available while you are playing the game."
   },
   "Item": {
+    "CanTune": "Can tune {{stat}}",
     "SetBonus": {
       "NPiece_one": "{{count}} Piece",
       "NPiece_other": "{{count}} Piece"
