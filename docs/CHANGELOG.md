@@ -4,6 +4,10 @@
 * Search autocomplete matches within filter values (e.g. `is:gun` suggests `is:shotgun`) and no longer gets confused by words following a complete filter.
 * Search autocomplete now matches inside filter values (e.g. `is:gun` suggests `is:shotgun`), and gets less confused by words typed after a complete filter.
 * none (developer tooling)
+* Fixed a crash in Records collections when the game adds new collectibles.
+* Fixed vendor pages showing an error when opened directly from a link or bookmark.
+* Fixed a crash in Records collections when the game adds new collectibles.
+* Fixed vendor pages showing an error when opened directly from a link or bookmark.
 
 ## 8.154.0 <span class="changelog-date">(2026-12-14)</span>
 
