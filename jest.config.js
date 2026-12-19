@@ -14,6 +14,10 @@ export default {
   reporters: ['default', 'jest-junit'],
   verbose: true,
   testTimeout: 60000,
+  // Many test files load the full Destiny manifest, and Jest reuses worker
+  // processes across files, so memory piles up until a worker runs out of heap.
+  // Restart any worker that's still holding a lot of memory after a test file.
+  workerIdleMemoryLimit: '1GB',
   roots: ['<rootDir>'],
   // Only look in src: the Playwright tests in e2e/ are run separately with `pnpm test:e2e`
   testMatch: ['<rootDir>/src/**/?(*.)+(spec|test).[jt]s?(x)'],
