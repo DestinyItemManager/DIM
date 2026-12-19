@@ -684,9 +684,9 @@
     "AlwaysAutoMods": "Les mods d'artifice et d'ajustement seront toujours choisis automatiquement.",
     "AnyExotic": "N'importe quel exotique",
     "AnyExoticDescription": "Le build doit contenir un exotique, mais n'importe quel exotique fera l'affaire.",
-    "AnySetBonus": "Any Set Bonus",
+    "AnySetBonus": "N'importe quel Bonus de Set",
     "AnySetBonusDescription": "Require a {{pieces}}-piece bonus from any single armor set.",
-    "AnySetBonusSelection": "Any {{pieces}}-Piece",
+    "AnySetBonusSelection": "N'importe quelle {{pieces}} pièce",
     "Artifice": "Artifice",
     "AssumeMasterwork": "Considérer pièce maîtresse",
     "AssumeMasterworkOptions": {
@@ -1413,18 +1413,18 @@
     "FinePrint": "Activer la connexion avec le plugin DIM Stream Deck. Ce plugin est un projet séparé qui n'est ni écrit ni supporté par l'équipe DIM.",
     "Install": "Installer le plugin",
     "Setup": {
-      "ApproveStep": "Approve browser requests to open Stream Deck and allow local network access.",
-      "Checking": "Checking whether Stream Deck is connected and authorized…",
+      "ApproveStep": "Approuvez les requêtes du navigateur pour ouvrir le Stream Deck et permettre l'accès au réseau local.",
+      "Checking": "Vérification si le Stream Deck est connecté et autorisé ou non...",
       "ConfirmApproval": "Stream Deck is connected. Complete the approval prompts to finish setup.",
-      "Connect": "Connect Stream Deck",
-      "ConnectStep": "Choose Connect Stream Deck below.",
+      "Connect": "Connectez le Steam Deck",
+      "ConnectStep": "Choisissez Connecter un Stream Deck ci-dessous.",
       "Help": "Make sure Stream Deck is running and the DIM plugin is installed. In your browser's site permissions, allow local network access for DIM, then try again.",
       "OpenApp": "Open Stream Deck and install the DIM plugin.",
-      "Retry": "Try again",
-      "Title": "Connect Stream Deck",
+      "Retry": "Réessayer",
+      "Title": "Connecter un Stream Deck",
       "outdated": "Your plugin is version {{version}}. Update it to {{minimum}} or newer, then try again.",
       "unreachable": "DIM could not connect to the Stream Deck plugin on this computer.",
-      "waiting": "Waiting for connection approval…"
+      "waiting": "En attente de validation de connexion..."
     },
     "Tooltip": {
       "Title": "Extension Stream Deck pour DIM"
