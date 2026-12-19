@@ -3,6 +3,7 @@
 * Fixed an issue where the Progress page could show extra dungeons as completed.
 * Search autocomplete matches within filter values (e.g. `is:gun` suggests `is:shotgun`) and no longer gets confused by words following a complete filter.
 * Search autocomplete now matches inside filter values (e.g. `is:gun` suggests `is:shotgun`), and gets less confused by words typed after a complete filter.
+* none (developer tooling)
 
 ## 8.154.0 <span class="changelog-date">(2026-12-14)</span>
 
