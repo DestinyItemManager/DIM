@@ -1066,7 +1066,8 @@
   },
   "Objectives": {
     "Complete": "Complete",
-    "Incomplete": "Incomplete"
+    "Incomplete": "Incomplete",
+    "Unavailable": "Unavailable"
   },
   "Organizer": {
     "BulkMove": "Move To",

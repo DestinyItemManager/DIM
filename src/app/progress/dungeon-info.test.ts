@@ -3,10 +3,15 @@ import { DUNGEON_ACTIVITY_TYPE_HASH } from 'app/search/d2-known-values';
 import {
   DestinyActivity,
   DestinyActivityDefinition,
+  DestinyClass,
   DestinyDisplayPropertiesDefinition,
   DestinyProfileResponse,
 } from 'bungie-api-ts/destiny2';
-import { buildDungeonDetails, getCurrentDungeonActivityHashes } from './dungeon-info';
+import {
+  buildDungeonDetails,
+  getCurrentDungeonActivityHashes,
+  getDungeonCharacters,
+} from './dungeon-info';
 
 const SHATTERED_THRONE = 2032534090;
 const GRASP_OF_AVARICE = 4078656646;
@@ -134,7 +139,7 @@ describe('dungeon info', () => {
     ).toEqual([GHOSTS_OF_THE_DEEP, SHATTERED_THRONE, EQUILIBRIUM]);
   });
 
-  it('builds completion and useful difficulty information', () => {
+  it('tracks weekly challenges by character and only shows the selected character’s modifiers', () => {
     const activityDefinitions = new Map([
       [DUALITY, activityDefinition(DUALITY, 'Standard')],
       [DUALITY_MASTER, activityDefinition(DUALITY_MASTER, 'Master')],
@@ -165,8 +170,7 @@ describe('dungeon info', () => {
       },
     } as unknown as D2ManifestDefinitions;
 
-    const incomplete = buildDungeonDetails(
-      DUALITY,
+    const profile = profileWithActivities(
       [
         selectedCharacterActivity(DUALITY, {
           challenge: true,
@@ -177,11 +181,23 @@ describe('dungeon info', () => {
           modifierHashes: [100, 200],
         }),
       ],
-      defs,
+      [selectedCharacterActivity(DUALITY)],
     );
-
-    expect(incomplete?.complete).toBe(false);
-    expect(incomplete?.variants).toEqual([
+    const characters = getDungeonCharacters(
+      [
+        { id: 'character-0', className: 'Hunter', classType: DestinyClass.Hunter },
+        { id: 'character-1', className: 'Hunter', classType: DestinyClass.Hunter },
+        { id: 'character-2', className: 'Titan', classType: DestinyClass.Titan },
+      ],
+      profile,
+    );
+    const first = buildDungeonDetails(DUALITY, characters, 'character-0', defs);
+    expect(first?.progress).toEqual([
+      { id: 'character-0', label: 'Hunter 1', complete: false },
+      { id: 'character-1', label: 'Hunter 2', complete: true },
+      { id: 'character-2', label: 'Titan', complete: undefined },
+    ]);
+    expect(first?.variants).toEqual([
       {
         activityHash: DUALITY_MASTER,
         name: 'Master',
@@ -189,8 +205,23 @@ describe('dungeon info', () => {
       },
     ]);
 
-    const complete = buildDungeonDetails(DUALITY, [selectedCharacterActivity(DUALITY)], defs);
+    const second = buildDungeonDetails(DUALITY, characters, 'character-1', defs);
+    expect(second?.progress).toEqual(first?.progress);
+    expect(second?.variants).toEqual([]);
+    const unavailable = buildDungeonDetails(DUALITY, characters, 'character-2', defs);
+    expect(unavailable?.progress).toEqual(first?.progress);
+    expect(unavailable?.variants).toEqual([]);
 
-    expect(complete?.complete).toBe(true);
+    const locked = {
+      ...characters[0],
+      activities: [
+        { ...selectedCharacterActivity(DUALITY), canLead: false, canJoin: false },
+        selectedCharacterActivity(DUALITY_MASTER, { modifierHashes: [200] }),
+      ],
+    };
+    expect(buildDungeonDetails(DUALITY, [locked], locked.id, defs)).toBeUndefined();
+    const mixed = buildDungeonDetails(DUALITY, [locked, characters[1]], locked.id, defs);
+    expect(mixed?.progress.map((character) => character.complete)).toEqual([undefined, true]);
+    expect(mixed?.variants).toEqual([]);
   });
 });

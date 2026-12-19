@@ -4,27 +4,21 @@ import clsx from 'clsx';
 import React from 'react';
 import BungieImage from '../dim-ui/BungieImage';
 import { ActivityModifier } from './ActivityModifier';
+import { DungeonCharacterProgress } from './dungeon-info';
+import * as dungeonStyles from './DungeonDisplay.m.scss';
 import './milestone.scss';
-import {
-  ObjectiveCheckbox,
-  ObjectiveDescription,
-  ObjectiveProgress,
-  ObjectiveRow,
-} from './Objective';
 import * as styles from './RaidDisplay.m.scss';
 
 /**
- * Outer wrapper of Dungeon type
- *
- * Displays a dungeon with its weekly challenge status and difficulty details.
+ * Shows each character's weekly challenge status and the selected character's difficulty details.
  */
 export function DungeonDisplay({
   displayProperties,
-  complete,
+  characters,
   children,
 }: {
   displayProperties: DestinyDisplayPropertiesDefinition;
-  complete: boolean;
+  characters: readonly DungeonCharacterProgress[];
   children?: React.ReactNode;
 }) {
   return (
@@ -38,12 +32,23 @@ export function DungeonDisplay({
       <div className={clsx('milestone-info', styles.raidTiers)}>
         <span className="milestone-name">{displayProperties.name}</span>
 
-        <ObjectiveRow complete={complete} className={styles.questObjectives} boolean>
-          <ObjectiveCheckbox completed={complete} />
-          <ObjectiveProgress>
-            <ObjectiveDescription description={t('Milestone.Weekly')} />
-          </ObjectiveProgress>
-        </ObjectiveRow>
+        <div className={styles.questObjectives}>
+          <div>{t('Milestone.Weekly')}</div>
+          <dl className={dungeonStyles.characters}>
+            {characters.map(({ id, label, complete }) => (
+              <div key={id}>
+                <dt>{label}</dt>
+                <dd className={complete ? dungeonStyles.complete : undefined}>
+                  {complete === undefined
+                    ? t('Objectives.Unavailable')
+                    : complete
+                      ? t('Objectives.Complete')
+                      : t('Objectives.Incomplete')}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
 
         {children}
       </div>
