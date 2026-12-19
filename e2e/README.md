@@ -20,6 +20,9 @@ The app code has no test-only behavior. Instead, `fixtures.ts`:
   - Writes (item transfers, equips, tag updates, etc.) are recorded in `mockApi.writes`, so tests can assert on exactly what DIM sent.
   - Images are replaced with a blank PNG.
 - Fails the test if DIM makes a request the mocks don't handle, so tests never touch the real network.
+- Fails the test if the page throws an uncaught error or has an unhandled promise rejection.
+
+`pages.spec.ts` visits every page and fails if any of it shows DIM's error panel. Add new pages there.
 
 The Destiny manifest comes from `manifest-cache/`, the same cache the unit tests use (it is downloaded if missing). `global-setup.ts` splits it into one file per table (in `node_modules/.cache/e2e-manifest`) and serves those from a local HTTPS server, since the tables are too large to return through Playwright's `route.fulfill`.
 

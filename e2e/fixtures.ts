@@ -52,6 +52,8 @@ export interface MockApi {
   writes: RecordedWrite[];
   /** Requests DIM made that these mocks don't know how to answer. The test fails if there are any. */
   unmocked: string[];
+  /** Uncaught exceptions and unhandled promise rejections in the page. The test fails if there are any. */
+  pageErrors: string[];
   /** Wait for a write whose path matches, and return its body. */
   waitForWrite: (pathPattern: RegExp) => Promise<RecordedWrite>;
 }
@@ -109,6 +111,24 @@ function fakeManifest() {
     mobileClanBannerDatabasePath: '',
     mobileGearCDN: {},
     iconImagePyramidInfo: [],
+  };
+}
+
+type SavedComponents = Record<string, { data?: Record<string, unknown> } | undefined>;
+let savedVendors: SavedComponents | undefined;
+
+function singleVendorResponse(vendorHash: number) {
+  savedVendors ??= (
+    JSON.parse(readTestData('vendors-2026-06-29.json').toString()) as { Response: SavedComponents }
+  ).Response;
+  const vendors = savedVendors;
+  return {
+    vendor: { data: vendors.vendors?.data?.[vendorHash] },
+    categories: { data: vendors.categories?.data?.[vendorHash] },
+    sales: { data: vendors.sales?.data?.[vendorHash] },
+    itemComponents: {},
+    currencyLookups: vendors.currencyLookups,
+    stringVariables: vendors.stringVariables,
   };
 }
 
@@ -172,6 +192,13 @@ async function handleBungie(route: Route, request: Request, mock: MockApi) {
       if (p.endsWith('/Vendors/')) {
         return json(route, readTestData('vendors-2026-06-29.json'));
       }
+      const singleVendor = /\/Vendors\/(\d+)\/$/.exec(p);
+      if (singleVendor) {
+        // DIM fetches item details for each vendor separately. Answer with that
+        // vendor's slice of the saved vendors response (which has no item
+        // components, so DIM keeps what it already has).
+        return json(route, bungieResponse(singleVendorResponse(Number(singleVendor[1]))));
+      }
     } else if (p === `/Platform/Destiny2/${membershipType}/Profile/${membershipId}/`) {
       return json(route, readTestData('profile-2026-06-09.json'));
     }
@@ -226,6 +253,8 @@ const ignoredHosts = [
   'www.googletagmanager.com',
   'sentry.io',
   'database-clarity.github.io',
+  // The donation banner on the About page
+  'opencollective.com',
 ];
 
 async function installMocks(context: BrowserContext, baseURL: string, mock: MockApi) {
@@ -233,7 +262,11 @@ async function installMocks(context: BrowserContext, baseURL: string, mock: Mock
 
   // Pretend we've already set up developer API keys and logged in to both Bungie.net and the DIM API.
   await context.addInitScript(
-    ({ bungieMembershipId, membershipId }) => {
+    ({ bungieMembershipId, membershipId, appOrigin }) => {
+      if (window !== window.top || window.location.origin !== appOrigin) {
+        // Only seed the app itself: not iframes, or the blank page a new tab starts on
+        return;
+      }
       if (localStorage.getItem('authorization')) {
         return; // Already seeded; don't clobber state on reload
       }
@@ -268,7 +301,7 @@ async function installMocks(context: BrowserContext, baseURL: string, mock: Mock
       localStorage.setItem('dim-last-membership-id', membershipId);
       localStorage.setItem('dim-last-destiny-version', '2');
     },
-    { bungieMembershipId, membershipId },
+    { bungieMembershipId, membershipId, appOrigin },
   );
 
   await context.route('**/*', async (route, request) => {
@@ -303,6 +336,7 @@ export const test = base.extend<{ mockApi: MockApi }>({
       const mock: MockApi = {
         writes,
         unmocked: [],
+        pageErrors: [],
         waitForWrite: async (pathPattern) => {
           await expect
             .poll(() => writes.some((w) => pathPattern.test(w.path)), {
@@ -312,9 +346,14 @@ export const test = base.extend<{ mockApi: MockApi }>({
           return writes.find((w) => pathPattern.test(w.path))!;
         },
       };
+      context.on('weberror', (webError) => {
+        const error = webError.error();
+        mock.pageErrors.push(error.stack ?? String(error));
+      });
       await installMocks(context, baseURL!, mock);
       await use(mock);
       expect(mock.unmocked, 'DIM made requests the e2e mocks do not handle').toEqual([]);
+      expect(mock.pageErrors, 'DIM threw uncaught errors').toEqual([]);
     },
     { auto: true },
   ],
