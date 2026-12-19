@@ -1,4 +1,7 @@
 import { DestinyAccount } from 'app/accounts/destiny-account';
+import ShowPageLoading from 'app/dim-ui/ShowPageLoading';
+import { t } from 'app/i18next-t';
+import { useLoadStores } from 'app/inventory/store/hooks';
 import { getCurrentStore } from 'app/inventory/stores-helpers';
 import clsx from 'clsx';
 import { useSelector } from 'react-redux';
@@ -15,6 +18,7 @@ export default function SingleVendorPage({ account }: { account: DestinyAccount 
   const vendorHash = parseInt(vendorHashString ?? '', 10);
   const { search } = useLocation();
   const stores = useSelector(storesSelector);
+  const storesLoaded = useLoadStores(account);
 
   // TODO: get for all characters, or let people select a character? This is a hack
   // we at least need to display that character!
@@ -22,6 +26,10 @@ export default function SingleVendorPage({ account }: { account: DestinyAccount 
     (search && new URLSearchParams(search).get('characterId')) ||
     (stores.length && getCurrentStore(stores)?.id);
   if (!characterId) {
+    // When this page is opened directly, we need the stores to pick a character
+    if (!storesLoaded) {
+      return <ShowPageLoading message={t('Loading.Profile')} />;
+    }
     throw new Error('no characters chosen or found to use for vendor API call');
   }
 
