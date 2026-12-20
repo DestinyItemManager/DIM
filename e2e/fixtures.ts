@@ -119,7 +119,7 @@ let savedVendors: SavedComponents | undefined;
 
 function singleVendorResponse(vendorHash: number) {
   savedVendors ??= (
-    JSON.parse(readTestData('vendors-2026-06-29.json').toString()) as { Response: SavedComponents }
+    JSON.parse(readTestData('vendors-2026-12-19.json').toString()) as { Response: SavedComponents }
   ).Response;
   const vendors = savedVendors;
   return {
@@ -185,12 +185,12 @@ async function handleBungie(route: Route, request: Request, mock: MockApi) {
     if (p === `/Platform/Destiny2/254/Profile/${bungieMembershipId}/LinkedProfiles/`) {
       return json(
         route,
-        bungieResponse(JSON.parse(readTestData('linkedaccounts-2025-07-15.json').toString())),
+        bungieResponse(JSON.parse(readTestData('linkedaccounts-2026-12-19.json').toString())),
       );
     }
     if (p.startsWith(`/Platform/Destiny2/${membershipType}/Profile/${membershipId}/Character/`)) {
       if (p.endsWith('/Vendors/')) {
-        return json(route, readTestData('vendors-2026-06-29.json'));
+        return json(route, readTestData('vendors-2026-12-19.json'));
       }
       const singleVendor = /\/Vendors\/(\d+)\/$/.exec(p);
       if (singleVendor) {
@@ -200,7 +200,7 @@ async function handleBungie(route: Route, request: Request, mock: MockApi) {
         return json(route, bungieResponse(singleVendorResponse(Number(singleVendor[1]))));
       }
     } else if (p === `/Platform/Destiny2/${membershipType}/Profile/${membershipId}/`) {
-      return json(route, readTestData('profile-2026-06-09.json'));
+      return json(route, readTestData('profile-2026-12-19.json'));
     }
   }
 
