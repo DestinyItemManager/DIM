@@ -1,6 +1,8 @@
 import { emptySet } from 'app/utils/empty';
 import { timer, warnLog } from 'app/utils/log';
+import { legacyGroups, wishListRollKey } from './roll-model';
 import { DimWishList, WishListAndInfo, WishListInfo, WishListRoll } from './types';
+import { JsonWishList, parseWishListSource } from './wishlist-json';
 
 const TAG = 'wishlist';
 
@@ -20,11 +22,11 @@ const descriptionLabel = /^@?description:(.+)$/;
 const notesLabel = '//notes:';
 
 /**
- * Extracts rolls, title, and description from the meat of
- * one or more wish list text files, deduplicating within
- * and between lists.
+ * Merge text and JSON lists, keeping each source's recommendations distinct.
  */
-export function toWishList(files: [url: string | undefined, contents: string][]): WishListAndInfo {
+export function toWishList(
+  files: [url: string | undefined, contents: string | JsonWishList][],
+): WishListAndInfo {
   const stopTimer = timer(TAG, 'Parse wish list');
   try {
     const wishList: WishListAndInfo = {
@@ -42,49 +44,24 @@ export function toWishList(files: [url: string | undefined, contents: string][])
         numRolls: 0,
         dupeRolls: 0,
       };
-      let blockNotes: string | undefined = undefined;
-      let title: string | undefined = undefined;
-      let description: string | undefined = undefined;
-      let match: RegExpExecArray | null = null;
-      const lines = fileText.split('\n');
-      for (const line of lines) {
-        if (line.startsWith(notesLabel)) {
-          blockNotes = parseBlockNoteLine(line);
-        } else if (line.length === 0 || line.startsWith('//')) {
-          // Empty lines and comments reset the block note
-          blockNotes = undefined;
-        } else if ((match = titleLabel.exec(line))) {
-          title = match[1];
-          if (!info.title) {
-            info.title = title.trim();
-          }
-        } else if ((match = descriptionLabel.exec(line))) {
-          description = match[1].trim();
-          if (!info.description) {
-            info.description = description;
-          }
+      const add = (roll: WishListRoll) => {
+        roll.sourceWishListIndex = wishList.infos.length;
+        const rollHash = wishListRollKey(roll);
+        if (seen.has(rollHash)) {
+          info.dupeRolls++;
         } else {
-          const roll =
-            toDimWishListRoll(line, blockNotes) ||
-            toBansheeWishListRoll(line, blockNotes) ||
-            toDtrWishListRoll(line, blockNotes);
-
-          if (roll) {
-            const rollHash = `${roll.itemHash};${roll.isExpertMode};${sortedSetToString(
-              roll.recommendedPerks,
-            )}`;
-
-            if (!seen.has(rollHash)) {
-              seen.add(rollHash);
-              wishList.wishListRolls.push(roll);
-              info.numRolls++;
-            } else {
-              info.dupeRolls++;
-            }
-            roll.sourceWishListIndex = wishList.infos.length;
-            roll.title = title;
-            roll.description = description;
-          }
+          seen.add(rollHash);
+          wishList.wishListRolls.push(roll);
+          info.numRolls++;
+        }
+      };
+      const source = typeof fileText === 'string' ? parseWishListSource(fileText) : fileText;
+      if (typeof source === 'string') {
+        parseText(source, info, add);
+      } else if (source) {
+        Object.assign(info, source.info);
+        for (const roll of source.rolls) {
+          add({ ...roll, title: roll.title ?? info.title, description: info.description });
         }
       }
       if (info.dupeRolls > 0) {
@@ -96,6 +73,59 @@ export function toWishList(files: [url: string | undefined, contents: string][])
   } finally {
     stopTimer();
   }
+}
+
+function parseText(fileText: string, info: WishListInfo, add: (roll: WishListRoll) => void) {
+  let blockNotes: string | undefined = undefined;
+  let blockTags: string[] | undefined;
+  let title: string | undefined = undefined;
+  let description: string | undefined = undefined;
+  let match: RegExpExecArray | null;
+  const lines = fileText.split(/\r?\n/);
+  for (const line of lines) {
+    if (line.startsWith(notesLabel)) {
+      blockNotes = parseBlockNoteLine(line);
+      blockTags = parseTags(line);
+    } else if (line.length === 0 || line.startsWith('//')) {
+      // Empty lines and comments reset the block note
+      blockNotes = undefined;
+      blockTags = undefined;
+    } else if ((match = titleLabel.exec(line))) {
+      title = match[1];
+      if (!info.title) {
+        info.title = title.trim();
+      }
+    } else if ((match = descriptionLabel.exec(line))) {
+      description = match[1].trim();
+      if (!info.description) {
+        info.description = description;
+      }
+    } else {
+      const roll =
+        toDimWishListRoll(line, blockNotes) ||
+        toBansheeWishListRoll(line, blockNotes) ||
+        toDtrWishListRoll(line, blockNotes);
+
+      if (roll) {
+        const tags = parseTags(line) ?? (line.includes('#notes:') ? undefined : blockTags);
+        if (tags?.length) {
+          roll.tags = tags;
+        }
+        roll.title = title;
+        roll.description = description;
+        add(roll);
+      }
+    }
+  }
+}
+
+/** Curators use both spaces and commas between tags. */
+function parseTags(line: string) {
+  return /\|tags:([^|]+)/i
+    .exec(line)?.[1]
+    .trim()
+    .split(/[\s,]+/)
+    .filter(Boolean);
 }
 
 function expectedMatchResultsLength(matchResults: RegExpMatchArray): boolean {
@@ -160,6 +190,7 @@ function toDtrWishListRoll(dtrTextLine: string, blockNotes?: string): WishListRo
   return {
     itemHash,
     recommendedPerks,
+    plugs: legacyGroups(recommendedPerks, false),
     isExpertMode: false,
     notes,
   };
@@ -183,13 +214,14 @@ function toBansheeWishListRoll(bansheeTextLine: string, blockNotes?: string): Wi
   return {
     itemHash,
     recommendedPerks,
+    plugs: legacyGroups(recommendedPerks, false),
     isExpertMode: false,
     notes,
   };
 }
 
 const textLineRegex =
-  /^dimwishlist:item=(?<itemHash>-?\d+)(?:&perks=)?(?<itemPerks>[\d|,]*)(?:#notes:)?(?<wishListNotes>[^|]*)/;
+  /^dimwishlist:item=(?<itemHash>-?\d+)(?:&perks=)?(?<itemPerks>[\d,]*)(?:#notes:)?(?<wishListNotes>[^|]*)/;
 function toDimWishListRoll(textLine: string, blockNotes?: string): WishListRoll | null {
   const matchResults = textLineRegex.exec(textLine);
 
@@ -209,12 +241,9 @@ function toDimWishListRoll(textLine: string, blockNotes?: string): WishListRoll 
   return {
     itemHash,
     recommendedPerks,
+    plugs: legacyGroups(recommendedPerks, true),
     isExpertMode: true,
     notes,
     isUndesirable,
   };
-}
-
-function sortedSetToString(set: Set<number>): string {
-  return [...set].sort((a, b) => a - b).toString();
 }

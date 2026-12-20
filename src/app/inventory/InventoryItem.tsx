@@ -16,7 +16,7 @@ import { BucketHashes, ItemCategoryHashes } from 'data/d2/generated-enums';
 import React, { useMemo } from 'react';
 import BungieImage, { bungieBackgroundStyle } from '../dim-ui/BungieImage';
 import { AppIcon, lockIcon, stickyNoteIcon } from '../shell/icons';
-import { InventoryWishListRoll } from '../wishlists/wishlists';
+import { WishListRating } from '../wishlists/wishlists';
 import BadgeInfo, { shouldShowBadge } from './BadgeInfo';
 import { TagValue } from './dim-item-info';
 import * as styles from './InventoryItem.m.scss';
@@ -49,7 +49,7 @@ export default function InventoryItem({
   searchHidden?: boolean;
   /** Is the setting to automatically lock tagged items on? */
   autoLockTagged: boolean;
-  wishlistRoll?: InventoryWishListRoll;
+  wishlistRoll?: WishListRating;
   /** Hide the selected Super ability on subclasses? */
   hideSelectedSuper?: boolean;
   ref?: React.Ref<HTMLDivElement>;
