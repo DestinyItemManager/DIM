@@ -414,9 +414,8 @@ function profileLoaded(
   let searches = state.searches ?? {};
   if (account && (profileResponse.searches || profileResponse.deletedSearchHashes?.length)) {
     const existingSearches = profileResponse.sync ? state.searches[account.destinyVersion] : [];
-    const newSearches = !profileResponse.searches?.length
-      ? existingSearches
-      : [...existingSearches];
+    // Always copy - deleted searches are spliced out, and existingSearches is frozen state
+    const newSearches = [...existingSearches];
     for (const search of profileResponse.searches ?? []) {
       const foundSearchIndex = newSearches.findIndex((s) =>
         matchesSearch(s, search.query, search.type),
