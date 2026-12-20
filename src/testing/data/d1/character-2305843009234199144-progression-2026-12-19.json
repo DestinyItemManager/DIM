@@ -1,0 +1,407 @@
+{
+  "Response": {
+    "data": {
+      "progressions": [
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 4000,
+          "level": 5,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 0,
+          "progressionHash": 2175864601
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 20851,
+          "level": 21,
+          "step": 0,
+          "progressToNextLevel": 851,
+          "nextLevelAt": 1000,
+          "progressionHash": 3433868304
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 10000,
+          "level": 11,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 0,
+          "progressionHash": 2225855327
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 9600,
+          "level": 6,
+          "step": 0,
+          "progressToNextLevel": 1100,
+          "nextLevelAt": 2000,
+          "progressionHash": 1469071803
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 10,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 2060414935
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 100000,
+          "progressionHash": 3298204156
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 1,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 100,
+          "progressionHash": 2432828054
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 346000,
+          "level": 40,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 0,
+          "progressionHash": 1716568313
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 2940907,
+          "level": 117,
+          "step": 0,
+          "progressToNextLevel": 15907,
+          "nextLevelAt": 25000,
+          "progressionHash": 2030054750
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 1,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 0,
+          "progressionHash": 4106427035
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 3,
+          "level": 3,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 1774654531
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 2,
+          "level": 2,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 2193513588
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 2,
+          "level": 2,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 1707948164
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 2,
+          "level": 2,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 2158037182
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 25914,
+          "level": 9,
+          "step": 0,
+          "progressToNextLevel": 914,
+          "nextLevelAt": 3000,
+          "progressionHash": 529303302
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 4844,
+          "level": 3,
+          "step": 0,
+          "progressToNextLevel": 844,
+          "nextLevelAt": 2000,
+          "progressionHash": 174528503
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 100,
+          "progressionHash": 2161005788
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1000,
+          "progressionHash": 452808717
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 25955,
+          "level": 10,
+          "step": 0,
+          "progressToNextLevel": 2455,
+          "nextLevelAt": 2500,
+          "progressionHash": 3233510749
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 15894,
+          "level": 6,
+          "step": 0,
+          "progressToNextLevel": 2394,
+          "nextLevelAt": 2500,
+          "progressionHash": 1357277120
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1500,
+          "progressionHash": 2778795080
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1500,
+          "progressionHash": 1424722124
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1500,
+          "progressionHash": 3871980777
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 594203991
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 3467485450
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 691336206
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 1530,
+          "level": 1,
+          "step": 0,
+          "progressToNextLevel": 530,
+          "nextLevelAt": 3000,
+          "progressionHash": 3641985238
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 5313,
+          "level": 2,
+          "step": 0,
+          "progressToNextLevel": 1313,
+          "nextLevelAt": 3000,
+          "progressionHash": 807090922
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 1200,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 1200,
+          "nextLevelAt": 1500,
+          "progressionHash": 2335631936
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 5,
+          "level": 5,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 3186678724
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1000,
+          "progressionHash": 2576753410
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 6,
+          "progressionHash": 665638366
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 16,
+          "level": 16,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 45089664
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 220716918
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 2226114450
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 6,
+          "level": 6,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 2033897742
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 1,
+          "progressionHash": 2033897755
+        },
+        {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": -1,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 0,
+          "progressionHash": 372013324
+        }
+      ],
+      "levelProgression": {
+        "dailyProgress": 0,
+        "weeklyProgress": 0,
+        "currentProgress": 346000,
+        "level": 40,
+        "step": 0,
+        "progressToNextLevel": 0,
+        "nextLevelAt": 0,
+        "progressionHash": 1716568313
+      },
+      "baseCharacterLevel": 40,
+      "isPrestigeLevel": false,
+      "factionProgressionHash": 0,
+      "percentToNextLevel": 0
+    }
+  },
+  "ErrorCode": 1,
+  "ThrottleSeconds": 0,
+  "ErrorStatus": "Success",
+  "Message": "Ok",
+  "MessageData": {}
+}

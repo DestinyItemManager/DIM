@@ -508,10 +508,11 @@ export function getColumns(
         csv: (value) => ['Seasonal Mod', value ?? ''],
       }),
     destinyVersion === 1 &&
-      c({
+      c<number>({
         id: 'percentComplete',
         header: t('Organizer.Columns.PercentComplete'),
-        csv: '% Leveled',
+        // A whole-number percent, like the other percentages in the CSV
+        csv: (_value, item) => ['% Leveled', Math.round(item.percentComplete * 100)],
         value: (item) => item.percentComplete,
         cell: (value) => percent(value),
         filter: (value) => `percentage:>=${value}`,

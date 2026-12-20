@@ -42,6 +42,7 @@ import {
   handleUniquenessViolation,
   unauthenticatedHttpClient,
 } from './bungie-service-helper';
+import { storesComponents, vendorsComponents } from './destiny2-components';
 
 /**
  * APIs for interacting with Destiny 2 game data.
@@ -72,39 +73,7 @@ export async function getLinkedAccounts(
  * Get the user's stores on this platform. This includes characters, vault, and item information.
  */
 export function getStores(platform: DestinyAccount): Promise<DestinyProfileResponse> {
-  const components = [
-    DestinyComponentType.Profiles,
-    DestinyComponentType.ProfileInventories,
-    DestinyComponentType.ProfileCurrencies,
-    DestinyComponentType.Characters,
-    DestinyComponentType.CharacterInventories,
-    DestinyComponentType.CharacterProgressions,
-    DestinyComponentType.CharacterActivities,
-    DestinyComponentType.CharacterEquipment,
-    // TODO: consider loading less item data, and then loading item details on click? Makes searches hard though.
-    DestinyComponentType.ItemInstances,
-    DestinyComponentType.ItemObjectives,
-    DestinyComponentType.ItemSockets,
-    DestinyComponentType.ItemCommonData,
-    DestinyComponentType.Collectibles,
-    DestinyComponentType.ItemPlugStates,
-    DestinyComponentType.ItemReusablePlugs,
-    // TODO: We should try to defer this until the popup is open!
-    DestinyComponentType.ItemPlugObjectives,
-    // TODO: we should defer this unless you're on the collections screen
-    DestinyComponentType.Records,
-    DestinyComponentType.Metrics,
-    DestinyComponentType.StringVariables,
-    DestinyComponentType.ProfileProgression,
-    DestinyComponentType.Transitory,
-    DestinyComponentType.CharacterLoadouts,
-    DestinyComponentType.PresentationNodes,
-
-    // This is a lot of data and currently not used.
-    // DestinyComponentType.Craftables,
-  ];
-
-  return getProfile(platform, ...components);
+  return getProfile(platform, ...storesComponents);
 }
 
 /**
@@ -147,12 +116,7 @@ export async function getVendors(
     characterId,
     destinyMembershipId: account.membershipId,
     membershipType: account.originalPlatformType,
-    components: [
-      DestinyComponentType.Vendors,
-      DestinyComponentType.VendorSales,
-      DestinyComponentType.ItemCommonData,
-      DestinyComponentType.CurrencyLookups,
-    ],
+    components: vendorsComponents,
   });
   return response.Response;
 }
