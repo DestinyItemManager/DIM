@@ -94,6 +94,7 @@ export default function SettingsPage() {
   );
   const godRoll = {
     wishListPerks: new Set<number>(),
+    matches: [],
     notes: undefined,
     isUndesirable: false,
   };
