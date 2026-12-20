@@ -1,5 +1,6 @@
 import { I18nKey, type t } from 'app/i18next-t';
 import { DimItem } from 'app/inventory/item-types';
+import { QueryAST } from './query-parser';
 type I18nInput = Parameters<typeof t>;
 
 // a filter can return various bool-ish values
@@ -44,6 +45,8 @@ export interface FilterArgs {
    * this is the thing right next to the keyword
    */
   filterValue: string;
+  /** Conditions that must all hold on this branch. Preserve ORs and exclusions as groups. */
+  conjuncts?: QueryAST[];
   /** the generated comparator if this is a range or stat filter */
   compare?: (value: number) => boolean;
 }

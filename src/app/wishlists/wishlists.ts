@@ -184,6 +184,7 @@ function allDesiredPerksExist(item: DimItem, wishListRoll: WishListRoll): boolea
 export function getInventoryWishListRoll(
   item: DimItem,
   wishListRolls: Map<number, WishListRoll[]>,
+  sourceNames?: string[],
 ): InventoryWishListRoll | undefined {
   const matches: WishListMatch[] = [];
   for (const hash of new Set([item.hash, DimWishList.WildcardItemId, ...item.itemCategoryHashes])) {
@@ -192,6 +193,7 @@ export function getInventoryWishListRoll(
         matches.push({
           roll,
           wishListPerks: getWishListPlugs(item, roll),
+          sourceName: sourceNames?.[roll.sourceWishListIndex ?? -1] || roll.title,
           notes: roll.notes,
           tags: roll.tags,
           isUndesirable: roll.isUndesirable,
