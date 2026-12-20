@@ -39,6 +39,9 @@ export default function ApplyPerkSelection({
       socket.isPerk &&
       socket.plugOptions.length > 1
     ) {
+      if (socket.plugged && wishlistRoll.wishListPerks.has(socket.plugged.plugDef.hash)) {
+        continue;
+      }
       const wishlistPlug = socket.plugOptions.find((p) =>
         wishlistRoll.wishListPerks.has(p.plugDef.hash),
       );

@@ -1,3 +1,4 @@
+import { uniqBy } from 'app/utils/collections';
 import { normalizeToEnhanced, normalizeToUnenhanced } from 'app/utils/perk-utils';
 import { BucketHashes, ItemCategoryHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
 import { DimItem, DimPlug } from '../inventory/item-types';
@@ -198,6 +199,20 @@ export function getInventoryWishListRoll(
         });
       }
     }
+  }
+  if (matches.length > 1) {
+    const unique = uniqBy(matches, ({ roll, wishListPerks }) =>
+      JSON.stringify([
+        roll.sourceWishListIndex,
+        roll.title,
+        roll.description,
+        roll.notes,
+        roll.tags,
+        Boolean(roll.isUndesirable),
+        [...wishListPerks].sort(),
+      ]),
+    );
+    return { ...unique[0], matches: unique };
   }
   // Existing badges and perk highlights still use the first match.
   return matches.length ? { ...matches[0], matches } : undefined;
