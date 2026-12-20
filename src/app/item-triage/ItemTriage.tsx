@@ -1,11 +1,10 @@
 import { currentAccountSelector } from 'app/accounts/selectors';
 import { StoreIcon } from 'app/character-tile/StoreIcon';
 import { compareFilteredItems } from 'app/compare/actions';
-import { collapsedSelector, settingSelector } from 'app/dim-api/selectors';
+import { settingSelector } from 'app/dim-api/selectors';
 import BungieImage from 'app/dim-ui/BungieImage';
 import ClassIcon from 'app/dim-ui/ClassIcon';
 import CollapsibleTitle from 'app/dim-ui/CollapsibleTitle';
-import { ExpandableTextBlock } from 'app/dim-ui/ExpandableTextBlock';
 import { PressTip } from 'app/dim-ui/PressTip';
 import { SetFilterButton } from 'app/dim-ui/SetFilterButton';
 import * as filterButtonStyles from 'app/dim-ui/SetFilterButton.m.scss';
@@ -22,6 +21,7 @@ import { filterFactorySelector } from 'app/search/items/item-search-filter';
 import { loadoutToSearchString } from 'app/search/items/search-filters/loadouts';
 import { AppIcon, compareIcon, editIcon } from 'app/shell/icons';
 import { minOf } from 'app/utils/collections';
+import WishListMatches from 'app/wishlists/WishListMatches';
 import WishListPerkThumb from 'app/wishlists/WishListPerkThumb';
 import { wishListSelector } from 'app/wishlists/selectors';
 import clsx from 'clsx';
@@ -32,7 +32,6 @@ import React, { JSX } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import { DimItem } from '../inventory/item-types';
-import * as popupStyles from '../item-popup/ItemDescription.m.scss'; // eslint-disable-line css-modules/no-unused-class
 import * as styles from './ItemTriage.m.scss';
 import { Factor } from './triage-factors';
 import {
@@ -101,8 +100,6 @@ export function ItemTriage({ item, id }: { item: DimItem; id: string }) {
 function WishlistTriageSection({ item }: { item: DimItem }) {
   const wishlistItem = useSelector(wishListSelector(item));
   const disabled = !wishlistItem;
-  const collapsedSetting = useSelector(collapsedSelector('triage-wishlist'));
-  const collapsed = disabled || collapsedSetting;
 
   return (
     <CollapsibleTitle
@@ -113,15 +110,7 @@ function WishlistTriageSection({ item }: { item: DimItem }) {
       extra={wishlistItem ? <WishListPerkThumb wishListRoll={wishlistItem} /> : '–'}
       disabled={disabled}
     >
-      {wishlistItem && Boolean(wishlistItem?.notes?.length) && (
-        <ExpandableTextBlock
-          linesWhenClosed={3}
-          className={popupStyles.description}
-          alreadyOpen={collapsed}
-        >
-          <span className={popupStyles.secondaryText}>{wishlistItem.notes}</span>
-        </ExpandableTextBlock>
-      )}
+      {wishlistItem && <WishListMatches item={item} matches={wishlistItem.matches} />}
     </CollapsibleTitle>
   );
 }

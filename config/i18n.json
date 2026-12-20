@@ -1616,7 +1616,12 @@
     "Voltron": "voltron (default)",
     "WishListNotes": "Wish List Notes:",
     "CopyLine": "Copy Selected Perks as Wish List Roll",
-    "CopiedLine": "Wish List roll copied to clipboard"
+    "CopiedLine": "Wish List roll copied to clipboard",
+    "SelectRoll": "Use this roll",
+    "Guide": "View guide",
+    "Sources": "Wish list sources",
+    "MoreMatches_one": "1 more match",
+    "MoreMatches_other": "{{count, number}} more matches"
   },
   "wrong-level": "wrong-level",
   "no-space": "no-space"
