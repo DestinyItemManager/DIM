@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { characters, expect, membershipId, test } from './fixtures';
 
 // An exotic hand cannon that's in the vault in the saved profile
@@ -15,13 +16,24 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+/**
+ * A character's header. Its accessible name is the class, the equipped title
+ * (if any), and the power level. Only the class is matched, since the title and
+ * power change whenever the saved profile is refreshed.
+ */
+function characterHeader(page: Page, className: 'Hunter' | 'Titan' | 'Warlock') {
+  return page
+    .getByRole('main', { name: 'Inventory' })
+    .getByRole('button', { name: new RegExp(`^${className} (.* )?\\d+\\b`) });
+}
+
 test('shows each character and the vault', async ({ page }) => {
   await expect(page).toHaveURL(`/${membershipId}/d2/inventory`);
 
+  for (const className of ['Hunter', 'Titan', 'Warlock'] as const) {
+    await expect(characterHeader(page, className)).toBeVisible();
+  }
   const inventory = page.getByRole('main', { name: 'Inventory' });
-  await expect(inventory.getByRole('button', { name: /^Hunter Vidmaster 132/ })).toBeVisible();
-  await expect(inventory.getByRole('button', { name: /^Titan MMXXII 10/ })).toBeVisible();
-  await expect(inventory.getByRole('button', { name: /^Warlock Star Baker 10/ })).toBeVisible();
   await expect(inventory.getByRole('button', { name: /^Vault/ })).toBeVisible();
 });
 
@@ -29,7 +41,8 @@ test('searching filters the inventory', async ({ page }) => {
   const search = page.getByRole('combobox', { name: /^Search item/ });
   await search.fill('is:exotic is:weapon');
   await search.press('Enter');
-  await expect(page.getByRole('button', { name: /^47 items/ })).toBeVisible();
+  // The exact count changes whenever the saved profile is refreshed
+  await expect(page.getByRole('button', { name: /^\d+ items/ })).toBeVisible();
 
   await search.fill(malfeasance.name.toLowerCase());
   await search.press('Enter');
@@ -65,8 +78,8 @@ test('moving an item to a character transfers it via the Bungie API', async ({ p
 
   // The item should now be drawn in the Titan's column, which sits between the
   // Titan and Warlock headers.
-  const titan = (await page.getByRole('button', { name: /^Titan MMXXII/ }).boundingBox())!;
-  const warlock = (await page.getByRole('button', { name: /^Warlock Star Baker/ }).boundingBox())!;
+  const titan = (await characterHeader(page, 'Titan').boundingBox())!;
+  const warlock = (await characterHeader(page, 'Warlock').boundingBox())!;
   await expect
     .poll(async () => {
       const box = await item.boundingBox();
