@@ -6,7 +6,7 @@ import { showNotification } from 'app/notifications/notifications';
 import { AppIcon, faCheckCircle, refreshIcon, thumbsUpIcon } from 'app/shell/icons';
 import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import { errorMessage } from 'app/utils/errors';
-import { wishListSelector } from 'app/wishlists/selectors';
+import { useSelectedWishListRoll } from 'app/wishlists/selection';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import * as styles from './ApplyPerkSelection.m.scss';
@@ -24,7 +24,7 @@ export default function ApplyPerkSelection({
   const defs = useD2Definitions()!;
   const destiny2CoreSettings = useSelector(destiny2CoreSettingsSelector)!;
   const [insertInProgress, setInsertInProgress] = useState(false);
-  const wishlistRoll = useSelector(wishListSelector(item));
+  const wishlistRoll = useSelectedWishListRoll(item);
   if (!item.sockets) {
     return null;
   }
@@ -44,11 +44,7 @@ export default function ApplyPerkSelection({
           ? wishlistRoll.selectedPerks.get(socket.socketIndex) === p.plugDef.hash
           : wishlistRoll.wishListPerks.has(p.plugDef.hash),
       );
-      if (
-        wishlistPlug &&
-        socket.actuallyPlugged !== wishlistPlug &&
-        socket.plugged !== wishlistPlug
-      ) {
+      if (wishlistPlug && socket.plugged?.plugDef.hash !== wishlistPlug.plugDef.hash) {
         wishListSocketChanges.push({ socket, plugHash: wishlistPlug.plugDef.hash });
       }
     }
@@ -109,6 +105,10 @@ export default function ApplyPerkSelection({
       {wishListSocketChanges.length > 0 && (
         <button type="button" className="dim-button" onClick={selectWishlistPerks}>
           <AppIcon icon={thumbsUpIcon} /> {t('Sockets.SelectWishlistPerks')}
+          {wishlistRoll?.sourceName &&
+          wishlistRoll.matches.some((m) => m.sourceName !== wishlistRoll.sourceName)
+            ? ` (${wishlistRoll.sourceName})`
+            : null}
         </button>
       )}
       {plugOverridesToSave.length > 0 && (

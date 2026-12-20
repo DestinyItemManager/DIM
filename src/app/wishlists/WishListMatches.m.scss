@@ -1,0 +1,151 @@
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 5px 0;
+
+  button {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    border: 1px solid #8887;
+    border-radius: 3px;
+    color: inherit;
+    background: #8882;
+    font-weight: 600;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      background: #8884;
+    }
+
+    &[aria-pressed='true'] {
+      background: color-mix(in srgb, var(--theme-accent-primary) 12%, transparent);
+      border-color: var(--theme-accent-primary);
+      color: var(--theme-accent-primary);
+    }
+  }
+}
+
+.source {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background-color: #8883;
+  font-weight: 600;
+}
+
+.guide {
+  justify-self: start;
+  color: var(--theme-accent-primary);
+  font-size: 0.95em;
+}
+
+.match {
+  display: grid;
+  gap: 4px;
+  padding: 6px 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+
+  & + & {
+    border-top: 1px solid #8886;
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+
+  > span {
+    color: var(--theme-text-secondary);
+    font-size: 0.9em;
+  }
+}
+
+.notes {
+  font-style: italic;
+  white-space: pre-wrap;
+}
+
+.more[open] {
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.more summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--theme-fill-modal);
+  padding: 4px 0;
+  cursor: pointer;
+  color: var(--theme-accent-primary);
+}
+
+.score {
+  margin-left: 6px;
+  color: var(--theme-accent-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  margin: 2px 0;
+
+  th,
+  small {
+    color: var(--theme-text-secondary);
+    font-size: 0.88em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding-bottom: 3px;
+  }
+
+  th:first-child {
+    width: 56%;
+  }
+
+  td {
+    padding: 4px 0;
+    border-top: 1px solid #8883;
+    vertical-align: middle;
+  }
+
+  td:first-child {
+    padding-right: 8px;
+  }
+
+  small {
+    display: block;
+  }
+}
+
+.masterwork td {
+  border-top-color: #8887;
+  vertical-align: bottom;
+}
+
+.missing,
+.matched {
+  display: grid;
+  grid-template-columns: 1em 1fr;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.missing {
+  color: var(--theme-text-secondary);
+}
+
+.matched {
+  color: #81dba0;
+}

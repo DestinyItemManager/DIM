@@ -2,18 +2,24 @@ import { Reducer } from 'redux';
 import { ActionType, getType } from 'typesafe-actions';
 import * as actions from './actions';
 import { upgradeStoredRoll } from './roll-model';
-import { WishListAndInfo } from './types';
+import { LocalWishList, WishListAndInfo } from './types';
 
 export interface WishListsState {
   loaded: boolean;
+  showGrades: boolean;
+  // Undefined until the local file has been read from IndexedDB.
+  localFile?: LocalWishList | null;
   wishListAndInfo: WishListAndInfo;
   lastFetched?: Date;
 }
 
 export type WishListAction = ActionType<typeof actions>;
 
+export const gradesStorageKey = 'dim-show-wish-list-grades';
+
 const initialState: WishListsState = {
   loaded: false,
+  showGrades: localStorage.getItem(gradesStorageKey) === 'true',
   wishListAndInfo: { infos: [], wishListRolls: [] },
   lastFetched: undefined,
 };
@@ -23,6 +29,13 @@ export const wishLists: Reducer<WishListsState, WishListAction> = (
   action: WishListAction,
 ): WishListsState => {
   switch (action.type) {
+    case getType(actions.setLocalWishList):
+      return {
+        ...state,
+        localFile: action.payload,
+      };
+    case getType(actions.showWishListGrades):
+      return { ...state, showGrades: action.payload };
     case getType(actions.loadWishLists):
       return {
         ...state,

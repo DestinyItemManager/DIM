@@ -2,7 +2,7 @@ import BreakerTypeIcon from 'app/dim-ui/BreakerTypeIcon';
 import { TOTAL_STAT_HASH } from 'app/search/d2-known-values';
 import { getD1QualityColor } from 'app/shell/formatters';
 import { isD1Item } from 'app/utils/item-utils';
-import { WishListRating, toUiWishListRoll } from 'app/wishlists/wishlists';
+import { WishListRating } from 'app/wishlists/wishlists';
 import clsx from 'clsx';
 import { BucketHashes } from 'data/d2/generated-enums';
 import { useSelector } from 'react-redux';
@@ -64,11 +64,6 @@ export default function BadgeInfo({ item, isCapped, wishlistRoll }: Props) {
     (isGeneric && item.primaryStat?.value.toString()) ||
     (item.classified && <ClassifiedNotes item={item} />);
 
-  const wishlistRollIcon = toUiWishListRoll(wishlistRoll);
-  const summaryIcon = wishlistRollIcon !== undefined && (
-    <RatingIcon uiWishListRoll={wishlistRollIcon} />
-  );
-
   return (
     <div
       className={clsx(styles.badge, {
@@ -87,7 +82,7 @@ export default function BadgeInfo({ item, isCapped, wishlistRoll }: Props) {
           {item.quality.min}%
         </div>
       )}
-      {summaryIcon}
+      {wishlistRoll && <RatingIcon roll={wishlistRoll} />}
       {item.breakerType && <BreakerTypeIcon breakerType={item.breakerType} lightBackground />}
       {item.element && (
         <ElementIcon element={item.element} d1Badge={item.destinyVersion === 1} lightBackground />

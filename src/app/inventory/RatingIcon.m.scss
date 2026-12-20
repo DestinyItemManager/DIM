@@ -1,11 +1,19 @@
-.godroll {
-  font-size: 0.8em !important;
+.tile {
+  font-size: 0.8em;
   margin-right: auto;
   color: var(--theme-item-polaroid-godroll);
 }
 
+.popup {
+  background: #ddd;
+  color: #0b486b;
+  border-radius: 50%;
+  padding: 3px;
+  font-size: 8px;
+  line-height: 1;
+  letter-spacing: normal;
+}
+
 .trashlist {
-  font-size: 0.8em !important;
-  margin-right: auto;
   color: #d14334;
 }

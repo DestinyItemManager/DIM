@@ -56,6 +56,13 @@ export interface WishListAndInfo {
   infos: WishListInfo[];
 }
 
+/** One imported file stays on this device, independent of the synced URLs. */
+export interface LocalWishList {
+  list: WishListAndInfo;
+  filename: string;
+  enabled: boolean;
+}
+
 export interface WishListInfo {
   authors?: { name: string; url?: string }[];
   createdTime?: number;

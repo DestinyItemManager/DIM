@@ -2,6 +2,7 @@ import { settingSelector } from 'app/dim-api/selectors';
 import { ConfirmButton } from 'app/dim-ui/ConfirmButton';
 import ExternalLink from 'app/dim-ui/ExternalLink';
 import { PressTip } from 'app/dim-ui/PressTip';
+import Switch from 'app/dim-ui/Switch';
 import { I18nKey, t } from 'app/i18next-t';
 import { showNotification } from 'app/notifications/notifications';
 import { AppIcon, banIcon, deleteIcon, plusIcon, refreshIcon } from 'app/shell/icons';
@@ -9,7 +10,7 @@ import { wishListGuideLink } from 'app/shell/links';
 import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import { errorMessage } from 'app/utils/errors';
 import { builtInWishlists, validateWishListURLs, wishListAllowedHosts } from 'app/wishlists/utils';
-import { fetchWishList, transformAndStoreWishList } from 'app/wishlists/wishlist-fetch';
+import { fetchWishList, saveLocalWishList } from 'app/wishlists/wishlist-fetch';
 import { toWishList } from 'app/wishlists/wishlist-file';
 import { parseWishListSource } from 'app/wishlists/wishlist-json';
 import { useEffect, useState } from 'react';
@@ -17,8 +18,13 @@ import { DropzoneOptions } from 'react-dropzone';
 import { useSelector } from 'react-redux';
 import FileUpload from '../dim-ui/FileUpload';
 import HelpLink from '../dim-ui/HelpLink';
-import { clearWishLists } from '../wishlists/actions';
-import { wishListsLastFetchedSelector, wishListsSelector } from '../wishlists/selectors';
+import { showWishListGrades } from '../wishlists/actions';
+import {
+  combinedWishListSelector,
+  showWishListGradesSelector,
+  wishListsLastFetchedSelector,
+  wishListsSelector,
+} from '../wishlists/selectors';
 import Checkbox from './Checkbox';
 import { fineprintClass, horizontalClass, settingClass } from './SettingsPage';
 import * as styles from './WishListSettings.m.scss';
@@ -27,14 +33,14 @@ import { Settings } from './initial-settings';
 export default function WishListSettings() {
   const dispatch = useThunkDispatch();
   const settingsWishListSource = useSelector(settingSelector('wishListSource'));
+  const showGrades = useSelector(showWishListGradesSelector);
   const wishListLastUpdated = useSelector(wishListsLastFetchedSelector);
-  const wishList = useSelector(wishListsSelector).wishListAndInfo;
+  const { localFile } = useSelector(wishListsSelector);
+  const wishList = useSelector(combinedWishListSelector);
   const numWishListRolls = wishList.wishListRolls.length;
   useEffect(() => {
     dispatch(fetchWishList());
   }, [dispatch]);
-
-  // TODO: add a "local" source that can coexist with other sources?
 
   const activeWishlistUrls = settingsWishListSource
     ? settingsWishListSource.split('|').map((url) => url.trim())
@@ -59,9 +65,17 @@ export default function WishListSettings() {
   };
 
   const loadWishList: DropzoneOptions['onDrop'] = (acceptedFiles) => {
+    const file = acceptedFiles[0];
     const reader = new FileReader();
+    const failed = () =>
+      showNotification({
+        type: 'warning',
+        title: t('WishListRoll.Header'),
+        body: t('WishListRoll.ImportFailed'),
+      });
+    reader.onerror = failed;
     reader.onload = async () => {
-      if (reader.result && typeof reader.result === 'string') {
+      if (typeof reader.result === 'string') {
         const source = parseWishListSource(reader.result);
         // A local import must not make any network requests on the file's behalf.
         if (source && typeof source !== 'string' && source.include.length) {
@@ -73,14 +87,15 @@ export default function WishListSettings() {
         }
         const wishListAndInfo = toWishList(source ? [[undefined, source]] : []);
         if (wishListAndInfo.wishListRolls.length) {
-          dispatch(clearWishLists());
+          await dispatch(
+            saveLocalWishList({ list: wishListAndInfo, filename: file.name, enabled: true }),
+          );
+        } else {
+          failed();
         }
-        // Still attempt to store even with 0 rolls to show an error message
-        dispatch(transformAndStoreWishList(wishListAndInfo));
       }
     };
 
-    const file = acceptedFiles[0];
     if (file) {
       reader.readAsText(file);
     } else {
@@ -90,7 +105,7 @@ export default function WishListSettings() {
   };
 
   const clearWishListEvent = () => {
-    dispatch(clearWishLists());
+    reloadWishList('');
   };
 
   const changeUrl = (url: string, enabled: boolean) => {
@@ -128,7 +143,7 @@ export default function WishListSettings() {
   );
 
   const hasRemoteWishList = activeWishlistUrls.length > 0;
-  const hasLocalWishList = !hasRemoteWishList && wishList.infos.length > 0;
+  const localInfo = localFile?.list.infos[0];
 
   return (
     <section id="wishlist">
@@ -136,24 +151,37 @@ export default function WishListSettings() {
         {t('WishListRoll.Header')} <HelpLink helpLink={wishListGuideLink} />
       </h2>
 
+      <div className={settingClass}>
+        <div className={horizontalClass}>
+          <label htmlFor="showWishListGrades">{t('WishListRoll.ShowGrades')}</label>
+          <Switch
+            name="showWishListGrades"
+            checked={showGrades}
+            onChange={(checked) => dispatch(showWishListGrades(checked))}
+          />
+        </div>
+        <div className={fineprintClass}>{t('WishListRoll.GradesHelp')}</div>
+      </div>
+
       {numWishListRolls > 0 && (
         <div className={settingClass}>
           <div className={horizontalClass}>
-            <label>
-              {t('WishListRoll.Num', {
-                num: numWishListRolls,
-              })}
-            </label>
-            <button type="button" className="dim-button" onClick={clearWishListEvent}>
-              <AppIcon icon={banIcon} /> {t('WishListRoll.Clear')}
-            </button>
+            <span className={styles.rollCount}>
+              {t('WishListRoll.Num', { count: numWishListRolls })}
+            </span>
+            {hasRemoteWishList && (
+              <button type="button" className="dim-button" onClick={clearWishListEvent}>
+                <AppIcon icon={banIcon} />{' '}
+                {localFile ? t('WishListRoll.ClearOnline') : t('WishListRoll.Clear')}
+              </button>
+            )}
             {hasRemoteWishList && (
               <button type="button" className="dim-button" onClick={handleReloadWishlists}>
                 <AppIcon icon={refreshIcon} /> {t('WishListRoll.Refresh')}
               </button>
             )}
           </div>
-          {wishListLastUpdated && (
+          {wishListLastUpdated instanceof Date && (
             <div className={fineprintClass}>
               {t('WishListRoll.LastUpdated', {
                 lastUpdatedDate: wishListLastUpdated.toLocaleDateString(),
@@ -164,66 +192,83 @@ export default function WishListSettings() {
         </div>
       )}
 
-      {!hasLocalWishList &&
-        activeWishlistUrls.map((url) => {
-          const loadedData = wishList.infos.find((info) => info.url === url);
-          const builtinEntry = builtInWishlists.find((list) => list.url === url);
-          if (builtinEntry) {
-            return (
-              <BuiltinWishlist
-                key={url}
-                url={url}
-                name={builtinEntry.name}
-                title={loadedData?.title}
-                description={loadedData?.description}
-                rollsCount={loadedData?.numRolls}
-                dupeRollsCount={loadedData?.dupeRolls}
-                checked={true}
-                onChange={(checked) => changeUrl(url, checked)}
-              />
-            );
-          } else {
-            return (
-              <UrlWishlist
-                key={url}
-                url={url}
-                title={loadedData?.title}
-                description={loadedData?.description}
-                rollsCount={loadedData?.numRolls}
-                dupeRollsCount={loadedData?.dupeRolls}
-                onRemove={() => changeUrl(url, false)}
-              />
-            );
-          }
-        })}
+      {activeWishlistUrls.map((url) => {
+        const loadedData = wishList.infos.find((info) => info.url === url);
+        const builtinEntry = builtInWishlists.find((list) => list.url === url);
+        if (builtinEntry) {
+          return (
+            <BuiltinWishlist
+              key={url}
+              url={url}
+              name={builtinEntry.name}
+              title={loadedData?.title}
+              description={loadedData?.description}
+              rollsCount={loadedData?.numRolls}
+              dupeRollsCount={loadedData?.dupeRolls}
+              checked={true}
+              onChange={(checked) => changeUrl(url, checked)}
+            />
+          );
+        } else {
+          return (
+            <UrlWishlist
+              key={url}
+              url={url}
+              title={loadedData?.title}
+              description={loadedData?.description}
+              rollsCount={loadedData?.numRolls}
+              dupeRollsCount={loadedData?.dupeRolls}
+              onRemove={() => changeUrl(url, false)}
+            />
+          );
+        }
+      })}
 
-      {!hasLocalWishList &&
-        disabledBuiltinLists.map((list) => (
-          <BuiltinWishlist
-            key={list.url}
-            url={list.url}
-            name={list.name}
-            title={undefined}
-            description={undefined}
-            checked={false}
-            rollsCount={undefined}
-            dupeRollsCount={undefined}
-            onChange={(checked) => changeUrl(list.url, checked)}
-          />
-        ))}
-
-      {!hasLocalWishList && (
-        <NewUrlWishlist
-          addWishlistDisabled={addUrlDisabled}
-          onAddWishlist={(url) => changeUrl(url, true)}
+      {disabledBuiltinLists.map((list) => (
+        <BuiltinWishlist
+          key={list.url}
+          url={list.url}
+          name={list.name}
+          title={undefined}
+          description={undefined}
+          checked={false}
+          rollsCount={undefined}
+          dupeRollsCount={undefined}
+          onChange={(checked) => changeUrl(list.url, checked)}
         />
-      )}
+      ))}
+
+      <NewUrlWishlist
+        addWishlistDisabled={addUrlDisabled}
+        onAddWishlist={(url) => changeUrl(url, true)}
+      />
 
       <div className={settingClass}>
+        {localFile && localInfo && (
+          <>
+            <div className={horizontalClass}>
+              <label htmlFor="localWishList">{localInfo.title || localFile.filename}</label>
+              <Switch
+                name="localWishList"
+                checked={localFile.enabled}
+                onChange={(enabled) => dispatch(saveLocalWishList({ ...localFile, enabled }))}
+              />
+            </div>
+            <div className={styles.fileDetails}>
+              <span>
+                {t('WishListRoll.NumRolls', { count: localInfo.numRolls })} / {localFile.filename}
+              </span>
+              <ConfirmButton danger onClick={() => dispatch(saveLocalWishList(null))}>
+                {t('WishListRoll.RemoveFile')}
+              </ConfirmButton>
+            </div>
+          </>
+        )}
+        <div className={fineprintClass}>{t('WishListRoll.LocalHelp')}</div>
         <FileUpload
           accept={{ 'text/plain': ['.txt'], 'application/json': ['.json'] }}
           onDrop={loadWishList}
-          title={t('WishListRoll.Import')}
+          title={localFile ? t('WishListRoll.ReplaceFile') : t('WishListRoll.Import')}
         />
       </div>
     </section>
@@ -253,7 +298,7 @@ function BuiltinWishlist({
     <div className={settingClass}>
       <Checkbox label={t(name)} name={name as keyof Settings} value={checked} onChange={onChange} />
       <ExternalLink href={url}>
-        {rollsCount !== undefined && t('WishListRoll.NumRolls', { num: rollsCount })}
+        {rollsCount !== undefined && t('WishListRoll.NumRolls', { count: rollsCount })}
         {dupeRollsCount !== undefined &&
           dupeRollsCount > 0 &&
           t('WishListRoll.DupeRolls', { num: dupeRollsCount })}
@@ -292,7 +337,7 @@ function UrlWishlist({
       </ConfirmButton>
       {!title && <div className={fineprintClass}>{url}</div>}
       <ExternalLink href={url}>
-        {rollsCount !== undefined && t('WishListRoll.NumRolls', { num: rollsCount })}
+        {rollsCount !== undefined && t('WishListRoll.NumRolls', { count: rollsCount })}
         {dupeRollsCount !== undefined &&
           dupeRollsCount > 0 &&
           t('WishListRoll.DupeRolls', { num: dupeRollsCount })}

@@ -4,6 +4,7 @@ import { t } from 'app/i18next-t';
 import { DimItem } from 'app/inventory/item-types';
 import { ItemTriage, TriageTabToggle, doShowTriage } from 'app/item-triage/ItemTriage';
 import { useSetting } from 'app/settings/hooks';
+import { WishListSelectionProvider } from 'app/wishlists/selection';
 import clsx from 'clsx';
 import { JSX, useCallback, useId, useRef } from 'react';
 import ItemDetails from './ItemDetails';
@@ -115,7 +116,7 @@ export function useItemPopupTabs(item: DimItem, extraInfo: ItemPopupExtraInfo | 
     ) : undefined;
 
   return {
-    content,
+    content: <WishListSelectionProvider key={item.id}>{content}</WishListSelectionProvider>,
     tabButtons,
   } as const;
 }

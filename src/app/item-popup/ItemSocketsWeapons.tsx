@@ -7,12 +7,11 @@ import { useIsPhonePortrait } from 'app/shell/selectors';
 import { isKillTrackerSocket } from 'app/utils/item-utils';
 import { getSocketsByIndexes, getWeaponSockets } from 'app/utils/socket-utils';
 import { LookupTable } from 'app/utils/util-types';
+import { useSelectedWishListRoll } from 'app/wishlists/selection';
 import clsx from 'clsx';
 import { ItemCategoryHashes, StatHashes } from 'data/d2/generated-enums';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 import { DimItem, DimSocket } from '../inventory/item-types';
-import { wishListSelector } from '../wishlists/selectors';
 import ArchetypeSocket, { ArchetypeRow } from './ArchetypeSocket';
 import ItemPerksList from './ItemPerksList';
 import { ItemSocketsList, PlugClickHandler } from './ItemSockets';
@@ -34,7 +33,7 @@ export default function ItemSocketsWeapons({
   onPlugClicked: PlugClickHandler;
 }) {
   const defs = useD2Definitions();
-  const wishlistRoll = useSelector(wishListSelector(item));
+  const wishlistRoll = useSelectedWishListRoll(item);
   const isPhonePortrait = useIsPhonePortrait();
   const [listPerksSetting, setListPerks] = useSetting(
     isPhonePortrait ? 'perkList' : 'perkListDesktop',
@@ -159,7 +158,7 @@ export function ItemModSockets({
   onPlugClicked?: (value: { item: DimItem; socket: DimSocket; plugHash: number }) => void;
 }) {
   const defs = useD2Definitions();
-  const wishlistRoll = useSelector(wishListSelector(item));
+  const wishlistRoll = useSelectedWishListRoll(item);
   const [socketInMenu, setSocketInMenu] = useState<DimSocket | null>(null);
 
   if (!item.sockets || !defs) {

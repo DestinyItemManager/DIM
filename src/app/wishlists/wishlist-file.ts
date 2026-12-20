@@ -1,5 +1,6 @@
 import { emptySet } from 'app/utils/empty';
 import { timer, warnLog } from 'app/utils/log';
+import { activityTags } from './activity-tags';
 import { legacyGroups, wishListRollKey } from './roll-model';
 import { DimWishList, WishListAndInfo, WishListInfo, WishListRoll } from './types';
 import { JsonWishList, parseWishListSource } from './wishlist-json';
@@ -34,9 +35,20 @@ export function toWishList(
       infos: [],
     };
 
-    const seen = new Set<string>();
-
     for (const [url, fileText] of files) {
+      const seen = new Set<string>();
+      // Thousands of rolls can share a long curator note. Keep it out of the
+      // per-roll keys, without treating distinct notes as duplicate opinions.
+      const strings = new Map<string, number>();
+      function stringId(value: string) {
+        const existing = strings.get(value);
+        if (existing !== undefined) {
+          return existing;
+        }
+        const id = strings.size;
+        strings.set(value, id);
+        return id;
+      }
       const info: WishListInfo = {
         url,
         title: undefined,
@@ -46,7 +58,7 @@ export function toWishList(
       };
       const add = (roll: WishListRoll) => {
         roll.sourceWishListIndex = wishList.infos.length;
-        const rollHash = wishListRollKey(roll);
+        const rollHash = wishListRollKey(roll, stringId);
         if (seen.has(rollHash)) {
           info.dupeRolls++;
         } else {
@@ -77,12 +89,17 @@ export function toWishList(
 
 function parseText(fileText: string, info: WishListInfo, add: (roll: WishListRoll) => void) {
   let blockNotes: string | undefined = undefined;
-  let blockTags: string[] | undefined;
+  let blockTags: string[][] | undefined;
   let title: string | undefined = undefined;
   let description: string | undefined = undefined;
   let match: RegExpExecArray | null;
   const lines = fileText.split(/\r?\n/);
-  for (const line of lines) {
+  for (const rawLine of lines) {
+    // Some Voltron authors end their notes with " tags:pve" or "| tags:mkb,pvp".
+    // Only treat a trailing activity tag list as metadata when the pipe is missing.
+    const line = rawLine.includes('notes:')
+      ? rawLine.replace(/[ \t]tags:((?:[\w+-]+, *)*(?:pve|pvp)(?:, *[\w+-]+)*) *$/i, '|tags:$1')
+      : rawLine;
     if (line.startsWith(notesLabel)) {
       blockNotes = parseBlockNoteLine(line);
       blockTags = parseTags(line);
@@ -108,12 +125,15 @@ function parseText(fileText: string, info: WishListInfo, add: (roll: WishListRol
 
       if (roll) {
         const tags = parseTags(line) ?? (line.includes('#notes:') ? undefined : blockTags);
-        if (tags?.length) {
-          roll.tags = tags;
-        }
         roll.title = title;
         roll.description = description;
+        if (tags?.length) {
+          roll.tags = tags[0];
+        }
         add(roll);
+        if (tags?.[1]) {
+          add({ ...roll, tags: tags[1] });
+        }
       }
     }
   }
@@ -121,11 +141,12 @@ function parseText(fileText: string, info: WishListInfo, add: (roll: WishListRol
 
 /** Curators use both spaces and commas between tags. */
 function parseTags(line: string) {
-  return /\|tags:([^|]+)/i
+  const tags = /\|\s*tags:([^|]+)/i
     .exec(line)?.[1]
     .trim()
     .split(/[\s,]+/)
     .filter(Boolean);
+  return tags?.length ? activityTags(tags) : undefined;
 }
 
 function expectedMatchResultsLength(matchResults: RegExpMatchArray): boolean {

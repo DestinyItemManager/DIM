@@ -64,12 +64,31 @@ it('reads curator tags from inline and shared notes without leaking them into ot
   const rolls = toWishList([[undefined, file]]).wishListRolls;
   expect(rolls[0]).toMatchObject({
     notes: 'Shared',
-    tags: ['PvE', 'PvE-God', 'M+KB', 'Controller'],
+    tags: ['M+KB', 'Controller', 'PvE', 'Godroll'],
   });
   expect(rolls[1]).toMatchObject({ notes: 'Trials', tags: ['pvp', 'mnk'] });
   expect(rolls[2].tags).toBeUndefined();
   expect(rolls[3].tags).toBeUndefined();
   expect(rolls[3].notes).toBeUndefined();
+});
+
+it('keeps activity-specific curator grades separate in Voltron lists', () => {
+  const file = 'dimwishlist:item=1&perks=2,3#notes:Trials|tags:PvE,god-pvp';
+  const rolls = toWishList([[undefined, file]]).wishListRolls;
+  expect(rolls.map((roll) => roll.tags)).toEqual([['PvP', 'Godroll'], ['PvE']]);
+});
+
+it('separates trailing Voltron activity tags from shared and individual notes', () => {
+  const file = [
+    '//notes:Syncopation tags:pve',
+    'dimwishlist:item=1&perks=2,3',
+    'dimwishlist:item=1&perks=4,5#notes:Range.| tags:mkb,pvp',
+    'dimwishlist:item=1&perks=6,7#notes:Do not remove tags:keep',
+  ].join('\n');
+  const rolls = toWishList([[undefined, file]]).wishListRolls;
+  expect(rolls[0]).toMatchObject({ notes: 'Syncopation', tags: ['pve'] });
+  expect(rolls[1]).toMatchObject({ notes: 'Range.', tags: ['mkb', 'pvp'] });
+  expect(rolls[2].notes).toBe('Do not remove tags:keep');
 });
 
 it('keeps the last required perk when tags follow without a note', () => {

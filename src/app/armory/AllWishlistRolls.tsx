@@ -7,11 +7,18 @@ import { useD2Definitions } from 'app/manifest/selectors';
 import { faExclamationTriangle } from 'app/shell/icons';
 import AppIcon from 'app/shell/icons/AppIcon';
 import { compareBy } from 'app/utils/comparators';
-import { wishListInfosSelector, wishListRollsForItemHashSelector } from 'app/wishlists/selectors';
+import {
+  showWishListGradesSelector,
+  wishListInfosSelector,
+  wishListRollsForItemHashSelector,
+} from 'app/wishlists/selectors';
 import { WishListRoll } from 'app/wishlists/types';
+import { guideLink, sourceName } from 'app/wishlists/wishlist-labels';
+import { targetGradeFilter, WishListGrade } from 'app/wishlists/wishlists';
 import { DestinyInventoryItemDefinition, TierType } from 'bungie-api-ts/destiny2';
 import { ItemCategoryHashes } from 'data/d2/generated-enums';
 import { partition } from 'es-toolkit';
+import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import * as styles from './AllWishlistRolls.m.scss';
 import { getCraftingTemplate } from './crafting-utils';
@@ -37,10 +44,81 @@ export default function AllWishlistRolls({
   realAvailablePlugHashes?: number[];
 }) {
   const wishlistRolls = useSelector(wishListRollsForItemHashSelector(item.hash));
-  const [goodRolls, badRolls] = partition(wishlistRolls, (r) => !r.isUndesirable);
+  const infos = useSelector(wishListInfosSelector);
+  const gradesEnabled = useSelector(showWishListGradesSelector) && item.bucket.inWeapons;
+  const [source, setSource] = useState('');
+  const [mode, setMode] = useState('');
+  const [grade, setGrade] = useState<WishListGrade | ''>('');
+  const sources = useMemo(() => {
+    const names = new Set<string>();
+    for (const roll of wishlistRolls) {
+      const info = infos[roll.sourceWishListIndex ?? -1];
+      const name = (info && sourceName(info)) || roll.title;
+      if (name) {
+        names.add(name);
+      }
+    }
+    return names;
+  }, [infos, wishlistRolls]);
+  const currentSource = sources.size > 1 && sources.has(source) ? source : '';
+  const [goodRolls, badRolls] = useMemo(() => {
+    const matchesGrade = grade && gradesEnabled && targetGradeFilter(item, grade);
+    const visible = wishlistRolls.filter((r) => {
+      const info = infos[r.sourceWishListIndex ?? -1];
+      return (
+        (!currentSource || ((info && sourceName(info)) || r.title) === currentSource) &&
+        (!mode || r.tags?.some((tag) => tag.toLowerCase() === mode)) &&
+        (!matchesGrade || matchesGrade(r))
+      );
+    });
+    return partition(visible, (r) => !r.isUndesirable);
+  }, [item, wishlistRolls, infos, currentSource, mode, grade, gradesEnabled]);
+
+  if (!wishlistRolls.length) {
+    return null;
+  }
 
   return (
     <>
+      <div className={styles.filters}>
+        {sources.size > 1 && (
+          <select
+            className="dim-select"
+            aria-label={t('WishListRoll.Sources')}
+            value={currentSource}
+            onChange={(e) => setSource(e.target.value)}
+          >
+            <option value="">{t('WishListRoll.AnySource')}</option>
+            {Array.from(sources, (name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </select>
+        )}
+        <select
+          className="dim-select"
+          aria-label={t('WishListRoll.ActivityFilter')}
+          value={mode}
+          onChange={(e) => setMode(e.target.value)}
+        >
+          <option value="">{t('WishListRoll.AnyMode')}</option>
+          <option value="pve">PvE</option>
+          <option value="pvp">PvP</option>
+        </select>
+        {gradesEnabled && (
+          <select
+            className="dim-select"
+            aria-label={t('WishListRoll.TargetGrade')}
+            value={grade}
+            onChange={(e) => setGrade(e.target.value as WishListGrade | '')}
+          >
+            <option value="">{t('WishListRoll.AnyGrade')}</option>
+            <option value="good">{t('WishListRoll.Good')}</option>
+            <option value="excellent">{t('WishListRoll.Excellent')}</option>
+            <option value="godroll">{t('WishListRoll.Godroll')}</option>
+          </select>
+        )}
+      </div>
+      {!goodRolls.length && !badRolls.length && <p role="status">{t('WishListRoll.NoRolls')}</p>}
       {goodRolls.length > 0 && (
         <>
           <h2>{t('Armory.WishlistedRolls', { count: goodRolls.length })}</h2>
@@ -124,11 +202,13 @@ function WishlistRolls({
       return;
     }
     previousTitle = key;
-    if (roll.title) {
-      const url = wishlistInfos?.[roll.sourceWishListIndex ?? -1]?.url;
+    const info = wishlistInfos[roll.sourceWishListIndex ?? -1];
+    const name = (info && sourceName(info)) || roll.title;
+    if (name) {
       return (
         <>
-          <h3>{url ? <ExternalLink href={url}>{roll.title}</ExternalLink> : roll.title}</h3>
+          <h3>{info?.url ? <ExternalLink href={info.url}>{name}</ExternalLink> : name}</h3>
+          {roll.title && roll.title !== info?.title && roll.title !== name && <b>{roll.title}</b>}
           {roll.description && <p className={styles.subtitle}>{roll.description}</p>}
         </>
       );
@@ -139,6 +219,7 @@ function WishlistRolls({
     <>
       {Object.entries(groupedWishlistRolls).map(([key, rolls]) => {
         const { tags, masterworkStats, notes } = rolls[0];
+        const guide = guideLink(notes);
         const consolidatedRolls = consolidateRollsForOneWeapon(
           rolls,
           (hash) => socketByPerkHash[hash]?.socketIndex ?? -1,
@@ -149,7 +230,13 @@ function WishlistRolls({
           <div key={key} className={styles.rollGroup}>
             {renderTitle(rolls[0])}
             {tags && tags.length > 0 && <strong>{tags.join(', ')}</strong>}
-            <p className={styles.notes}>{notes || t('Armory.NoNotes')}</p>
+            <p className={styles.notes}>
+              {guide ? (
+                <ExternalLink href={guide}>{t('WishListRoll.Guide')}</ExternalLink>
+              ) : (
+                notes || t('Armory.NoNotes')
+              )}
+            </p>
             {masterworkStats && (
               <p className={styles.subtitle}>
                 {t('Organizer.Columns.MasterworkStat')}{' '}

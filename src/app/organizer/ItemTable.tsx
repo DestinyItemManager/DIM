@@ -34,7 +34,11 @@ import { Comparator, chainComparator, compareBy, reverseComparator } from 'app/u
 import { emptyArray } from 'app/utils/empty';
 import { useSetCSSVarToHeight, useShiftHeld } from 'app/utils/hooks';
 import { LookupTable } from 'app/utils/util-types';
-import { hasWishListSelector, wishListFunctionSelector } from 'app/wishlists/selectors';
+import {
+  hasWishListSelector,
+  showWishListGradesSelector,
+  wishListFunctionSelector,
+} from 'app/wishlists/selectors';
 import { DestinyClass } from 'bungie-api-ts/destiny2';
 import clsx from 'clsx';
 import { ItemCategoryHashes } from 'data/d2/generated-enums';
@@ -123,6 +127,7 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
   const getTag = useSelector(getTagSelector);
   const getNotes = useSelector(getNotesSelector);
   const wishList = useSelector(wishListFunctionSelector);
+  const showGrades = useSelector(showWishListGradesSelector);
   const hasWishList = useSelector(hasWishListSelector);
   const enabledColumns = useSelector(settingSelector(columnSetting(itemType)));
   const itemCreationContext = useSelector(createItemContextSelector);
@@ -190,9 +195,11 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
         loadoutsByItem,
         destinyVersion,
         onPlugClicked,
+        showGrades,
       ),
     [
       wishList,
+      showGrades,
       hasWishList,
       stats,
       itemType,

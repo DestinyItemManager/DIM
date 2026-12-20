@@ -9,11 +9,11 @@ import {
   getExtraIntrinsicPerkSockets,
   getGeneralSockets,
 } from 'app/utils/socket-utils';
+import { useSelectedWishListRoll } from 'app/wishlists/selection';
 import clsx from 'clsx';
 import { SocketCategoryHashes } from 'data/d2/generated-enums';
 import { useSelector } from 'react-redux';
 import { DimItem, DimSocket } from '../inventory/item-types';
-import { wishListSelector } from '../wishlists/selectors';
 import ArchetypeSocket, { ArchetypeRow } from './ArchetypeSocket';
 import EmoteSockets from './EmoteSockets';
 import { ItemSocketsList, PlugClickHandler } from './ItemSockets';
@@ -32,7 +32,7 @@ export default function ItemSocketsGeneral({
   onPlugClicked: PlugClickHandler;
 }) {
   const defs = useD2Definitions();
-  const wishlistRoll = useSelector(wishListSelector(item));
+  const wishlistRoll = useSelectedWishListRoll(item);
   const store = useSelector(singleStoreSelector(item.owner));
 
   if (!item.sockets || !defs) {

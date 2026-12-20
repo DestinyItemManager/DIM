@@ -92,11 +92,7 @@ export default function SettingsPage() {
   const exampleArchivedArmor = allItems.find(
     (i) => i !== exampleArmor && i !== exampleOrnament && i.bucket.inArmor && !i.isExotic,
   );
-  const godRoll = {
-    wishListPerks: new Set<number>(),
-    notes: undefined,
-    isUndesirable: false,
-  };
+  const godRoll = { grade: 'godroll' } as const;
 
   const onCheckChange = (checked: boolean, name: keyof Settings) => {
     if (name.length === 0) {

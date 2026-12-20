@@ -1,6 +1,17 @@
 @use 'sass:color';
 @use '../variables.scss' as *;
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block: 12px;
+
+  select {
+    max-width: 100%;
+  }
+}
+
 .roll {
   display: flex;
   flex-direction: row;

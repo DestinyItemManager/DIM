@@ -1,7 +1,7 @@
 import { DimItem } from 'app/inventory/item-types';
 import { PlugCategoryHashes, SocketCategoryHashes } from 'data/d2/generated-enums';
 import { DimWishList, WishListRoll } from './types';
-import { getInventoryWishListRoll } from './wishlists';
+import { getInventoryWishListRoll, targetGradeFilter } from './wishlists';
 
 function roll(plugs: number[][], overrides?: Partial<WishListRoll>): WishListRoll {
   return {
@@ -25,7 +25,7 @@ function weapon() {
     const plugOptions = hashes.map((hash) => ({
       plugDef: { hash, plug: { plugCategoryHash }, inventory: {} },
     }));
-    return { socketIndex, plugged: plugOptions[0], plugOptions };
+    return { socketIndex, isPerk: true, plugged: plugOptions[0], plugOptions };
   });
   return {
     hash: 101,
@@ -100,6 +100,15 @@ test('a curator tag neither promotes nor demotes the measured grade', () => {
   expect(match(roll(four, { tags: ['Good'], masterworkStats: [8] }))?.grade).toBe('godroll');
 });
 
+test('Armory target grade uses the eligible slots, not tags or the current masterwork', () => {
+  const test = targetGradeFilter(weapon(), 'godroll');
+  const four = [[1], [2], [3], [4]];
+  expect(test(roll(four, { tags: ['Godroll'] }))).toBe(false);
+  expect(test(roll(four, { masterworkStats: [9] }))).toBe(true);
+  expect(test(roll([[1], [2], [3], [5]], { masterworkStats: [8] }))).toBe(false);
+  expect(test(roll(four, { masterworkStats: [8], isUndesirable: true }))).toBe(false);
+});
+
 test('first disposition wins and a negative recommendation has no grade', () => {
   const result = match(
     roll([[3], [4]], { itemHash: DimWishList.WildcardItemId, tags: ['Godroll'] }),
@@ -136,4 +145,25 @@ test('legacy URL rolls allow multiple choices within a single socket', () => {
   const legacy = roll([[1, 2, 3, 4, 5, 6]], { isExpertMode: false });
   expect(match(legacy)?.wishListPerks).toEqual(new Set([1, 2, 3, 4, 5, 6]));
   expect(match(roll([[1, 2, 3, 5, 6]], { isExpertMode: false }))).toBeUndefined();
+});
+
+test('a currently equipped option wins over equivalent alternatives', () => {
+  const result = match(roll([[5, 3], [4]]));
+  expect(result?.selectedPerks).toEqual(
+    new Map([
+      [2, 3],
+      [3, 4],
+    ]),
+  );
+});
+
+test('collapses base and enhanced variants only when the same opinion and perks match', () => {
+  const result = match(
+    roll([[3], [5699512]], { notes: 'Raid' }),
+    roll([[3], [1834828808]], { notes: 'Raid' }),
+    roll([[5], [1834828808]], { notes: 'Raid' }),
+    roll([[3], [1834828808]], { notes: 'Trials' }),
+    roll([[3], [1834828808]], { notes: 'Raid', sourceWishListIndex: 1 }),
+  );
+  expect(result?.matches.map((m) => m.notes)).toEqual(['Raid', 'Raid', 'Trials', 'Raid']);
 });

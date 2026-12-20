@@ -13,20 +13,22 @@ export function upgradeStoredRoll(roll: WishListRoll): WishListRoll {
 }
 
 /** Identical criteria can carry different opinions. Keep their metadata and sources separate. */
-export function wishListRollKey(roll: WishListRoll): string {
+export function wishListRollKey(roll: WishListRoll, stringId?: (value: string) => number): string {
   return JSON.stringify([
     roll.itemHash,
     roll.isExpertMode,
-    roll.plugs.map((group) => group.toSorted((a, b) => a - b).join()).sort(),
+    roll.plugs
+      .map((group) => (group.length === 1 ? group[0] : group.toSorted((a, b) => a - b).join()))
+      .sort(),
     Boolean(roll.weaponOnly),
     roll.categories?.toSorted(),
     roll.intrinsic,
     roll.masterworkStats?.toSorted(),
     roll.tags?.toSorted(),
     Boolean(roll.isUndesirable),
-    roll.notes,
-    roll.title,
-    roll.description,
+    stringId && roll.notes ? stringId(roll.notes) : roll.notes,
+    stringId && roll.title ? stringId(roll.title) : roll.title,
+    stringId && roll.description ? stringId(roll.description) : roll.description,
     roll.sourceWishListIndex,
   ]);
 }

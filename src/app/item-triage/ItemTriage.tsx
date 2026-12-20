@@ -1,17 +1,17 @@
 import { currentAccountSelector } from 'app/accounts/selectors';
 import { StoreIcon } from 'app/character-tile/StoreIcon';
 import { compareFilteredItems } from 'app/compare/actions';
-import { collapsedSelector, settingSelector } from 'app/dim-api/selectors';
+import { settingSelector } from 'app/dim-api/selectors';
 import BungieImage from 'app/dim-ui/BungieImage';
 import ClassIcon from 'app/dim-ui/ClassIcon';
 import CollapsibleTitle from 'app/dim-ui/CollapsibleTitle';
-import { ExpandableTextBlock } from 'app/dim-ui/ExpandableTextBlock';
 import { PressTip } from 'app/dim-ui/PressTip';
 import { SetFilterButton } from 'app/dim-ui/SetFilterButton';
 import * as filterButtonStyles from 'app/dim-ui/SetFilterButton.m.scss';
 import ColorDestinySymbols from 'app/dim-ui/destiny-symbols/ColorDestinySymbols';
 import BucketIcon from 'app/dim-ui/svgs/BucketIcon';
 import { I18nKey, t, tl } from 'app/i18next-t';
+import RatingIcon from 'app/inventory/RatingIcon';
 import { allItemsSelector, storesSelector } from 'app/inventory/selectors';
 import { hideItemPopup } from 'app/item-popup/item-popup';
 import { editLoadout } from 'app/loadout-drawer/loadout-events';
@@ -22,7 +22,7 @@ import { filterFactorySelector } from 'app/search/items/item-search-filter';
 import { loadoutToSearchString } from 'app/search/items/search-filters/loadouts';
 import { AppIcon, compareIcon, editIcon } from 'app/shell/icons';
 import { minOf } from 'app/utils/collections';
-import WishListPerkThumb from 'app/wishlists/WishListPerkThumb';
+import WishListMatches, { useWishListDetails } from 'app/wishlists/WishListMatches';
 import { wishListSelector } from 'app/wishlists/selectors';
 import clsx from 'clsx';
 import { BucketHashes } from 'data/d2/generated-enums';
@@ -32,7 +32,6 @@ import React, { JSX } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router';
 import { DimItem } from '../inventory/item-types';
-import * as popupStyles from '../item-popup/ItemDescription.m.scss'; // eslint-disable-line css-modules/no-unused-class
 import * as styles from './ItemTriage.m.scss';
 import { Factor } from './triage-factors';
 import {
@@ -70,9 +69,7 @@ export function TriageTabToggle({ tabActive, item }: { tabActive: boolean; item:
       {t('MovePopup.TriageTab')}
       {!tabActive && (
         <>
-          {wishlistRoll && (
-            <WishListPerkThumb wishListRoll={wishlistRoll} className={styles.thumbsUp} />
-          )}
+          {wishlistRoll && <RatingIcon roll={wishlistRoll} inPopup className={styles.thumbsUp} />}
           {isInLoadout && (
             <img title={t('Triage.InLoadouts')} src={helmet} className={styles.inLoadout} />
           )}
@@ -99,10 +96,8 @@ export function ItemTriage({ item, id }: { item: DimItem; id: string }) {
 }
 
 function WishlistTriageSection({ item }: { item: DimItem }) {
-  const wishlistItem = useSelector(wishListSelector(item));
-  const disabled = !wishlistItem;
-  const collapsedSetting = useSelector(collapsedSelector('triage-wishlist'));
-  const collapsed = disabled || collapsedSetting;
+  const { wishlistItem, comparison } = useWishListDetails(item);
+  const disabled = !wishlistItem && !comparison;
 
   return (
     <CollapsibleTitle
@@ -110,17 +105,11 @@ function WishlistTriageSection({ item }: { item: DimItem }) {
       sectionId="triage-wishlist"
       defaultCollapsed={false}
       className={styles.collapseTitle}
-      extra={wishlistItem ? <WishListPerkThumb wishListRoll={wishlistItem} /> : '–'}
+      extra={wishlistItem ? <RatingIcon roll={wishlistItem} inPopup /> : '–'}
       disabled={disabled}
     >
-      {wishlistItem && Boolean(wishlistItem?.notes?.length) && (
-        <ExpandableTextBlock
-          linesWhenClosed={3}
-          className={popupStyles.description}
-          alreadyOpen={collapsed}
-        >
-          <span className={popupStyles.secondaryText}>{wishlistItem.notes}</span>
-        </ExpandableTextBlock>
+      {!disabled && (
+        <WishListMatches item={item} matches={wishlistItem?.matches} comparison={comparison} />
       )}
     </CollapsibleTitle>
   );

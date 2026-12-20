@@ -32,14 +32,7 @@ import D2Sources from 'app/search/items/search-filters/d2-sources';
 import { quoteFilterString } from 'app/search/query-parser';
 import { statHashByName } from 'app/search/search-filter-values';
 import { getD1QualityColor, percent } from 'app/shell/formatters';
-import {
-  AppIcon,
-  faCheck,
-  lockIcon,
-  powerIndicatorIcon,
-  thumbsDownIcon,
-  thumbsUpIcon,
-} from 'app/shell/icons';
+import { AppIcon, faCheck, lockIcon, powerIndicatorIcon, thumbsUpIcon } from 'app/shell/icons';
 import { RootState } from 'app/store/types';
 import { compact, filterMap, invert } from 'app/utils/collections';
 import { Comparator, compareBy, primitiveComparator } from 'app/utils/comparators';
@@ -67,6 +60,7 @@ import {
   isEnhancedPerk,
 } from 'app/utils/socket-utils';
 import { LookupTable } from 'app/utils/util-types';
+import { getWishListRating } from 'app/wishlists/rating';
 import { InventoryWishListRoll } from 'app/wishlists/wishlists';
 import clsx from 'clsx';
 import { D2EventInfo } from 'data/d2/d2-event-info-v2';
@@ -241,6 +235,7 @@ export function getColumns(
   loadoutsByItem: LoadoutsByItem,
   destinyVersion: DestinyVersion,
   onPlugClicked?: PlugClickedHandler,
+  showGrades = false,
 ): ColumnDefinition[] {
   const isGhost = itemsType === 'ghost';
   const isArmor = itemsType === 'armor';
@@ -429,18 +424,32 @@ export function getColumns(
         headerClassName: styles.centered,
         value: (item) => {
           const roll = wishList(item);
-          return roll ? !roll.isUndesirable : undefined;
+          if (!roll || roll.isUndesirable) {
+            return roll ? 'trashlist' : undefined;
+          }
+          return showGrades && roll.grade ? roll.grade : 'wishlist';
         },
-        cell: (value) =>
-          value !== undefined ? (
-            <AppIcon
-              icon={value ? thumbsUpIcon : thumbsDownIcon}
-              className={value ? styles.positive : styles.negative}
-            />
-          ) : undefined,
-        sort: compareBy((wishList) => (wishList === undefined ? 0 : wishList ? -1 : 1)),
+        cell: (_, item) => {
+          const roll = wishList(item);
+          if (!roll) {
+            return;
+          }
+          const { icon, label } = getWishListRating(roll, showGrades);
+          return (
+            <span role="img" title={label} aria-label={label}>
+              <AppIcon
+                icon={icon}
+                className={roll.isUndesirable ? styles.negative : styles.positive}
+                ariaHidden
+              />
+            </span>
+          );
+        },
+        sort: compareBy((value) =>
+          ['godroll', 'excellent', 'good', 'wishlist', undefined, 'trashlist'].indexOf(value),
+        ),
         filter: (value) =>
-          value === true ? 'is:wishlist' : value === false ? 'is:trashlist' : '-is:wishlist',
+          value === 'trashlist' ? 'is:trashlist' : value ? 'is:wishlist' : '-is:wishlist',
       }),
     c({
       id: 'tier',

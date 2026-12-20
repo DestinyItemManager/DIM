@@ -1,3 +1,4 @@
+import { activityTags } from './activity-tags';
 import { DimWishList, WishListInfo, WishListRoll } from './types';
 
 export interface JsonWishList {
@@ -25,39 +26,6 @@ function isStrings(value: unknown): value is string[] {
 
 function text(value: unknown) {
   return typeof value === 'string' ? value.trim() || undefined : undefined;
-}
-
-// Little Light encodes quality and activity in the same tag. If a build is
-// GodPVE but only PVP, preserve that distinction as two recommendations.
-function littleLightTags(tags: string[]): string[][] {
-  const common = [];
-  const modes = new Set<string>();
-  const godModes = new Set<string>();
-  for (const tag of tags) {
-    const key = tag.toLowerCase().replace('-', '');
-    if (key === 'godpve' || key === 'godpvp') {
-      godModes.add(key === 'godpve' ? 'PvE' : 'PvP');
-    } else if (key === 'pve' || key === 'pvp') {
-      modes.add(key === 'pve' ? 'PvE' : 'PvP');
-    } else if (key === 'mouse' || key === 'mnk') {
-      common.push('MnK');
-    } else if (key === 'controller') {
-      common.push('Ctrl');
-    } else {
-      common.push(key === 'trash' ? 'Trash' : tag);
-    }
-  }
-  if (!godModes.size) {
-    return [[...common, ...modes]];
-  }
-  for (const mode of godModes) {
-    modes.delete(mode);
-  }
-  const groups = [[...common, ...godModes, 'Godroll']];
-  if (modes.size) {
-    groups.push([...common, ...modes]);
-  }
-  return groups;
 }
 
 function parseRoll(
@@ -93,7 +61,7 @@ function parseRoll(
     return [];
   }
   const recommendedPerks = new Set(plugs.flat());
-  const tagGroups = kind === 'data' ? littleLightTags(tags) : [tags];
+  const tagGroups = activityTags(tags, kind === 'data');
   return tagGroups.map((tags) => ({
     itemHash: hash ?? DimWishList.WildcardItemId,
     weaponOnly: !isItem,

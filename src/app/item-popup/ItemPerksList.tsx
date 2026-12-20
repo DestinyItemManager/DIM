@@ -1,10 +1,9 @@
 import { useD2Definitions } from 'app/manifest/selectors';
 import { isKillTrackerSocket } from 'app/utils/item-utils';
 import { getSocketsByIndexes } from 'app/utils/socket-utils';
-import { wishListSelector } from 'app/wishlists/selectors';
+import { useSelectedWishListRoll } from 'app/wishlists/selection';
 import clsx from 'clsx';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 import { DimItem, DimPlug, DimSocket, DimSocketCategory } from '../inventory/item-types';
 import { InventoryWishListRoll } from '../wishlists/wishlists';
 import * as styles from './ItemPerksList.m.scss';
@@ -25,7 +24,7 @@ export default function ItemPerksList({
   onClick?: PlugClickHandler;
 }) {
   const defs = useD2Definitions();
-  const wishlistRoll = useSelector(wishListSelector(item));
+  const wishlistRoll = useSelectedWishListRoll(item);
 
   const [selectedPerk, setSelectedPerk] = useState<{ socketIndex: number; perkHash: number }>();
   const onPerkSelected = (socket: DimSocket, perk: DimPlug) => {

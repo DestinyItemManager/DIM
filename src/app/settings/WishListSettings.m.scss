@@ -1,3 +1,24 @@
+@use '../variables.scss' as *;
+
+.rollCount {
+  flex: 1 0 auto;
+  max-width: 100%;
+
+  @include phone-portrait {
+    flex-basis: 100%;
+  }
+}
+
+.fileDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--theme-text-secondary);
+  overflow-wrap: anywhere;
+}
+
 .tooltipDiv {
   display: inline-block;
 }

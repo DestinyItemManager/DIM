@@ -1,13 +1,15 @@
 import { I18nKey, tl } from 'app/i18next-t';
 import { filterMap } from 'app/utils/collections';
 
-export const builtInWishlists: { name: I18nKey; url: string }[] = [
+export const builtInWishlists: { name: I18nKey; shortName: string; url: string }[] = [
   {
     name: tl('WishListRoll.Voltron'),
+    shortName: 'Voltron',
     url: 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt',
   },
   {
     name: tl('WishListRoll.JustAnotherTeam'),
+    shortName: 'Just Another Team',
     url: 'https://raw.githubusercontent.com/dsf000z/JAT-wishlists-bundler/refs/heads/main/bundles/DIM/just-another-team-mnk.txt',
   },
 ];

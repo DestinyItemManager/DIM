@@ -1,30 +1,21 @@
 import { weaponComponentPCHs } from 'app/search/d2-known-values';
+import { uniqBy } from 'app/utils/collections';
 import { normalizeToEnhanced, normalizeToUnenhanced } from 'app/utils/perk-utils';
 import { getWeaponArchetype } from 'app/utils/socket-utils';
 import { BucketHashes, ItemCategoryHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
 import { DimItem, DimPlug, DimSocket } from '../inventory/item-types';
+import { wishListRollKey } from './roll-model';
 import { DimWishList, WishListRoll } from './types';
-
-export const enum UiWishListRoll {
-  Good = 1,
-  Bad,
-}
-
-export function toUiWishListRoll(
-  inventoryWishListRoll?: WishListRating,
-): UiWishListRoll | undefined {
-  if (!inventoryWishListRoll) {
-    return undefined;
-  }
-  return inventoryWishListRoll.isUndesirable ? UiWishListRoll.Bad : UiWishListRoll.Good;
-}
 
 export type WishListGrade = 'good' | 'excellent' | 'godroll';
 
-export type WishListRating = Pick<WishListMatch, 'grade' | 'tags' | 'isUndesirable'>;
+export type WishListRating = Pick<WishListMatch, 'grade' | 'tags' | 'isUndesirable'> & {
+  matches?: WishListMatch[];
+};
 
 export interface WishListMatch {
   roll: WishListRoll;
+  sourceName?: string;
   wishListPerks: Set<number>;
   /** A valid combination of alternative perks, keyed by socket index. */
   selectedPerks?: Map<number, number>;
@@ -127,11 +118,22 @@ interface Option {
   plug: DimPlug;
 }
 
-function indexPerks(sockets: DimSocket[]) {
+export function indexPerks(sockets: DimSocket[], includePool = false) {
   const options: Option[] = [];
   for (const socket of sockets) {
     for (const plug of socket.plugOptions) {
       options.push({ socket, plug });
+    }
+  }
+  // Only the popup needs perks that could roll on the weapon but are not owned.
+  // Keep all owned options first, including unselected and enhanced perks.
+  if (includePool) {
+    for (const socket of sockets) {
+      for (const plug of socket.plugSet?.plugs ?? []) {
+        if (!plug.cannotCurrentlyRoll) {
+          options.push({ socket, plug });
+        }
+      }
     }
   }
   return Map.groupBy(options, ({ plug }) => normalizeToUnenhanced(plug.plugDef.hash));
@@ -141,9 +143,25 @@ function indexPerks(sockets: DimSocket[]) {
  * A perk in the same column can't fill two requirements. Reassign earlier choices
  * when a later group needs the same socket, e.g. [A or B] + [A] must pick B first.
  */
-function selectPerks(groups: number[][], options: Map<number, Option[]>) {
+export function selectPerks(groups: number[][], options: Map<number, Option[]>) {
   const selected = new Map<DimSocket, { group: number[]; plug: DimPlug }>();
   function assign(group: number[], visited: Set<DimSocket>): boolean {
+    // A curator may accept several perks in the same slot. Avoid suggesting
+    // a switch if the item already has an acceptable selection equipped.
+    if (group.length > 1) {
+      for (const hash of group) {
+        const active = options
+          .get(normalizeToUnenhanced(hash))
+          ?.find(
+            ({ socket, plug }) =>
+              socket.plugged === plug && !selected.has(socket) && !visited.has(socket),
+          );
+        if (active) {
+          selected.set(active.socket, { group, plug: active.plug });
+          return true;
+        }
+      }
+    }
     for (const hash of group) {
       const choices = options.get(normalizeToUnenhanced(hash));
       if (!choices) {
@@ -179,6 +197,7 @@ function gradeRoll(
   if (roll.isUndesirable) {
     return undefined;
   }
+  // Curator tags are opinions. Grades describe the slots verified on this copy.
   let traits = 0;
   let components = 0;
   for (const socket of sockets) {
@@ -198,16 +217,45 @@ function gradeRoll(
   }
 }
 
+/**
+ * In Armory, the item has all possible plugs. This describes the recommendation's
+ * requirements, independent of the roll currently selected in the perk grid.
+ */
+export function targetGradeFilter(item: DimItem, grade: WishListGrade) {
+  const sockets = item.sockets?.allSockets.filter((s) => s.isPerk) ?? [];
+  const options = indexPerks(sockets);
+  return (roll: WishListRoll) => {
+    if (!roll.isExpertMode || roll.isUndesirable || !item.bucket.inWeapons) {
+      return false;
+    }
+    const selected = selectPerks(roll.plugs, options);
+    return Boolean(
+      selected &&
+      gradeRoll(
+        roll,
+        Array.from(selected.keys()),
+        new Set(Array.from(selected.values(), ({ plug }) => plug.plugDef.hash)),
+      ) === grade,
+    );
+  };
+}
+
 const rank = { godroll: 3, excellent: 2, good: 1 };
 
 function score(match: WishListMatch) {
   return match.grade ? rank[match.grade] : 0;
 }
 
+// Crafted weapons can have several primary stats. Secondary bonuses do not count.
+export function matchingMasterwork(item: DimItem, stats: number[]) {
+  return item.masterworkInfo?.stats?.find((stat) => stat.isPrimary && stats.includes(stat.hash));
+}
+
 export function getInventoryWishListRoll(
   item: DimItem,
   wishListRolls: Map<number, WishListRoll[]>,
   itemSubType?: number,
+  sourceNames?: string[],
 ): InventoryWishListRoll | undefined {
   if (!item.sockets) {
     return undefined;
@@ -222,10 +270,7 @@ export function getInventoryWishListRoll(
         (roll.categories &&
           (itemSubType === undefined || !roll.categories.includes(itemSubType))) ||
         (roll.intrinsic && roll.intrinsic !== getWeaponArchetype(item)?.hash) ||
-        (roll.masterworkStats &&
-          !item.masterworkInfo?.stats?.some(
-            (stat) => stat.isPrimary && roll.masterworkStats!.includes(stat.hash),
-          ))
+        (roll.masterworkStats && !matchingMasterwork(item, roll.masterworkStats))
       ) {
         continue;
       }
@@ -266,6 +311,7 @@ export function getInventoryWishListRoll(
       }
       matches.push({
         roll,
+        sourceName: sourceNames?.[roll.sourceWishListIndex ?? -1],
         wishListPerks,
         selectedPerks,
         notes: roll.notes,
@@ -288,5 +334,18 @@ export function getInventoryWishListRoll(
       score(b) - score(a) ||
       b.roll.plugs.length - a.roll.plugs.length,
   );
-  return { ...matches[0], matches };
+  // A list may enumerate every combination of enhanced and normal traits.
+  // Collapse only those rows that resolved to the same perks and curator opinion.
+  const opinions =
+    matches.length === 1
+      ? matches
+      : uniqBy(matches, ({ roll, selectedPerks }) =>
+          selectedPerks
+            ? wishListRollKey({
+                ...roll,
+                plugs: Array.from(selectedPerks.values(), (perk) => [perk]),
+              })
+            : wishListRollKey(roll),
+        );
+  return { ...opinions[0], matches: opinions };
 }

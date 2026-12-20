@@ -3,17 +3,28 @@ import { d2ManifestSelector } from 'app/manifest/selectors';
 import { RootState } from 'app/store/types';
 import { emptyArray } from 'app/utils/empty';
 import { createSelector } from 'reselect';
+import { combineWishLists, sourceName } from './wishlist-labels';
 import { getInventoryWishListRoll, InventoryWishListRoll } from './wishlists';
 
 export const wishListsSelector = (state: RootState) => state.wishLists;
 
-export const wishListInfosSelector = (state: RootState) => state.wishLists.wishListAndInfo.infos;
+export const showWishListGradesSelector = (state: RootState) => state.wishLists.showGrades;
+
+export const combinedWishListSelector = createSelector(
+  (state: RootState) => state.wishLists.wishListAndInfo,
+  (state: RootState) => state.wishLists.localFile,
+  combineWishLists,
+);
+
+export const wishListInfosSelector = (state: RootState) => combinedWishListSelector(state).infos;
+
+const sourceNamesSelector = createSelector(wishListInfosSelector, (infos) => infos.map(sourceName));
 
 export const wishListsLastFetchedSelector = (state: RootState) =>
   wishListsSelector(state).lastFetched;
 
 export const wishListsByHashSelector = createSelector(
-  (state: RootState) => state.wishLists.wishListAndInfo.wishListRolls,
+  (state: RootState) => combinedWishListSelector(state).wishListRolls,
   (rolls) => Map.groupBy(rolls, (r) => r.itemHash),
 );
 
@@ -29,7 +40,8 @@ export const hasWishListSelector = createSelector(
 export const wishListFunctionSelector = createSelector(
   wishListsByHashSelector,
   d2ManifestSelector,
-  (wishlists, defs): ((item: DimItem) => InventoryWishListRoll | undefined) => {
+  sourceNamesSelector,
+  (wishlists, defs, names): ((item: DimItem) => InventoryWishListRoll | undefined) => {
     // A refreshed item can have different sockets or a new masterwork under the same ID.
     const cache = new WeakMap<DimItem, InventoryWishListRoll | null>();
     return (item: DimItem) => {
@@ -48,6 +60,7 @@ export const wishListFunctionSelector = createSelector(
         item,
         wishlists,
         defs?.InventoryItem.get(item.hash)?.itemSubType,
+        names,
       );
       cache.set(item, roll ?? null);
       return roll;
