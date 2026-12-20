@@ -1,5 +1,6 @@
 import { emptySet } from 'app/utils/empty';
 import { timer, warnLog } from 'app/utils/log';
+import { activityTags } from './activity-tags';
 import { DimWishList, WishListAndInfo, WishListInfo, WishListRoll } from './types';
 
 const TAG = 'wishlist';
@@ -57,7 +58,15 @@ export function toWishList(files: [url: string | undefined, contents: string][])
       let description: string | undefined = undefined;
       let match: RegExpExecArray | null = null;
       const lines = fileText.split(/\r?\n/);
-      for (const line of lines) {
+      for (const rawLine of lines) {
+        // Some lists omit the pipe. Only split off an explicit trailing activity list.
+        const line =
+          rawLine.includes('notes:') && !rawLine.includes('|')
+            ? rawLine.replace(
+                /[ \t]tags:((?:[\w+-]+, *)*(?:pve|pvp|god-?pv[ep]|pv[ep]-?god)(?:, *[\w+-]+)*) *$/i,
+                '|tags:$1',
+              )
+            : rawLine;
         if (line.startsWith(notesLabel)) {
           blockNotes = parseBlockNoteLine(line);
           blockTags = parseTags(line);
@@ -85,26 +94,25 @@ export function toWishList(files: [url: string | undefined, contents: string][])
             roll.sourceWishListIndex = wishList.infos.length;
             roll.title = title;
             roll.description = description;
-            const tags = parseTags(line) ?? (line.includes('#notes:') ? undefined : blockTags);
-            if (tags) {
-              roll.tags = tags;
-            }
-            const rollHash = JSON.stringify([
-              roll.itemHash,
-              roll.isExpertMode,
-              sortedSetToString(roll.recommendedPerks),
-              roll.isUndesirable,
-              id(title),
-              id(description),
-              id(roll.notes),
-              tags,
-            ]);
-            if (seen.has(rollHash)) {
-              info.dupeRolls++;
-            } else {
-              seen.add(rollHash);
-              wishList.wishListRolls.push(roll);
-              info.numRolls++;
+            const labels = parseTags(line) ?? (line.includes('#notes:') ? undefined : blockTags);
+            for (const tags of labels ? activityTags(labels) : [undefined]) {
+              const rollHash = JSON.stringify([
+                roll.itemHash,
+                roll.isExpertMode,
+                sortedSetToString(roll.recommendedPerks),
+                roll.isUndesirable,
+                id(title),
+                id(description),
+                id(roll.notes),
+                tags,
+              ]);
+              if (seen.has(rollHash)) {
+                info.dupeRolls++;
+              } else {
+                seen.add(rollHash);
+                wishList.wishListRolls.push(tags ? { ...roll, tags } : roll);
+                info.numRolls++;
+              }
             }
           }
         }
