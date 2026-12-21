@@ -109,20 +109,46 @@
   filter: drop-shadow(0 0 2px rgb(0, 0, 0, 0.8));
 }
 
-.topRight {
+$top-right-size: calc(#{dim-item-px(13)});
+
+.topRight,
+.tuner img {
   display: block;
-  width: calc(#{dim-item-px(13)});
-  height: calc(#{dim-item-px(13)});
-  position: absolute;
-  top: $item-border-width;
-  right: $item-border-width;
+  width: $top-right-size;
+  height: $top-right-size;
   pointer-events: none;
   background: no-repeat center;
   background-size: contain;
 }
 
-.statFocus {
+.topRight {
+  position: absolute;
+  top: $item-border-width;
+  right: $item-border-width;
+}
+
+.statFocus,
+.tuner svg {
   filter: drop-shadow(0 0 1px rgb(0, 0, 0, 1)) drop-shadow(0 0 0.5px rgb(0, 0, 0, 1));
+}
+
+.tuner {
+  position: absolute;
+  top: calc($item-border-width + $top-right-size);
+  right: $item-border-width;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+
+  svg {
+    width: calc(#{dim-item-px(9)});
+    height: calc(#{dim-item-px(9)});
+    margin-bottom: calc(#{dim-item-px(-1)});
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+  }
 }
 
 .weaponFrame {
@@ -139,8 +165,8 @@
 .ergoSum {
   top: $item-border-width;
   right: $item-border-width;
-  width: calc(#{dim-item-px(13)});
-  height: calc(#{dim-item-px(13)});
+  width: $top-right-size;
+  height: $top-right-size;
   background-color: #555;
   border-radius: 50%;
   filter: none;

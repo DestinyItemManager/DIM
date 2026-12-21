@@ -1,9 +1,11 @@
 import { AlertIcon } from 'app/dim-ui/AlertIcon';
 import { SpecialtyModSlotIcon } from 'app/dim-ui/SpecialtyModSlotIcon';
+import { t } from 'app/i18next-t';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { percent } from 'app/shell/formatters';
 import {
   getArmor3StatFocus,
+  getArmor3TuningStat,
   getSpecialtySocketMetadata,
   isArmor3,
   isArtifice,
@@ -15,7 +17,7 @@ import clsx from 'clsx';
 import { BucketHashes, ItemCategoryHashes } from 'data/d2/generated-enums';
 import React, { useMemo } from 'react';
 import BungieImage, { bungieBackgroundStyle } from '../dim-ui/BungieImage';
-import { AppIcon, lockIcon, stickyNoteIcon } from '../shell/icons';
+import { AppIcon, lockIcon, stickyNoteIcon, tunedStatIcon } from '../shell/icons';
 import { InventoryWishListRoll } from '../wishlists/wishlists';
 import BadgeInfo, { shouldShowBadge } from './BadgeInfo';
 import { TagValue } from './dim-item-info';
@@ -130,7 +132,10 @@ export default function InventoryItem({
           </div>
         )}
         {statFocusHash !== undefined ? (
-          <StatFocus statHash={statFocusHash} />
+          <>
+            <StatFocus statHash={statFocusHash} />
+            <ArmorTuner item={item} />
+          </>
         ) : hasInterestingModSlots ? (
           <SpecialtyModSlotIcon className={clsx(styles.topRight, styles.statFocus)} item={item} />
         ) : (
@@ -178,6 +183,31 @@ function StatFocus({ statHash }: { statHash: number }) {
         alt=""
       />
     )
+  );
+}
+
+export function ArmorTuner({ item }: { item: DimItem }) {
+  if (item.tier !== 5) {
+    return null;
+  }
+
+  const hash = getArmor3TuningStat(item);
+  const stat = item.stats?.find((s) => s.statHash === hash)?.displayProperties;
+  if (!stat?.icon) {
+    return null;
+  }
+
+  const label = t('Item.CanTune', { stat: stat.name });
+  return (
+    <span className={styles.tuner} title={label}>
+      <AppIcon icon={tunedStatIcon} ariaHidden />
+      <BungieImage
+        className={styles.statFocus}
+        src={stat.icon}
+        style={bungieBackgroundStyle(stat.icon)}
+        alt={label}
+      />
+    </span>
   );
 }
 
