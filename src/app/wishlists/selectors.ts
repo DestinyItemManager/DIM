@@ -27,8 +27,8 @@ export const hasWishListSelector = createSelector(
 export const wishListFunctionSelector = createSelector(
   wishListsByHashSelector,
   (wishlists): ((item: DimItem) => InventoryWishListRoll | undefined) => {
-    // Cache of inventory item id to roll. For this to work, make sure vendor/collections rolls have unique ids.
-    const cache = new Map<string, InventoryWishListRoll | null>();
+    // A refreshed drop can have different perk choices under the same item ID.
+    const cache = new WeakMap<DimItem, InventoryWishListRoll | null>();
     return (item: DimItem) => {
       if (
         !($featureFlags.wishLists && wishlists && item.wishListEnabled) ||
@@ -37,12 +37,12 @@ export const wishListFunctionSelector = createSelector(
       ) {
         return undefined;
       }
-      const cachedRoll = cache.get(item.id);
+      const cachedRoll = cache.get(item);
       if (cachedRoll !== undefined) {
         return cachedRoll || undefined;
       }
       const roll = getInventoryWishListRoll(item, wishlists);
-      cache.set(item.id, roll ?? null);
+      cache.set(item, roll ?? null);
       return roll;
     };
   },
