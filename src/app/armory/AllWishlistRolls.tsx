@@ -10,7 +10,9 @@ import { compareBy } from 'app/utils/comparators';
 import { isEnhancedPerkHash } from 'app/utils/perk-utils';
 import { wishListInfosSelector, wishListRollsForItemHashSelector } from 'app/wishlists/selectors';
 import { WishListRoll } from 'app/wishlists/types';
+import { sourceName } from 'app/wishlists/utils';
 import { partition } from 'es-toolkit';
+import { useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import * as styles from './AllWishlistRolls.m.scss';
 import { getCraftingTemplate } from './crafting-utils';
@@ -36,10 +38,62 @@ export default function AllWishlistRolls({
   realAvailablePlugHashes?: number[];
 }) {
   const wishlistRolls = useSelector(wishListRollsForItemHashSelector(item.hash));
-  const [goodRolls, badRolls] = partition(wishlistRolls, (r) => !r.isUndesirable);
+  const infos = useSelector(wishListInfosSelector);
+  const [source, setSource] = useState('');
+  const [mode, setMode] = useState('');
+  const sources = useMemo(() => {
+    const names = new Map<number, string>();
+    for (const roll of wishlistRolls) {
+      const info = infos[roll.sourceWishListIndex ?? -1];
+      const name = (info && sourceName(info)) || roll.title;
+      names.set(roll.sourceWishListIndex ?? -1, name || t('Armory.WishListUntitled'));
+    }
+    return names;
+  }, [infos, wishlistRolls]);
+  const currentSource = sources.size > 1 && sources.has(Number(source)) ? source : '';
+  const [goodRolls, badRolls] = useMemo(() => {
+    const visible = wishlistRolls.filter(
+      (r) =>
+        (!currentSource || (r.sourceWishListIndex ?? -1) === Number(currentSource)) &&
+        (!mode || r.tags?.some((tag) => tag.toLowerCase() === mode)),
+    );
+    return partition(visible, (r) => !r.isUndesirable);
+  }, [wishlistRolls, currentSource, mode]);
+
+  if (!wishlistRolls.length) {
+    return null;
+  }
 
   return (
     <>
+      <div className={styles.filters}>
+        {sources.size > 1 && (
+          <select
+            className="dim-select"
+            aria-label={t('Armory.WishListSources')}
+            value={currentSource}
+            onChange={(e) => setSource(e.target.value)}
+          >
+            <option value="">{t('Armory.WishListAnySource')}</option>
+            {Array.from(sources, ([index, name]) => (
+              <option key={index} value={index}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
+        <select
+          className="dim-select"
+          aria-label={t('Armory.WishListActivityFilter')}
+          value={mode}
+          onChange={(e) => setMode(e.target.value)}
+        >
+          <option value="">{t('Armory.WishListAnyMode')}</option>
+          <option value="pve">PvE</option>
+          <option value="pvp">PvP</option>
+        </select>
+      </div>
+      {!goodRolls.length && !badRolls.length && <p role="status">{t('Armory.WishListNoRolls')}</p>}
       {goodRolls.length > 0 && (
         <>
           <h2>{t('Armory.WishlistedRolls', { count: goodRolls.length })}</h2>
@@ -79,7 +133,9 @@ function WishlistRolls({
 }) {
   const defs = useD2Definitions()!;
   const wishlistInfos = useSelector(wishListInfosSelector);
-  const groupedWishlistRolls = Object.groupBy(wishlistRolls, (r) => r.notes || t('Armory.NoNotes'));
+  const groupedWishlistRolls = Object.groupBy(wishlistRolls, (r) =>
+    JSON.stringify([r.sourceWishListIndex, r.title, r.notes, r.tags]),
+  );
 
   const templateSockets = getCraftingTemplate(defs, item.hash)?.sockets?.socketEntries;
 
@@ -118,12 +174,16 @@ function WishlistRolls({
 
   const spentTitles = new Set<string>();
   function spendTitle(roll: WishListRoll) {
-    if (roll.title && !spentTitles.has(roll.title)) {
-      spentTitles.add(roll.title);
-      const url = wishlistInfos?.[roll.sourceWishListIndex ?? -1]?.url;
+    const info = wishlistInfos[roll.sourceWishListIndex ?? -1];
+    const name = (info && sourceName(info)) || roll.title;
+    const key = JSON.stringify([roll.sourceWishListIndex, roll.title]);
+    if (name && !spentTitles.has(key)) {
+      spentTitles.add(key);
+      const url = info?.url;
       return (
         <>
-          <h3>{url ? <ExternalLink href={url}>{roll.title}</ExternalLink> : roll.title}</h3>
+          <h3>{url ? <ExternalLink href={url}>{name}</ExternalLink> : name}</h3>
+          {roll.title && roll.title !== info?.title && roll.title !== name && <b>{roll.title}</b>}
           {roll.description && <p className={styles.subtitle}>{roll.description}</p>}
         </>
       );
@@ -132,13 +192,15 @@ function WishlistRolls({
 
   return (
     <>
-      {Object.entries(groupedWishlistRolls).map(([notes, rolls]) => {
+      {Object.entries(groupedWishlistRolls).map(([key, rolls]) => {
+        const { notes, tags } = rolls[0];
         const consolidatedRolls = consolidateRollsForOneWeapon(defs, item, rolls);
 
         return (
-          <div key={notes} className={styles.rollGroup}>
+          <div key={key} className={styles.rollGroup}>
             {spendTitle(rolls[0])}
-            <p className={styles.notes}>{notes}</p>
+            {tags && <strong>{tags.join(', ')}</strong>}
+            <p className={styles.notes}>{notes || t('Armory.NoNotes')}</p>
             <ul>
               {consolidatedRolls.map((cr) => {
                 // groups [outlaw, enhanced outlaw, rampage]

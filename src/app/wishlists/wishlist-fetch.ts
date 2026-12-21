@@ -10,11 +10,16 @@ import { errorMessage } from 'app/utils/errors';
 import { errorLog, infoLog } from 'app/utils/log';
 import { once } from 'es-toolkit';
 import { clearWishLists, loadWishLists, touchWishLists } from './actions';
-import type { WishListsState } from './reducer';
 import { wishListsSelector } from './selectors';
 import { WishListAndInfo } from './types';
 import { validateWishListURLs } from './utils';
+import { StoredWishList, unpackWishList } from './wishlist-cache';
 import { toWishList } from './wishlist-file';
+
+interface CachedState {
+  wishListAndInfo: StoredWishList | WishListAndInfo;
+  lastFetched?: Date;
+}
 
 const TAG = 'wishlist';
 
@@ -149,7 +154,11 @@ function loadWishListAndInfoFromIndexedDB(): ThunkResult {
     }
 
     try {
-      const wishListState = await get<WishListsState>('wishlist');
+      const cached = await get<CachedState>('wishlist');
+      const wishListState = cached?.wishListAndInfo && {
+        ...cached,
+        wishListAndInfo: unpackWishList(cached.wishListAndInfo),
+      };
 
       if (getState().wishLists.loaded) {
         return;
