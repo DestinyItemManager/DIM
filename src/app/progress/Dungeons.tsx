@@ -1,17 +1,18 @@
-import { DimStore } from 'app/inventory/store-types';
 import { DestinyProfileResponse } from 'bungie-api-ts/destiny2';
 import Dungeon from './Dungeon';
-import { getCurrentDungeonActivityHashes } from './dungeon-info';
+import { DungeonCharacter, getCurrentDungeonActivityHashes } from './dungeon-info';
 import PursuitGrid from './PursuitGrid';
 
 /**
  * Displays the currently featured dungeons.
  */
 export default function Dungeons({
-  store,
+  characters,
+  selectedCharacterId,
   profileInfo,
 }: {
-  store: DimStore;
+  characters: readonly DungeonCharacter[];
+  selectedCharacterId: string;
   profileInfo: DestinyProfileResponse;
 }) {
   const currentDungeonHashes = getCurrentDungeonActivityHashes(profileInfo);
@@ -22,8 +23,8 @@ export default function Dungeons({
         <Dungeon
           key={activityHash}
           activityHash={activityHash}
-          store={store}
-          profileInfo={profileInfo}
+          characters={characters}
+          selectedCharacterId={selectedCharacterId}
         />
       ))}
     </PursuitGrid>

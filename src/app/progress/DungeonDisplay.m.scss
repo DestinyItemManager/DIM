@@ -1,0 +1,21 @@
+@use '../variables.scss' as *;
+
+.characters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 0;
+
+  dt {
+    font-weight: bold;
+  }
+
+  dd {
+    color: var(--theme-text-secondary);
+    margin: 0;
+
+    &.complete {
+      color: $acquiredGreen;
+    }
+  }
+}
