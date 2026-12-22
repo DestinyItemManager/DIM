@@ -2,7 +2,7 @@ import Select from 'app/dim-ui/Select';
 import Sheet from 'app/dim-ui/Sheet';
 import useConfirm from 'app/dim-ui/useConfirm';
 import { t } from 'app/i18next-t';
-import { DimItem, PluggableInventoryItemDefinition } from 'app/inventory/item-types';
+import { DimItem } from 'app/inventory/item-types';
 import { DimStore } from 'app/inventory/store-types';
 import LoadoutView from 'app/loadout/LoadoutView';
 import { updateLoadout } from 'app/loadout/actions';
@@ -11,7 +11,7 @@ import { useD2Definitions } from 'app/manifest/selectors';
 import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import clsx from 'clsx';
 import React, { useMemo, useState } from 'react';
-import { ArmorSet } from '../types';
+import { CompareSet } from '../loadout-builder-reducer';
 import { mergeLoadout } from '../updated-loadout';
 import * as styles from './CompareLoadoutsDrawer.m.scss';
 
@@ -41,25 +41,18 @@ function chooseInitialLoadout(
 
 export default function CompareLoadoutsDrawer({
   loadouts,
-  loadout,
   selectedStore,
   compareSet,
-  lockedMods,
   onClose,
 }: {
-  compareSet: {
-    set: ArmorSet;
-    items: DimItem[];
-  };
+  compareSet: CompareSet;
   selectedStore: DimStore;
   loadouts: Loadout[];
-  loadout: Loadout;
-  lockedMods: PluggableInventoryItemDefinition[];
   onClose: () => void;
 }) {
   const defs = useD2Definitions()!;
   const dispatch = useThunkDispatch();
-  const { set, items } = compareSet;
+  const { set, items, loadout, lockedMods } = compareSet;
 
   const [selectedLoadout, setSelectedLoadout] = useState(() =>
     chooseInitialLoadout(items, loadouts, loadout.id),

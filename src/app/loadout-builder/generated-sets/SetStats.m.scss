@@ -50,7 +50,21 @@
   @include phone-portrait {
     margin-right: 0;
   }
+}
 
+.fontTotals {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 4px 8px;
+
+  @include phone-portrait {
+    grid-column: 1 / -1;
+  }
+}
+
+.tierLightContainer,
+.fontTotals {
   .nonActiveStat {
     margin-left: 0.25em;
   }

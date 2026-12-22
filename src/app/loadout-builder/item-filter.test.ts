@@ -5,7 +5,11 @@ import { DimStore } from 'app/inventory/store-types';
 import { isExoticClassItemWithPerks } from 'app/inventory/store/exotic-class-item';
 import { isPluggableItem } from 'app/inventory/store/sockets';
 import { isLoadoutBuilderItem } from 'app/loadout/loadout-item-utils';
-import { ModMap, categorizeArmorMods } from 'app/loadout/mod-assignment-utils';
+import {
+  ModMap,
+  assignBucketSpecificMods,
+  categorizeArmorMods,
+} from 'app/loadout/mod-assignment-utils';
 import { count, sumBy } from 'app/utils/collections';
 import { stubFalse, stubTrue } from 'app/utils/functions';
 import { getArmor3TuningStat, isArtifice, itemCanBeEquippedBy } from 'app/utils/item-utils';
@@ -13,12 +17,14 @@ import {
   getExtraIntrinsicPerkHashes,
   getExtraIntrinsicPerkSockets,
   getSetBonusModSocket,
+  plugFitsIntoSocket,
 } from 'app/utils/socket-utils';
-import { BucketHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
+import { BucketHashes, PlugCategoryHashes, StatHashes } from 'data/d2/generated-enums';
 import { maxBy } from 'es-toolkit';
 import { elementalChargeModHash, stacksOnStacksModHash } from 'testing/test-item-utils';
 import { getTestDefinitions, getTestStores } from 'testing/test-utils';
 import { FilterInfo, filterItems } from './item-filter';
+import { getFontOptionsByBucket } from './process/font-mod-options';
 import {
   ANY_SET_BONUS,
   ArmorBucketHash,
@@ -120,6 +126,77 @@ describe('loadout-builder item-filter', () => {
     });
 
     expectItemCount(filterInfo, items.length);
+  });
+
+  it.each([0, 2])('preserves room for a third Font with %i pinned copies', (pinnedCopies) => {
+    const meleeFont = defs.InventoryItem.get(633101315);
+    if (!isPluggableItem(meleeFont)) {
+      throw new Error('Missing Melee Font in test manifest');
+    }
+    const threeFonts = [meleeFont, meleeFont, meleeFont];
+    const armorEnergyRules = { ...loDefaultArmorEnergyRules, minItemEnergy: 9 };
+    const threeSockets = items.find(
+      (item) =>
+        item.bucket.hash === BucketHashes.Gauntlets &&
+        !item.isExotic &&
+        item.power > 0 &&
+        assignBucketSpecificMods(armorEnergyRules, item, threeFonts).unassigned.length === 0,
+    );
+    if (!threeSockets?.sockets || !threeSockets.stats) {
+      throw new Error('Expected legendary gauntlets with three usable Font sockets');
+    }
+
+    // Model older armor with two usable sockets and a slightly better roll.
+    const thirdSocket = threeSockets.sockets.allSockets.find(
+      (socket) =>
+        socket.visibleInGame && socket.plugged && plugFitsIntoSocket(socket, meleeFont.hash),
+    )!;
+    const twoSockets: DimItem = {
+      ...threeSockets,
+      id: 'two-font-sockets',
+      stats: threeSockets.stats.map((stat) =>
+        stat.statHash === StatHashes.Health
+          ? { ...stat, base: stat.base + 1, value: stat.value + 1 }
+          : stat,
+      ),
+      sockets: {
+        ...threeSockets.sockets,
+        allSockets: threeSockets.sockets.allSockets.filter((socket) => socket !== thirdSocket),
+      },
+    };
+    expect(
+      assignBucketSpecificMods(armorEnergyRules, twoSockets, threeFonts).assigned,
+    ).toHaveLength(2);
+
+    const testItems = [
+      ...items.filter((item) => item.bucket.hash !== BucketHashes.Gauntlets),
+      twoSockets,
+      threeSockets,
+    ];
+    const { modMap, unassignedMods } = categorizeArmorMods(
+      threeFonts.slice(0, pinnedCopies),
+      testItems,
+    );
+    const args = {
+      ...defaultArgs,
+      defs,
+      items: testItems,
+      armorEnergyRules,
+      lockedModMap: modMap,
+      unassignedMods,
+    };
+    const fontOptions = getFontOptionsByBucket(
+      defs,
+      new Set([meleeFont.hash]),
+      modMap.bucketSpecificMods,
+      [{ statHash: StatHashes.Melee, minStat: 200, maxStat: 200 }],
+    );
+    expect(filterItems(args)[0][BucketHashes.Gauntlets].map((item) => item.id)).toEqual([
+      twoSockets.id,
+    ]);
+    expect(
+      filterItems({ ...args, fontOptions })[0][BucketHashes.Gauntlets].map((item) => item.id),
+    ).toEqual([twoSockets.id, threeSockets.id]);
   });
 
   it('preserves different set identities for Any set-bonus filtering', () => {
