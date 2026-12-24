@@ -869,8 +869,7 @@ describe('finishedUpdates', () => {
     expect(state.updateQueue).toMatchObject([{ action: 'tag', payload: { id: '2', tag: 'junk' } }]);
   });
 
-  // TODO: Known bug - rolling back a rejected update doesn't reapply the later queued updates
-  it.failing('does not undo a newer change to the same item when an older one is rejected', () => {
+  it('does not undo a newer change to the same item when an older one is rejected', () => {
     const state = reduce(
       initialState,
       setItemTag({ itemId: '1', tag: 'favorite' }),
@@ -1130,8 +1129,7 @@ describe('profileLoaded', () => {
     ]);
   });
 
-  // TODO: Known bug - profileLoaded doesn't reapply the pending update queue
-  it.failing('keeps changes that have not been sent yet when the full profile loads', () => {
+  it('keeps changes that have not been sent yet when the full profile loads', () => {
     // e.g. the flush failed and DIM fell back to loading the profile anyway
     const state = reduce(
       existingState,
@@ -1145,6 +1143,23 @@ describe('profileLoaded', () => {
     expect(state.profiles[currentAccountKey].tags['1'].tag).toBe('infuse');
     expect(state.updateQueue).toMatchObject([
       { action: 'tag', payload: { id: '1', tag: 'infuse' } },
+    ]);
+  });
+
+  it('keeps searches used since the last flush in history without counting them twice', () => {
+    const state = reduce(
+      existingState,
+      searchUsed({ query: 'is:masterwork is:weapon', type: SearchType.Item }),
+      searchUsed({ query: 'is:crafted is:weapon', type: SearchType.Item }),
+      profileLoaded({
+        account: currentAccount,
+        profileResponse: { searches: [search('is:masterwork is:weapon', { usageCount: 5 })] },
+      }),
+    );
+
+    expect(state.searches[2].map(({ query, usageCount }) => ({ query, usageCount }))).toEqual([
+      { query: 'is:masterwork is:weapon', usageCount: 5 },
+      { query: 'is:crafted is:weapon', usageCount: 1 },
     ]);
   });
 });
@@ -1263,12 +1278,12 @@ describe('profileLoadedFromIDB', () => {
   });
 
   it('just marks loading done when nothing was saved', () => {
-    const state = dimApi(initialState, profileLoadedFromIDB(undefined));
-    expect(state).toEqual({ ...initialState, profileLoadedFromIndexedDb: true });
+    const before = reduce(initialState, setItemTag({ itemId: '1', tag: 'favorite' }));
+    const state = dimApi(before, profileLoadedFromIDB(undefined));
+    expect(state).toEqual({ ...before, profileLoadedFromIndexedDb: true });
   });
 
-  // TODO: Known bug - the saved data overwrites the replayed update queue
-  it.failing('keeps changes made before the saved data finished loading', () => {
+  it('keeps changes made before the saved data finished loading', () => {
     const state = reduce(
       initialState,
       setItemTag({ itemId: '1', tag: 'favorite' }),

@@ -183,30 +183,28 @@ export const dimApi = (
       };
 
     case getType(actions.profileLoadedFromIDB): {
-      // When loading from IDB, merge with current state
-      if (state.updateQueue) {
-        // Undo all the changes, starting with the most recent
-        state = state.updateQueue
-          .toReversed()
-          .reduce(
-            (state, update) => produce(state, (draft) => reverseUpdateLocally(draft, update)),
-            state,
-          );
+      if (!action.payload) {
+        return {
+          ...state,
+          profileLoadedFromIndexedDb: true,
+        };
       }
 
-      const newUpdateQueue = action.payload
-        ? // TODO: undo existing updates, add loaded updates, reapply them all
-          [...(action.payload.updateQueue ?? []), ...state.updateQueue]
-        : [];
+      // When loading from IDB, merge with current state. Undo all the changes
+      // made before the saved data loaded, starting with the most recent.
+      state = state.updateQueue
+        .toReversed()
+        .reduce(
+          (state, update) => produce(state, (draft) => reverseUpdateLocally(draft, update)),
+          state,
+        );
 
-      // Now apply all those updates, starting with the oldest
-      state = newUpdateQueue.reduce(
-        (state, update) => produce(state, (draft) => applyUpdateLocally(draft, update)),
-        state,
-      );
+      const newUpdateQueue = [...(action.payload.updateQueue ?? []), ...state.updateQueue];
 
-      return action.payload
-        ? migrateSettings({
+      // Now apply all those updates on top of the saved data, starting with the oldest
+      return migrateSettings(
+        reapplyPendingUpdates(
+          {
             ...state,
             profileLoadedFromIndexedDb: true,
             settings: {
@@ -224,11 +222,10 @@ export const dimApi = (
               ...action.payload.searches,
             },
             globalSettings: state.globalSettings,
-          })
-        : {
-            ...state,
-            profileLoadedFromIndexedDb: true,
-          };
+          },
+          newUpdateQueue,
+        ),
+      );
     }
 
     case getType(actions.profileLoaded): {
@@ -487,19 +484,26 @@ function profileLoaded(
   }
 
   // TODO: clean out invalid/simple searches on first load?
-  const newState: DimApiState = migrateSettings({
-    ...state,
-    profileLoaded: true,
-    profileLoadedError: undefined,
-    profileLastLoaded: Date.now(),
-    settings: {
-      ...state.settings,
-      ...(profileResponse.settings as Settings),
-    },
-    itemHashTags,
-    profiles,
-    searches,
-  });
+  const newState: DimApiState = migrateSettings(
+    // The server doesn't have our queued updates yet (or might not), so keep
+    // showing them on top of what it sent
+    reapplyPendingUpdates(
+      {
+        ...state,
+        profileLoaded: true,
+        profileLoadedError: undefined,
+        profileLastLoaded: Date.now(),
+        settings: {
+          ...state.settings,
+          ...(profileResponse.settings as Settings),
+        },
+        itemHashTags,
+        profiles,
+        searches,
+      },
+      state.updateQueue,
+    ),
+  );
 
   // If this is the first load, cleanup searches
   if (
@@ -907,6 +911,7 @@ function compactUpdate(
  */
 function applyFinishedUpdatesToQueue(state: DimApiState, results: ProfileUpdateResult[]) {
   const total = Math.min(state.updateInProgressWatermark, results?.length || 0);
+  let rolledBack = false;
 
   for (let i = 0; i < total; i++) {
     const update = state.updateQueue[i];
@@ -964,17 +969,23 @@ function applyFinishedUpdatesToQueue(state: DimApiState, results: ProfileUpdateR
         resultMessage: result.message,
       });
       state = produce(state, (draft) => reverseUpdateLocally(draft, update));
+      rolledBack = true;
     } else {
       infoLog('dim sync', update.action, result.status, message, update);
     }
   }
 
-  return {
+  // There's currently no error that would leave them in the array
+  const remainingQueue = state.updateQueue.toSpliced(0, state.updateInProgressWatermark);
+  state = {
     ...state,
-    // There's currently no error that would leave them in the array
-    updateQueue: state.updateQueue.toSpliced(0, state.updateInProgressWatermark),
+    updateQueue: remainingQueue,
     updateInProgressWatermark: 0,
   };
+
+  // Rolling back may have undone newer changes to the same objects that are
+  // still waiting to be sent, so put those back
+  return rolledBack ? reapplyPendingUpdates(state, remainingQueue) : state;
 }
 
 /**
@@ -1560,6 +1571,34 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
       break;
     }
   }
+}
+
+/**
+ * Apply updates the server hasn't confirmed yet on top of state that came from
+ * somewhere else (a profile load, IndexedDB, or a rollback), so the user's
+ * pending changes keep showing until they're sent.
+ */
+function reapplyPendingUpdates(
+  state: DimApiState,
+  updates: readonly ProfileUpdateWithRollback[],
+): DimApiState {
+  if (!updates.length) {
+    return state;
+  }
+  return produce(state, (draft) => {
+    for (const update of updates) {
+      // Applying a search usage bumps its count, so only make sure the search is there
+      if (
+        update.action === 'search' &&
+        draft.searches[update.destinyVersion!].some((s) =>
+          matchesSearch(s, update.payload.query, update.payload.type),
+        )
+      ) {
+        continue;
+      }
+      applyUpdateLocally(draft, update);
+    }
+  });
 }
 
 function reverseUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWithRollback) {
