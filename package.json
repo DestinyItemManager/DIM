@@ -124,6 +124,7 @@
     "@types/webpack-stats-plugin": "^0.3.5",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "babel-jest": "^30.5.2",
     "babel-loader": "^10.1.1",
     "babel-plugin-object-to-json-parse": "^0.2.3",
@@ -181,7 +182,7 @@
     "ts-jest": "^29.4.15",
     "ts-loader": "^10.0.0",
     "ts-unused-exports": "^11.0.1",
-    "typescript": "^7.1.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.75.0",
     "webpack-stats-plugin": "^1.1.3"
   },

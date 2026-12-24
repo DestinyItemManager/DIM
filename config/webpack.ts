@@ -16,6 +16,7 @@ import { execSync } from 'child_process';
 import fs from 'fs';
 import svgToMiniDataURI from 'mini-svg-data-uri';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import zlib from 'zlib';
 import csp from './content-security-policy.ts';
 import { makeFeatureFlags } from './feature-flags.ts';
@@ -24,11 +25,21 @@ import { makeFeatureFlags } from './feature-flags.ts';
 // rspack's Module doesn't implement, so any type error crashes the build with
 // "module.addError is not a function". ts-loader also pushes the same errors onto
 // `compilation.errors` (which rspack does support), so a no-op is enough to let
-// the real errors surface.
-const rspackModulePrototype = rspack.Module.prototype as { addError?: (error: Error) => void };
+// the real errors surface. It also reads errors back with `module.getErrors` to
+// clear stale ones, and since we never store any, there are none to return.
+const rspackModulePrototype = rspack.Module.prototype as {
+  addError?: (error: Error) => void;
+  getErrors?: () => Error[];
+};
 rspackModulePrototype.addError ??= () => {
   /* errors are reported via compilation.errors */
 };
+rspackModulePrototype.getErrors ??= () => [];
+
+// The `typescript` package is aliased to TypeScript 6 because typescript-eslint
+// and other tools don't support TypeScript 7's new API yet. TypeScript 7 is
+// installed as `@typescript/native` and does the actual typechecking.
+const NATIVE_TYPESCRIPT = '@typescript/native';
 
 const ASSET_NAME_PATTERN = 'static/[name]-[contenthash:6][ext]';
 
@@ -390,6 +401,7 @@ export default (env: Env) => {
               ? null
               : {
                   loader: 'ts-loader',
+                  options: { compiler: NATIVE_TYPESCRIPT },
                 },
           ].filter((l) => l !== null),
         },
@@ -577,7 +589,13 @@ export default (env: Env) => {
 
   if (env.dev) {
     // In dev we use babel to compile TS, and fork off a separate typechecker
-    plugins.push(new TsCheckerRspackPlugin());
+    plugins.push(
+      new TsCheckerRspackPlugin({
+        typescript: {
+          typescriptPath: fileURLToPath(import.meta.resolve(`${NATIVE_TYPESCRIPT}/package.json`)),
+        },
+      }),
+    );
     plugins.push(new ReactRefreshPlugin());
   } else {
     // env.beta and env.release
