@@ -1,6 +1,6 @@
 import Switch from 'app/dim-ui/Switch';
 import HelpLink from '../dim-ui/HelpLink';
-import { horizontalClass } from './SettingsPage';
+import * as styles from './Checkbox.m.scss';
 import { Settings } from './initial-settings';
 
 export default function Checkbox({
@@ -19,7 +19,7 @@ export default function Checkbox({
   onChange: (checked: boolean, name: keyof Settings) => void;
 }) {
   return (
-    <div className={horizontalClass}>
+    <div className={styles.checkbox}>
       <label htmlFor={name} title={title}>
         {label}
       </label>
