@@ -21,8 +21,10 @@ export function DestinyTooltipText({ item }: { item: DimItem }) {
               [styles.seasonalExpiration]: isExpirationTooltip(tip),
             })}
           >
-            {isExpirationTooltip(tip) && <AppIcon icon={faClock} />}
-            {isPatternTooltip(tip) && <AppIcon className={styles.shapedIcon} icon={shapedIcon} />}
+            {isExpirationTooltip(tip) && <AppIcon ariaHidden icon={faClock} />}
+            {isPatternTooltip(tip) && (
+              <AppIcon ariaHidden className={styles.shapedIcon} icon={shapedIcon} />
+            )}
             <RichDestinyText
               text={tip.displayString}
               ownerId={item.vendor?.characterId ?? item.owner}

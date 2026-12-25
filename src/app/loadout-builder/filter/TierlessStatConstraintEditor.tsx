@@ -210,7 +210,7 @@ function StatRow({
       dragControls={controls}
     >
       <span className={styles.grip} tabIndex={-1} aria-hidden={true} onPointerDown={startDrag}>
-        <AppIcon icon={dragHandleIcon} />
+        <AppIcon ariaHidden icon={dragHandleIcon} />
       </span>
       <div className={styles.name}>
         <button
@@ -221,7 +221,7 @@ function StatRow({
           onClick={handleIgnore}
           title={t('LoadoutBuilder.IgnoreStat')}
         >
-          <AppIcon icon={statConstraint.ignored ? faSquare : faCheckSquare} />
+          <AppIcon ariaHidden icon={statConstraint.ignored ? faSquare : faCheckSquare} />
         </button>
         <div className={styles.label} onPointerDown={startDrag}>
           <BungieImage
@@ -241,7 +241,7 @@ function StatRow({
           disabled={index === 0}
           onClick={() => onButtonMove(index, 'up')}
         >
-          <AppIcon icon={moveUpIcon} />
+          <AppIcon ariaHidden icon={moveUpIcon} />
         </button>
         <button
           type="button"
@@ -250,7 +250,7 @@ function StatRow({
           disabled={index === 5}
           onClick={() => onButtonMove(index, 'down')}
         >
-          <AppIcon icon={moveDownIcon} />
+          <AppIcon ariaHidden icon={moveDownIcon} />
         </button>
       </div>
       {!statConstraint.ignored && (

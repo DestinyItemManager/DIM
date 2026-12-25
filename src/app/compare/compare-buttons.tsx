@@ -89,7 +89,7 @@ export function findSimilarArmors(exampleItem: DimItem): CompareButton[] {
   return compact([
     // same slot on the same class
     {
-      buttonLabel: [<AppIcon key="icon" icon={asteriskIcon} />],
+      buttonLabel: [<AppIcon title={t('MovePopup.All')} key="icon" icon={asteriskIcon} />],
       query: '', // since we already filter by itemCategoryHash, an empty query gives you all items matching that category
     },
 
@@ -165,7 +165,7 @@ export function findSimilarArmors(exampleItem: DimItem): CompareButton[] {
     },
     // Exact armor based on ID
     {
-      buttonLabel: [<AppIcon key="icon" icon={clearIcon} />],
+      buttonLabel: [<AppIcon ariaHidden key="icon" icon={clearIcon} />],
       query: `id:${exampleItem.id}`,
     },
   ]).reverse();
@@ -244,7 +244,7 @@ export function findSimilarWeapons(exampleItem: DimItem): CompareButton[] {
 
   let comparisonSets: CompareButton[] = compact([
     {
-      buttonLabel: [<AppIcon key="icon" icon={asteriskIcon} />],
+      buttonLabel: [<AppIcon title={t('MovePopup.All')} key="icon" icon={asteriskIcon} />],
       query: '', // since we already filter by itemCategoryHash, an empty query gives you all items matching that category
     },
 
@@ -291,7 +291,7 @@ export function findSimilarWeapons(exampleItem: DimItem): CompareButton[] {
     },
     // Exact weapon based on ID
     {
-      buttonLabel: [<AppIcon key="icon" icon={clearIcon} />],
+      buttonLabel: [<AppIcon ariaHidden key="icon" icon={clearIcon} />],
       query: `id:${exampleItem.id}`,
     },
   ]);
@@ -306,7 +306,7 @@ export function defaultComparisons(exampleItem: DimItem): CompareButton[] {
   let comparisonSets: CompareButton[] = [
     // same item type
     {
-      buttonLabel: [<AppIcon key="icon" icon={asteriskIcon} />],
+      buttonLabel: [<AppIcon title={t('MovePopup.All')} key="icon" icon={asteriskIcon} />],
       query: '', // since we already filter by itemCategoryHash, an empty query gives you all items matching that category
     },
 
@@ -317,7 +317,7 @@ export function defaultComparisons(exampleItem: DimItem): CompareButton[] {
     },
     // Exact item based on ID
     {
-      buttonLabel: [<AppIcon key="icon" icon={clearIcon} />],
+      buttonLabel: [<AppIcon ariaHidden key="icon" icon={clearIcon} />],
       query: `id:${exampleItem.id}`,
     },
   ];

@@ -152,7 +152,7 @@ const Row = memo(
       {item.type === SearchItemType.ArmoryEntry ? (
         <BungieImage className={styles.armoryItemIcon} src={item.armoryItem.icon} />
       ) : (
-        <AppIcon className={styles.menuItemIcon} icon={searchItemIcons[item.type]} />
+        <AppIcon ariaHidden className={styles.menuItemIcon} icon={searchItemIcons[item.type]} />
       )}
       <p className={styles.menuItemQuery}>
         <RowContents item={item} />
@@ -168,7 +168,7 @@ const Row = memo(
           onClick={(e) => onClick(e, item)}
           title={t('Header.DeleteSearch')}
         >
-          <AppIcon icon={closeIcon} />
+          <AppIcon ariaHidden icon={closeIcon} />
         </button>
       )}
     </>
@@ -498,7 +498,10 @@ function SearchBar({
         className={clsx(className, 'search-filter', styles.searchBar, { [styles.open]: isOpen })}
         role="search"
       >
-        <AppIcon {...getLabelProps({ icon: searchIcon, className: 'search-bar-icon' })} />
+        <AppIcon
+          ariaHidden
+          {...getLabelProps({ icon: searchIcon, className: 'search-bar-icon' })}
+        />
         <input
           {...getInputProps({
             onBlur,
@@ -533,7 +536,7 @@ function SearchBar({
                 onClick={toggleSaved}
                 title={t('Header.SaveSearch')}
               >
-                <AppIcon icon={saved ? starIcon : starOutlineIcon} />
+                <AppIcon ariaHidden icon={saved ? starIcon : starOutlineIcon} />
               </motion.button>
             )}
 
@@ -549,7 +552,7 @@ function SearchBar({
                 onClick={clearFilter}
                 title={t('Header.Clear')}
               >
-                <AppIcon icon={disabledIcon} />
+                <AppIcon ariaHidden icon={disabledIcon} />
               </motion.button>
             )}
 
@@ -564,7 +567,7 @@ function SearchBar({
                 'aria-label': 'toggle menu',
               })}
             >
-              <AppIcon icon={isOpen ? expandUpIcon : expandDownIcon} />
+              <AppIcon ariaHidden icon={isOpen ? expandUpIcon : expandDownIcon} />
             </motion.button>
           </AnimatePresence>
         </LayoutGroup>

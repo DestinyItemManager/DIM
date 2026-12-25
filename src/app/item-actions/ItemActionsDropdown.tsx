@@ -125,7 +125,7 @@ export default memo(function ItemActionsDropdown({
       disabled: !searchQuery.length || !saveable,
       content: (
         <>
-          <AppIcon icon={saved ? starIcon : starOutlineIcon} /> {t('Header.SaveSearch')}
+          <AppIcon ariaHidden icon={saved ? starIcon : starOutlineIcon} /> {t('Header.SaveSearch')}
         </>
       ),
     },
@@ -136,7 +136,7 @@ export default memo(function ItemActionsDropdown({
         disabled: !searchQuery.length || !valid || filteredItems.length === 0,
         content: (
           <>
-            <AppIcon icon={faList} />
+            <AppIcon ariaHidden icon={faList} />
             {t('Header.SearchResults')}
           </>
         ),
@@ -162,7 +162,7 @@ export default memo(function ItemActionsDropdown({
       disabled: !isComparable || !searchActive,
       content: (
         <>
-          <AppIcon icon={compareIcon} /> {t('Header.CompareMatching')}
+          <AppIcon ariaHidden icon={compareIcon} /> {t('Header.CompareMatching')}
         </>
       ),
     },
@@ -172,7 +172,7 @@ export default memo(function ItemActionsDropdown({
       disabled: !canStrip || !searchActive,
       content: (
         <>
-          <AppIcon icon={faWindowClose} /> {t('StripSockets.Action')}
+          <AppIcon ariaHidden icon={faWindowClose} /> {t('StripSockets.Action')}
         </>
       ),
     },
@@ -182,7 +182,7 @@ export default memo(function ItemActionsDropdown({
       disabled: !searchActive,
       content: (
         <>
-          <AppIcon icon={stickyNoteIcon} /> {t('Organizer.Note')}
+          <AppIcon ariaHidden icon={stickyNoteIcon} /> {t('Organizer.Note')}
         </>
       ),
     },
@@ -192,7 +192,7 @@ export default memo(function ItemActionsDropdown({
       disabled: !searchActive,
       content: (
         <>
-          <AppIcon icon={lockIcon} /> {t('Tags.LockAll')}
+          <AppIcon ariaHidden icon={lockIcon} /> {t('Tags.LockAll')}
         </>
       ),
     },
@@ -202,7 +202,7 @@ export default memo(function ItemActionsDropdown({
       disabled: !searchActive,
       content: (
         <>
-          <AppIcon icon={unlockedIcon} /> {t('Tags.UnlockAll')}
+          <AppIcon ariaHidden icon={unlockedIcon} /> {t('Tags.UnlockAll')}
         </>
       ),
     },
@@ -213,7 +213,7 @@ export default memo(function ItemActionsDropdown({
       disabled: !searchActive,
       content: (
         <>
-          {tag.icon && <AppIcon icon={tag.icon} />} {tag.label}
+          {tag.icon && <AppIcon ariaHidden icon={tag.icon} />} {tag.label}
         </>
       ),
     })),

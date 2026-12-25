@@ -200,7 +200,7 @@ function LoadoutDrawerBody({
       {warnitems.length > 0 && (
         <div className={styles.contents}>
           <p>
-            <AlertIcon />
+            <AlertIcon ariaHidden />
             {t('Loadouts.VendorsCannotEquip')}
           </p>
           <div className={styles.warnItems}>

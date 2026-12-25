@@ -312,7 +312,7 @@ export default function FashionDrawer({
           title={t('FashionDrawer.SyncShadersTitle')}
         >
           {isPhonePortrait ? t('FashionDrawer.SyncShaders') : t('FashionDrawer.Sync')}{' '}
-          <AppIcon icon={rightArrowIcon} />
+          <AppIcon ariaHidden icon={rightArrowIcon} />
         </button>
       </div>
       <div>
@@ -324,7 +324,7 @@ export default function FashionDrawer({
           title={t('FashionDrawer.SyncOrnamentsTitle')}
         >
           {isPhonePortrait ? t('FashionDrawer.SyncOrnaments') : t('FashionDrawer.Sync')}{' '}
-          <AppIcon icon={rightArrowIcon} />
+          <AppIcon ariaHidden icon={rightArrowIcon} />
         </button>
       </div>
     </>
@@ -350,7 +350,8 @@ export default function FashionDrawer({
           disabled={shaders.length === 0}
           title={t('FashionDrawer.ClearShadersTitle')}
         >
-          <AppIcon icon={clearIcon} /> {isPhonePortrait && t('FashionDrawer.ClearShaders')}
+          <AppIcon ariaHidden icon={clearIcon} />{' '}
+          {isPhonePortrait && t('FashionDrawer.ClearShaders')}
         </button>
       </div>
       <div>
@@ -361,7 +362,8 @@ export default function FashionDrawer({
           disabled={ornaments.length === 0}
           title={t('FashionDrawer.ClearOrnamentsTitle')}
         >
-          <AppIcon icon={clearIcon} /> {isPhonePortrait && t('FashionDrawer.ClearOrnaments')}
+          <AppIcon ariaHidden icon={clearIcon} />{' '}
+          {isPhonePortrait && t('FashionDrawer.ClearOrnaments')}
         </button>
       </div>
     </>

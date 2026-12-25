@@ -198,21 +198,21 @@ function Loadouts({ account }: { account: DestinyAccount }) {
             ))}
           </select>
           <button type="button" className={styles.menuButton} onClick={handleNewLoadout}>
-            <AppIcon icon={addIcon} /> <span>{t('Loadouts.Create')}</span>
+            <AppIcon ariaHidden icon={addIcon} /> <span>{t('Loadouts.Create')}</span>
           </button>
           <button
             type="button"
             className={styles.menuButton}
             onClick={() => setLoadoutImportOpen(true)}
           >
-            <AppIcon icon={uploadIcon} /> <span>{t('Loadouts.ImportLoadout')}</span>
+            <AppIcon ariaHidden icon={uploadIcon} /> <span>{t('Loadouts.ImportLoadout')}</span>
           </button>
           <Link
             className={styles.menuButton}
             to="../optimizer"
             state={{ storeId: selectedStore.id }}
           >
-            <AppIcon icon={faCalculator} /> {t('LB.LB')}
+            <AppIcon ariaHidden icon={faCalculator} /> {t('LB.LB')}
           </Link>
         </div>
         {!isPhonePortrait &&
@@ -229,7 +229,7 @@ function Loadouts({ account }: { account: DestinyAccount }) {
       <PageWithMenu.Contents>
         {$featureFlags.warnNoSync && !apiPermissionGranted && (
           <p>
-            <AlertIcon /> {t('Storage.DimSyncNotEnabled')}
+            <AlertIcon ariaHidden /> {t('Storage.DimSyncNotEnabled')}
           </p>
         )}
         <InGameLoadoutStrip

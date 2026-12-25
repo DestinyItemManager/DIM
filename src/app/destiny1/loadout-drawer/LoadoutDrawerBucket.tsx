@@ -1,3 +1,4 @@
+import { t } from 'app/i18next-t';
 import 'app/inventory-page/StoreBucket.scss';
 import { InventoryBucket } from 'app/inventory/inventory-buckets';
 import { ResolvedLoadoutItem } from 'app/loadout/loadout-types';
@@ -46,6 +47,7 @@ export default function LoadoutDrawerBucket({
               equippedItems.map(mapItem)
             ) : (
               <AddButton
+                title={t('Loadouts.ChooseItem', { name: bucket.name })}
                 className={styles.equippedAddButton}
                 onClick={() => pickLoadoutItem(bucket)}
               />
@@ -57,7 +59,10 @@ export default function LoadoutDrawerBucket({
             <div className={styles.itemGrid}>
               {unequippedItems.map(mapItem)}
               {equippedItems.length > 0 && unequippedItems.length < capacity - 1 && (
-                <AddButton onClick={() => pickLoadoutItem(bucket)} />
+                <AddButton
+                  title={t('Loadouts.ChooseItem', { name: bucket.name })}
+                  onClick={() => pickLoadoutItem(bucket)}
+                />
               )}
             </div>
           )}

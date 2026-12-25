@@ -108,10 +108,10 @@ export default function DimApiSettings() {
         {apiPermissionGranted && (
           <>
             <button type="button" className="dim-button" onClick={refreshDimSync}>
-              <AppIcon icon={refreshIcon} /> {t('Storage.RefreshDimSync')}
+              <AppIcon ariaHidden icon={refreshIcon} /> {t('Storage.RefreshDimSync')}
             </button>
             <button type="button" className="dim-button" onClick={deleteAllData}>
-              <AppIcon icon={deleteIcon} /> {t('Storage.DeleteAllData')}
+              <AppIcon ariaHidden icon={deleteIcon} /> {t('Storage.DeleteAllData')}
             </button>
           </>
         )}

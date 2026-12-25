@@ -106,7 +106,7 @@ export default function ApplyPerkSelection({
     <div className={styles.buttons}>
       {wishListSocketChanges.length > 0 && (
         <button type="button" className="dim-button" onClick={selectWishlistPerks}>
-          <AppIcon icon={thumbsUpIcon} /> {t('Sockets.SelectWishlistPerks')}
+          <AppIcon ariaHidden icon={thumbsUpIcon} /> {t('Sockets.SelectWishlistPerks')}
         </button>
       )}
       {plugOverridesToSave.length > 0 && (
@@ -118,11 +118,11 @@ export default function ApplyPerkSelection({
         >
           {insertInProgress && (
             <span>
-              <AppIcon icon={refreshIcon} spinning={true} />
+              <AppIcon ariaHidden icon={refreshIcon} spinning={true} />
             </span>
           )}
           <span>
-            <AppIcon icon={faCheckCircle} /> {t('Sockets.ApplyPerks')}
+            <AppIcon ariaHidden icon={faCheckCircle} /> {t('Sockets.ApplyPerks')}
           </span>
         </button>
       )}

@@ -92,7 +92,7 @@ export default function DesktopStores({ stores, buckets, singleCharacter }: Prop
                       )}`
                 }
               >
-                <AppIcon icon={singleCharacter ? minimizeIcon : maximizeIcon} />
+                <AppIcon ariaHidden icon={singleCharacter ? minimizeIcon : maximizeIcon} />
               </button>
             )}
             <button
@@ -101,7 +101,7 @@ export default function DesktopStores({ stores, buckets, singleCharacter }: Prop
               onClick={toggleVaultUnder}
               title={!vaultUnder ? t('Settings.VaultUnder') : t('Settings.RestoreVaultSide')}
             >
-              <AppIcon icon={vaultUnder ? levellingIcon : levelDownIcon} />
+              <AppIcon ariaHidden icon={vaultUnder ? levellingIcon : levelDownIcon} />
             </button>
           </div>
           {$featureFlags.issueBanner && <IssueAwarenessBanner />}

@@ -57,7 +57,7 @@ export default function NotesArea({
         onClick={openNotes}
         tabIndex={0}
       >
-        <AppIcon className={styles.editIcon} icon={editIcon} />{' '}
+        <AppIcon ariaHidden className={styles.editIcon} icon={editIcon} />{' '}
         <span className={savedNotes ? styles.notesLabel : styles.addNotesLabel}>
           {savedNotes ? t('MovePopup.Notes') : t('MovePopup.AddNote')}
         </span>{' '}

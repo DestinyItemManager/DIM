@@ -73,7 +73,7 @@ export default function GearPower() {
                 <div className={styles.powerToggleButton}>
                   <span>{t('Stats.EquippableGear')}</span>
                   <span className={styles.powerLevel}>
-                    <AppIcon icon={powerActionIcon} />
+                    <AppIcon ariaHidden icon={powerActionIcon} />
                     <FractionalPowerLevel power={powerLevel.maxEquippableGearPower} />
                   </span>
                 </div>

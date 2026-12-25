@@ -71,7 +71,7 @@ export default function DesktopItemActions({
           title={`${t('MovePopup.ToggleSidecar')} [K]`}
           aria-keyshortcuts="k"
         >
-          <AppIcon icon={sidecarCollapsed ? maximizeIcon : minimizeIcon} />
+          <AppIcon ariaHidden icon={sidecarCollapsed ? maximizeIcon : minimizeIcon} />
         </button>
       )}
 

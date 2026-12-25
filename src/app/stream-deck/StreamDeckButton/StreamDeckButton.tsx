@@ -48,7 +48,7 @@ export default function StreamDeckButton() {
                   : styles.error
             }
           >
-            {!checking && (!connected || approvalRequired) && <AppIcon icon={banIcon} />}
+            {!checking && (!connected || approvalRequired) && <AppIcon ariaHidden icon={banIcon} />}
           </div>
         </button>
       )}

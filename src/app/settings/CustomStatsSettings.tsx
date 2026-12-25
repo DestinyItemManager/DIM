@@ -82,7 +82,7 @@ export function CustomStatsSettings() {
           disabled={Boolean(editing)}
           title={t('Settings.CustomStatCreate')}
         >
-          <AppIcon icon={addIcon} />
+          <AppIcon ariaHidden icon={addIcon} />
         </button>
       </div>
       <div className={styles.customDesc}>
@@ -131,7 +131,7 @@ function CustomStatEditor({
     key: `${c}`,
     content: (
       <div className={styles.classOption}>
-        <ClassIcon classType={c} className={styles.classDropdownIcon} />
+        <ClassIcon ariaHidden classType={c} className={styles.classDropdownIcon} />
         {getClassTypeNameLocalized(defs)(c)}
       </div>
     ),
@@ -159,7 +159,11 @@ function CustomStatEditor({
           value={classType}
           hideSelected
         >
-          <ClassIcon classType={classType} className={styles.classDropdownIcon} />
+          <ClassIcon
+            title={getClassTypeNameLocalized(defs)(classType)}
+            classType={classType}
+            className={styles.classDropdownIcon}
+          />
         </Select>
         <input
           type="text"
@@ -223,7 +227,7 @@ function CustomStatEditor({
             title={t('Loadouts.Update')}
             disabled={!label || weightedStatCount < 2 || weightedStatCount > 5}
           >
-            <AppIcon icon={saveIcon} />
+            <AppIcon ariaHidden icon={saveIcon} />
           </button>
         )}
 
@@ -233,7 +237,7 @@ function CustomStatEditor({
           onClick={onDoneEditing}
           title={t('Loadouts.CancelEditing')}
         >
-          <AppIcon icon={banIcon} />
+          <AppIcon ariaHidden icon={banIcon} />
         </button>
 
         {!isNewStat && (
@@ -243,7 +247,7 @@ function CustomStatEditor({
             onClick={async () => (await removeStat(statDef)) && onDoneEditing()}
             title={t('Settings.CustomStatDelete')}
           >
-            <AppIcon icon={deleteIcon} />
+            <AppIcon ariaHidden icon={deleteIcon} />
           </button>
         )}
       </div>
@@ -274,6 +278,7 @@ function CustomStatView({
   // used to alert upstream that we want to edit this stat
   setEditing: React.Dispatch<React.SetStateAction<number>>;
 }) {
+  const defs = useD2Definitions()!;
   return (
     <div className={styles.customStatView}>
       <button
@@ -282,9 +287,14 @@ function CustomStatView({
         onClick={() => setEditing(statDef.statHash)}
         title={t('Loadouts.EditBrief')}
       >
-        <AppIcon icon={editIcon} />
+        <AppIcon ariaHidden icon={editIcon} />
       </button>
-      <ClassIcon proportional className={styles.classIcon} classType={statDef.class} />
+      <ClassIcon
+        title={getClassTypeNameLocalized(defs)(statDef.class)}
+        proportional
+        className={styles.classIcon}
+        classType={statDef.class}
+      />
       <span className={styles.label}>{statDef.label}</span>
       <CustomStatWeightsDisplay customStat={statDef} />
     </div>

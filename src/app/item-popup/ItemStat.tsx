@@ -165,7 +165,7 @@ export default function ItemStat({
         title={stat.displayProperties.description}
       >
         {stat.statHash === itemStatInfo?.tunedStatHash && (
-          <AppIcon icon={tunedStatIcon} className={styles.tunableSymbol} />
+          <AppIcon ariaHidden icon={tunedStatIcon} className={styles.tunableSymbol} />
         )}{' '}
         {stat.statHash in statLabels ? t(statLabels[statHash]!) : stat.displayProperties.name}
       </div>
@@ -343,7 +343,7 @@ export function D1QualitySummaryStat({ item }: { item: D1Item }) {
           href={userGuideUrl('View-how-good-the-stat-(Int-Dis-Str)-roll-on-your-armor-is')}
           title={t('Stats.PercentHelp')}
         >
-          <AppIcon icon={helpIcon} />
+          <AppIcon ariaHidden icon={helpIcon} />
         </ExternalLink>
       </div>
     </>

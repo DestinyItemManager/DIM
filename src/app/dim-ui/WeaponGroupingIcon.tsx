@@ -58,7 +58,7 @@ export default function WeaponGroupingIcon({
           {icon.breakerType ? (
             <BreakerType className={styles.breakerTypeIcon} breakerType={icon.breakerType} />
           ) : (
-            <AppIcon icon={banIcon} />
+            <AppIcon ariaHidden icon={banIcon} />
           )}
         </div>
       );

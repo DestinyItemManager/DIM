@@ -119,7 +119,7 @@ export default function ItemSocketsWeapons({
                 title={t('Sockets.GridStyle')}
                 onClick={() => setListPerks(false)}
               >
-                <AppIcon icon={faGrid} />
+                <AppIcon ariaHidden icon={faGrid} />
               </button>
             )}
             <ItemPerksList item={item} perks={perks} onClick={onPlugClicked} />
@@ -133,7 +133,7 @@ export default function ItemSocketsWeapons({
                 title={t('Sockets.ListStyle')}
                 onClick={() => setListPerks(true)}
               >
-                <AppIcon icon={faList} />
+                <AppIcon ariaHidden icon={faList} />
               </button>
             )}
             {getSocketsByIndexes(item.sockets, perks.socketIndexes).map((socketInfo) =>

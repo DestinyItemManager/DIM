@@ -135,11 +135,11 @@ export default function WishListSettings() {
               })}
             </label>
             <button type="button" className="dim-button" onClick={clearWishListEvent}>
-              <AppIcon icon={banIcon} /> {t('WishListRoll.Clear')}
+              <AppIcon ariaHidden icon={banIcon} /> {t('WishListRoll.Clear')}
             </button>
             {hasRemoteWishList && (
               <button type="button" className="dim-button" onClick={handleReloadWishlists}>
-                <AppIcon icon={refreshIcon} /> {t('WishListRoll.Refresh')}
+                <AppIcon ariaHidden icon={refreshIcon} /> {t('WishListRoll.Refresh')}
               </button>
             )}
           </div>
@@ -321,7 +321,7 @@ function NewUrlWishlist({
               setNewWishlistSource('');
             }}
           >
-            <AppIcon icon={plusIcon} /> {t('WishListRoll.UpdateExternalSource')}
+            <AppIcon ariaHidden icon={plusIcon} /> {t('WishListRoll.UpdateExternalSource')}
           </button>
         </PressTip>
       </div>

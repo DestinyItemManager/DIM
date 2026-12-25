@@ -266,7 +266,7 @@ export default function Armory({
                     )}
                     {wishlistsByHash.has(alternate.hash) && (
                       <div className={styles.alternateWishlist}>
-                        <AppIcon icon={thumbsUpIcon} />{' '}
+                        <AppIcon ariaHidden icon={thumbsUpIcon} />{' '}
                         {t('Armory.WishlistedRolls', {
                           count: wishlistsByHash.get(alternate.hash)?.length ?? 0,
                         })}
@@ -298,7 +298,7 @@ export default function Armory({
                   dispatch(addCompareItem(storeItems[0]));
                 }}
               >
-                <AppIcon icon={compareIcon} /> {t('Compare.Button')}
+                <AppIcon ariaHidden icon={compareIcon} /> {t('Compare.Button')}
               </button>
             )}
           </h2>
@@ -374,12 +374,12 @@ function AlternatePerkDiffs({
             <React.Fragment key={`diff-${additions.join()}-${removals.join()}`}>
               {removals.length > 0 && (
                 <div key={`rem-${removals.join()}`}>
-                  <AppIcon icon={faMinusSquare} /> {listFormat.format(removals)}
+                  <AppIcon ariaHidden icon={faMinusSquare} /> {listFormat.format(removals)}
                 </div>
               )}
               {additions.length > 0 && (
                 <div key={`add-${additions.join()}`}>
-                  <AppIcon icon={faPlusSquare} /> {listFormat.format(additions)}
+                  <AppIcon ariaHidden icon={faPlusSquare} /> {listFormat.format(additions)}
                 </div>
               )}
             </React.Fragment>

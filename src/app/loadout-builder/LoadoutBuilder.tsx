@@ -489,7 +489,7 @@ export default memo(function LoadoutBuilder({
           <UserGuideLink topic="Loadout-Optimizer" />
           {processing ? (
             <span className={styles.speedReport} role="status">
-              <AppIcon icon={refreshIcon} spinning={true} />
+              <AppIcon ariaHidden icon={refreshIcon} spinning={true} />
               <div className={styles.speedReportInner}>
                 <span>
                   {t('LoadoutBuilder.ProcessingSets', {
@@ -757,7 +757,7 @@ function UndoRedoControls({
         type="button"
         disabled={!canUndo}
       >
-        <AppIcon icon={undoIcon} /> {t('Loadouts.Undo')}
+        <AppIcon ariaHidden icon={undoIcon} /> {t('Loadouts.Undo')}
       </button>
       <button
         className="dim-button"
@@ -765,7 +765,7 @@ function UndoRedoControls({
         type="button"
         disabled={!canRedo}
       >
-        <AppIcon icon={redoIcon} /> {t('Loadouts.Redo')}
+        <AppIcon ariaHidden icon={redoIcon} /> {t('Loadouts.Redo')}
       </button>
     </div>
   );
@@ -791,7 +791,7 @@ function ExistingLoadoutStats({
         onClick={() => lbDispatch({ type: 'dismissComparisonStats' })}
         aria-label={t('General.Close')}
       >
-        <AppIcon icon={disabledIcon} />
+        <AppIcon ariaHidden icon={disabledIcon} />
       </button>
     </div>
   );

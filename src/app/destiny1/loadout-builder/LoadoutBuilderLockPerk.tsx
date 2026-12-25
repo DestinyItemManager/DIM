@@ -58,7 +58,7 @@ export default function LoadoutBuilderLockPerk({
             <BungieImage src={firstPerk.icon} title={firstPerk.description} />
           ) : (
             <div className={styles.lockPerkIcon}>
-              <AppIcon icon={plusIcon} />
+              <AppIcon ariaHidden icon={plusIcon} />
               <small>{t('LB.LockPerk')}</small>
             </div>
           )}
