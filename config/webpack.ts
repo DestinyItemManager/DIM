@@ -654,6 +654,8 @@ export default (env: Env) => {
       new rspack.DefinePlugin({
         'process.env.NODE_ENV': JSON.stringify('production'),
         'process.env': JSON.stringify({ NODE_ENV: 'production' }),
+        // Strip Sentry's debug logging
+        __SENTRY_DEBUG__: false,
       }),
 
       // Generate a service worker
