@@ -6,6 +6,7 @@
     "sourceMap": true,
     "module": "ESNext",
     "target": "ESNext",
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker"],
     "jsx": "preserve",
     "moduleResolution": "bundler",
     "noUnusedLocals": true,
