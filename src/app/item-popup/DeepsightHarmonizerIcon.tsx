@@ -10,6 +10,7 @@ export function DeepsightHarmonizerIcon({ item }: { item: DimItem }) {
   return (
     <PressTip
       tooltip={<HarmonizableTooltipContent item={item} />}
+      label={t('Organizer.Columns.Harmonizable')}
       className={styles.deepsightHarmonizerIcon}
     >
       <HarmonizerIcon />

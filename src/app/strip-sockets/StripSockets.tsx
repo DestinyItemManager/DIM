@@ -263,12 +263,17 @@ function StripSocketsProcess({
     <div className={styles.iconList}>
       {socketList.map((socket, idx) => {
         const state = socketStates[idx];
+        const failed = state !== 'ok' && state !== 'todo';
+        const { name } = socket.plugItemDef.displayProperties;
         const icon = (
-          <div onClick={() => locateItem(socket.item)}>
+          <div
+            role="button"
+            aria-label={failed ? `${name}: ${state}` : name}
+            onClick={() => locateItem(socket.item)}
+          >
             <DefItemIcon itemDef={socket.plugItemDef} />
           </div>
         );
-        const failed = state !== 'ok' && state !== 'todo';
         const key = `${socket.item.index}-${socket.socketIndex}`;
         const className = clsx('item', styles.plug, {
           [styles.ok]: state === 'ok',

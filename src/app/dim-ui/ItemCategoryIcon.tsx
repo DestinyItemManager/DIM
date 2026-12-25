@@ -11,7 +11,13 @@ import {
 export function ArmorSlotIcon({ item, className }: { item: DimItem; className?: string }) {
   const icon = getArmorSlotSvgIcon(item);
   return icon ? (
-    <PressTip minimal elementType="span" tooltip={item.typeName} className={className}>
+    <PressTip
+      minimal
+      elementType="span"
+      tooltip={item.typeName}
+      label={item.typeName}
+      className={className}
+    >
       <icon.svg className={clsx(styles.itemCategoryIcon, { dontInvert: icon.colorized })} />
     </PressTip>
   ) : (
@@ -22,7 +28,13 @@ export function ArmorSlotIcon({ item, className }: { item: DimItem; className?: 
 export function WeaponSlotIcon({ item, className }: { item: DimItem; className?: string }) {
   const icon = getWeaponSlotSvgIcon(item);
   return icon ? (
-    <PressTip minimal elementType="span" tooltip={item.bucket.name} className={className}>
+    <PressTip
+      minimal
+      elementType="span"
+      tooltip={item.bucket.name}
+      label={item.bucket.name}
+      className={className}
+    >
       <icon.svg className={clsx(styles.itemCategoryIcon, { dontInvert: icon.colorized })} />
     </PressTip>
   ) : (
@@ -33,7 +45,13 @@ export function WeaponSlotIcon({ item, className }: { item: DimItem; className?:
 export function WeaponTypeIcon({ item, className }: { item: DimItem; className?: string }) {
   const icon = getWeaponTypeSvgIcon(item);
   return icon ? (
-    <PressTip minimal elementType="span" tooltip={item.typeName} className={className}>
+    <PressTip
+      minimal
+      elementType="span"
+      tooltip={item.typeName}
+      label={item.typeName}
+      className={className}
+    >
       <icon.svg className={clsx(styles.itemCategoryIcon, { dontInvert: icon.colorized })} />
     </PressTip>
   ) : (

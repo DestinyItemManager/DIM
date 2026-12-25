@@ -84,6 +84,12 @@ export default function LoadoutDrawerFooter({
     // There's an existing loadout with the same name & class
     Boolean(clashingLoadout);
 
+  const saveAsNewDisabledReason = clashingLoadout
+    ? t('Loadouts.SaveDisabled.AlreadyExists')
+    : saveDisabled
+      ? saveDisabledReasons.join('\n')
+      : undefined;
+
   return (
     <div className={styles.loadoutOptions}>
       <form onSubmit={(e) => onSaveLoadout(e, !isSaved)}>
@@ -94,25 +100,25 @@ export default function LoadoutDrawerFooter({
               : undefined
           }
         >
-          <button className="dim-button" type="submit" disabled={saveDisabled}>
+          {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3 */}
+          <button
+            className="dim-button"
+            type="submit"
+            disabled={saveDisabled}
+            aria-description={saveDisabled ? saveDisabledReasons.join('\n') : undefined}
+          >
             {isSaved ? t('Loadouts.Update') : t('Loadouts.Save')}
           </button>
         </PressTip>
         {showSaveAsNew && (
-          <PressTip
-            tooltip={
-              clashingLoadout
-                ? t('Loadouts.SaveDisabled.AlreadyExists')
-                : saveDisabled
-                  ? saveDisabledReasons.join('\n')
-                  : undefined
-            }
-          >
+          <PressTip tooltip={saveAsNewDisabledReason}>
+            {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3 */}
             <button
               className="dim-button"
               onClick={(e) => onSaveLoadout(e, true)}
               type="button"
               disabled={saveAsNewDisabled}
+              aria-description={saveAsNewDisabledReason}
               title={t('Loadouts.SaveAsNewTooltip')}
             >
               {t('Loadouts.SaveAsNew')}

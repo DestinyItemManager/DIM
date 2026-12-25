@@ -65,6 +65,7 @@ export function findSimilarArmors(exampleItem: DimItem): CompareButton[] {
         minimal
         elementType="span"
         tooltip={perk.displayProperties.name}
+        label={perk.displayProperties.name}
         className={styles.svgIcon}
         key="1"
       >
@@ -204,7 +205,13 @@ export function findSimilarWeapons(exampleItem: DimItem): CompareButton[] {
   const bucketHash: keyof typeof bucketToSearch = exampleItem.bucket.hash;
 
   const archetypeIcon = archetype && (
-    <PressTip minimal elementType="span" tooltip={archetypeName} className={styles.svgIcon}>
+    <PressTip
+      minimal
+      elementType="span"
+      tooltip={archetypeName}
+      label={archetypeName}
+      className={styles.svgIcon}
+    >
       <DefItemIcon itemDef={archetype} />
     </PressTip>
   );
@@ -230,6 +237,7 @@ export function findSimilarWeapons(exampleItem: DimItem): CompareButton[] {
       minimal
       elementType="span"
       tooltip={exampleItem.breakerType.displayProperties.name}
+      label={exampleItem.breakerType.displayProperties.name}
       className={styles.svgIcon}
     >
       <BreakerTypeIcon breakerType={exampleItem.breakerType} />

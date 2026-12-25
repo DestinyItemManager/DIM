@@ -82,7 +82,10 @@ export default function Plug({
       ) : noTooltip ? (
         <DefItemIcon itemDef={plug.plugDef} />
       ) : (
-        <PressTip tooltip={<DimPlugTooltip item={item} plug={plug} wishlistRoll={wishlistRoll} />}>
+        <PressTip
+          label={plug.plugDef.displayProperties.name}
+          tooltip={<DimPlugTooltip item={item} plug={plug} wishlistRoll={wishlistRoll} />}
+        >
           <DefItemIcon itemDef={plug.plugDef} />
         </PressTip>
       )}
@@ -135,7 +138,7 @@ export function PerkCircleWithTooltip({
 
   return (
     <>
-      <PressTip tooltip={tooltip}>
+      <PressTip tooltip={tooltip} label={plug.plugDef.displayProperties.name}>
         <PerkCircle
           plug={plug}
           plugged={plugged}

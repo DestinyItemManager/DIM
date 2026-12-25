@@ -60,6 +60,7 @@ export default memo(function ItemTalentGrid({
           <PressTip
             elementType="g"
             key={node.hash}
+            label={node.name}
             tooltip={
               <>
                 <Tooltip.Header text={node.name} />

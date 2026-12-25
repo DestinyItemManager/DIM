@@ -195,8 +195,19 @@ function InGameLoadoutTile({
     );
   }
 
+  const status = isEquipped
+    ? t('InGameLoadout.CurrentlyEquipped')
+    : isEquippable
+      ? t('InGameLoadout.EquipReady')
+      : t('InGameLoadout.EquipNotReady');
+
   const loadoutIcon = (
-    <div className={styles.inGameTile} onClick={() => onShowDetails(gameLoadout)}>
+    <div
+      role="button"
+      aria-label={`${gameLoadout.name}, ${status}`}
+      className={styles.inGameTile}
+      onClick={() => onShowDetails(gameLoadout)}
+    >
       <div className={styles.igtIconHolder}>
         <InGameLoadoutIconWithIndex
           loadout={gameLoadout}
