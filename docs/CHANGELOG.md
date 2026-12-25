@@ -1,5 +1,7 @@
 ## Next
 
+* Fixed cases where the search results sheet could show every item when there was no search.
+
 ## 8.155.0 <span class="changelog-date">(2026-12-20)</span>
 
 * Fixed an issue where the Progress page could show extra dungeons as completed.
