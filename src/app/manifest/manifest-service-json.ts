@@ -3,7 +3,7 @@ import { HttpStatusError, toHttpStatusError } from 'app/bungie-api/http-client';
 import { settingsSelector } from 'app/dim-api/selectors';
 import { t } from 'app/i18next-t';
 import { loadingEnd, loadingStart } from 'app/shell/actions';
-import { del, get, keys, set } from 'app/storage/idb-keyval';
+import { del, keys } from 'app/storage/idb-keyval';
 import { ThunkResult } from 'app/store/types';
 import { DimError } from 'app/utils/dim-error';
 import { emptyArray, emptyObject } from 'app/utils/empty';
@@ -31,6 +31,7 @@ import { showNotification } from '../notifications/notifications';
 import { settingsReady } from '../settings/settings';
 import { reportException } from '../utils/sentry';
 import { batchJsonEntries } from './json-batch-stream';
+import { loadTable as loadSavedTable, saveTable } from './manifest-table-storage';
 
 const TAG = 'manifest';
 
@@ -139,6 +140,19 @@ export async function checkForNewManifest() {
 type TrimTableName<T extends string> = T extends `Destiny${infer U}Definition` ? U : never;
 type TableShortName = TrimTableName<DestinyManifestComponentName>;
 
+/**
+ * Tables that are too large to save as a single IndexedDB value, and how many
+ * definitions to save in each value instead. In incognito windows, Chromium
+ * can't save values larger than ~133MB: the save fails, and in Chromium 161 it
+ * crashes the page. Playwright's default browser contexts have the same limit.
+ *
+ * InventoryItem is 135-145MB depending on the language, so this saves it as two
+ * values of up to ~75MB. The next largest table, Vendor, is only 37MB.
+ */
+const defsPerChunk: LookupTable<TableShortName, number> = {
+  InventoryItem: 20000,
+};
+
 const getManifestAction = once(
   (tableAllowList: TableShortName[]): ThunkResult<AllDestinyManifestComponents> =>
     dedupePromise((dispatch) => dispatch(doGetManifest(tableAllowList))),
@@ -198,7 +212,7 @@ function loadManifest(tableAllowList: TableShortName[]): ThunkResult<AllDestinyM
 
       // Use the path as the version, rather than the "version" field, because
       // Bungie can update the manifest file without changing that version.
-      version = `v2-${path}`; // the prefix is used to bust the cache if we change the table trimmers
+      version = `v3-${path}`; // the prefix is used to bust the cache if we change the table trimmers or storage format
     } catch (e) {
       // If we can't get info about the current manifest, try to just use whatever's already saved.
       version = localStorage.getItem(localStorageKey);
@@ -241,7 +255,7 @@ function loadManifestRemote(
         tableAllowList,
         async (tableShort, records) => {
           try {
-            await set(`${idbKey}-${tableShort}`, records);
+            await saveTable(`${idbKey}-${tableShort}`, records, defsPerChunk[tableShort]);
           } catch (e) {
             saveError ??= convertToError(e);
           }
@@ -422,14 +436,14 @@ async function loadManifestFromCache(
     localStorage.getItem(`${localStorageKey}-whitelist`) || '[]',
   ) as string[];
   if (currentManifestVersion === version && deepEqual(currentAllowList, tableAllowList)) {
-    const manifest = {} as AllDestinyManifestComponents;
+    const manifest: Partial<AllDestinyManifestComponents> = {};
     const loadTable = async (t: TableShortName) => {
-      const records = await get<Record<number, any>>(`${idbKey}-${t}`);
+      const records = await loadSavedTable(`${idbKey}-${t}`);
       const tableName = `Destiny${t}Definition` as DestinyManifestComponentName;
       if (!records) {
         throw new Error(`No cached contents for table ${tableName}`);
       }
-      manifest[tableName] = records;
+      (manifest as Record<string, unknown>)[tableName] = records;
     };
     // Deserialize the huge tables one at a time to limit peak memory, which
     // can get the page killed on iOS. See downloadManifestComponents.
@@ -447,7 +461,7 @@ async function loadManifestFromCache(
         }
       }),
     );
-    return manifest;
+    return manifest as AllDestinyManifestComponents;
   } else {
     // Delete the existing manifest first, to make space
     await deleteManifestCache();
