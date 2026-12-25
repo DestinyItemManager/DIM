@@ -1,19 +1,42 @@
-import { ProfileUpdateResult, SearchType } from '@destinyitemmanager/dim-api-types';
+import md5 from '@beyond-js/md5';
+import {
+  ItemAnnotation,
+  Loadout,
+  ProfileResponse,
+  ProfileUpdateResult,
+  Search,
+  SearchType,
+} from '@destinyitemmanager/dim-api-types';
 import { DestinyAccount } from 'app/accounts/destiny-account';
-import { setItemHashNote, setItemHashTag, setItemNote, setItemTag } from 'app/inventory/actions';
+import {
+  setItemHashNote,
+  setItemHashTag,
+  setItemNote,
+  setItemTag,
+  setItemTagsBulk,
+  tagCleanup,
+} from 'app/inventory/actions';
 import { deleteLoadout, updateLoadout } from 'app/loadout/actions';
+import { notifications$, Notify } from 'app/notifications/notifications';
+import { CUSTOM_TOTAL_STAT_HASH } from 'app/search/d2-known-values';
 import { setSettingAction } from 'app/settings/actions';
+import { Settings } from 'app/settings/initial-settings';
 import { identity } from 'app/utils/functions';
 import { BungieMembershipType, DestinyClass } from 'bungie-api-ts/destiny2';
 import { produce, WritableDraft } from 'immer';
 import { ProfileUpdateWithRollback } from './api-types';
 import {
+  allDataDeleted,
   finishedUpdates,
+  flushUpdatesFailed,
   prepareToFlushUpdates,
   profileLoaded,
+  profileLoadedFromIDB,
   saveSearch,
   searchDeleted,
   searchUsed,
+  setApiPermissionGranted,
+  trackTriumph,
 } from './basic-actions';
 import {
   initialState as apiInitialState,
@@ -441,6 +464,64 @@ describe('dim api reducer', () => {
         },
       ],
     },
+    {
+      name: 'setItemTagsBulk: tags several items at once',
+      setup: (state) => {
+        state.profiles[currentAccountKey].tags['1'] = { id: '1', tag: 'keep' };
+      },
+      actions: [
+        setItemTagsBulk([
+          { itemId: '1', tag: 'junk' },
+          { itemId: '2', tag: 'junk' },
+        ]),
+      ],
+      checkState: (state) => {
+        expect(state.profiles[currentAccountKey].tags['1'].tag).toBe('junk');
+        expect(state.profiles[currentAccountKey].tags['2'].tag).toBe('junk');
+      },
+      expectedQueue: [
+        { action: 'tag', payload: { id: '1', tag: 'junk' } },
+        { action: 'tag', payload: { id: '2', tag: 'junk' } },
+      ],
+    },
+    {
+      name: 'trackTriumph: tracks a triumph',
+      actions: [trackTriumph({ recordHash: 100, tracked: true })],
+      checkState: (state) => {
+        expect(state.profiles[currentAccountKey].triumphs).toEqual([100]);
+      },
+      expectedQueue: [{ action: 'track_triumph', payload: { recordHash: 100, tracked: true } }],
+    },
+    {
+      name: 'trackTriumph: untracks a triumph',
+      setup: (state) => {
+        // Untracking and then rolling back re-adds the triumph at the end
+        state.profiles[currentAccountKey].triumphs = [200, 100];
+      },
+      actions: [trackTriumph({ recordHash: 100, tracked: false })],
+      checkState: (state) => {
+        expect(state.profiles[currentAccountKey].triumphs).toEqual([200]);
+      },
+      expectedQueue: [{ action: 'track_triumph', payload: { recordHash: 100, tracked: false } }],
+    },
+    {
+      name: 'tagCleanup: removes tags for items that no longer exist',
+      setup: (state) => {
+        state.profileLoaded = true;
+        state.profiles[currentAccountKey].tags = {
+          '1': { id: '1', tag: 'keep' },
+          '2': { id: '2', notes: 'gone' },
+          '3': { id: '3', tag: 'junk' },
+        };
+      },
+      actions: [tagCleanup(['1', '2'])],
+      checkState: (state) => {
+        expect(state.profiles[currentAccountKey].tags).toEqual({ '3': { id: '3', tag: 'junk' } });
+      },
+      expectedQueue: [{ action: 'tag_cleanup', payload: ['1', '2'] }],
+      // A rejected cleanup can't be undone, but the next profile load restores the tags
+      noReverse: true,
+    },
   ];
 
   for (const {
@@ -746,4 +827,526 @@ describe('finishedUpdates', () => {
     expect(updatedState.updateInProgressWatermark).toBe(0);
     expect(updatedState.updateQueue).toEqual([]);
   });
+
+  it('only rolls back the updates the server rejected', () => {
+    const notifications: Notify[] = [];
+    const unsubscribe = notifications$.subscribe((n) => notifications.push(n));
+    const state = reduce(
+      initialState,
+      setItemTag({ itemId: '1', tag: 'favorite' }),
+      setItemTag({ itemId: '2', tag: 'junk' }),
+      updateLoadout(dimLoadout('a')),
+      prepareToFlushUpdates(),
+      // NotFound counts as success - e.g. deleting something that's already gone
+      finishedUpdates([
+        { status: 'Success' },
+        { status: 'InvalidArgument' },
+        { status: 'NotFound' },
+      ]),
+    );
+    unsubscribe();
+
+    expect(state.profiles[currentAccountKey].tags).toEqual({ '1': { id: '1', tag: 'favorite' } });
+    expect(Object.keys(state.profiles[currentAccountKey].loadouts)).toEqual(['a']);
+    expect(state.updateQueue).toEqual([]);
+    expect(notifications.map((n) => n.type)).toEqual(['error']);
+  });
+
+  it('keeps changes made while a flush was in flight', () => {
+    const state = reduce(
+      initialState,
+      setItemTag({ itemId: '1', tag: 'favorite' }),
+      prepareToFlushUpdates(),
+      setItemTag({ itemId: '2', tag: 'junk' }),
+      finishedUpdates([{ status: 'Success' }]),
+    );
+
+    expect(state.profiles[currentAccountKey].tags).toEqual({
+      '1': { id: '1', tag: 'favorite' },
+      '2': { id: '2', tag: 'junk' },
+    });
+    expect(state.updateInProgressWatermark).toBe(0);
+    expect(state.updateQueue).toMatchObject([{ action: 'tag', payload: { id: '2', tag: 'junk' } }]);
+  });
+
+  // TODO: Known bug - rolling back a rejected update doesn't reapply the later queued updates
+  it.failing('does not undo a newer change to the same item when an older one is rejected', () => {
+    const state = reduce(
+      initialState,
+      setItemTag({ itemId: '1', tag: 'favorite' }),
+      prepareToFlushUpdates(),
+      setItemTag({ itemId: '1', tag: 'junk' }),
+      finishedUpdates([{ status: 'InvalidArgument' }]),
+    );
+
+    // The junk tag is still queued to be sent, so it should still show
+    expect(state.profiles[currentAccountKey].tags['1']?.tag).toBe('junk');
+    expect(state.updateQueue).toMatchObject([{ action: 'tag', payload: { id: '1', tag: 'junk' } }]);
+  });
 });
+
+describe('flushUpdatesFailed', () => {
+  it('keeps the queue so it can be retried, combined with later changes', () => {
+    const failed = reduce(
+      initialState,
+      setItemTag({ itemId: '1', tag: 'favorite' }),
+      prepareToFlushUpdates(),
+      setItemTag({ itemId: '1', tag: 'junk' }),
+      flushUpdatesFailed(),
+    );
+    expect(failed.updateInProgressWatermark).toBe(0);
+    expect(failed.profiles[currentAccountKey].tags['1'].tag).toBe('junk');
+
+    const retry = reduce(failed, prepareToFlushUpdates());
+    expect(retry.updateInProgressWatermark).toBe(1);
+    expect(retry.updateQueue).toMatchObject([
+      { action: 'tag', payload: { id: '1', tag: 'junk' }, before: { id: '1', tag: null } },
+    ]);
+  });
+});
+
+describe('turning off DIM Sync', () => {
+  it('drops queued updates but keeps the data locally', () => {
+    const disabled = reduce(
+      { ...initialState, profileLoaded: true },
+      setItemTag({ itemId: '1', tag: 'favorite' }),
+      setApiPermissionGranted(false),
+    );
+    expect(disabled.updateQueue).toEqual([]);
+    expect(disabled.profileLoaded).toBe(false);
+    expect(disabled.profiles[currentAccountKey].tags['1'].tag).toBe('favorite');
+
+    // Later changes are only saved locally
+    const later = reduce(
+      disabled,
+      setItemTag({ itemId: '2', tag: 'junk' }),
+      prepareToFlushUpdates(),
+    );
+    expect(later.profiles[currentAccountKey].tags['2'].tag).toBe('junk');
+    expect(later.updateQueue).toEqual([]);
+    expect(later.updateInProgressWatermark).toBe(0);
+  });
+});
+
+describe('allDataDeleted', () => {
+  it('clears profiles, settings and pending updates', () => {
+    const state = reduce(
+      initialState,
+      setSettingAction('itemSize', 50),
+      setItemTag({ itemId: '1', tag: 'favorite' }),
+      allDataDeleted(),
+    );
+    expect(state.profiles).toEqual({});
+    expect(state.settings).toEqual(apiInitialState.settings);
+    expect(state.updateQueue).toEqual([]);
+  });
+});
+
+describe('profileLoaded', () => {
+  const otherAccount: DestinyAccount = { ...currentAccount, membershipId: '11111' };
+  const otherAccountKey = makeProfileKeyFromAccount(otherAccount);
+
+  /** Data already stored locally before each load. */
+  const existing = {
+    loadouts: { a: apiLoadout('a'), b: apiLoadout('b') },
+    tags: { '1': { id: '1', tag: 'favorite' }, '2': { id: '2', tag: 'junk' } } as Record<
+      string,
+      ItemAnnotation
+    >,
+    triumphs: [100, 200],
+    itemHashTags: { '500': { hash: 500, tag: 'favorite' as const } },
+    searches: [search('is:masterwork is:weapon'), search('is:armor is:exotic')],
+  };
+
+  const existingState = produce(initialState, (draft) => {
+    draft.profiles[currentAccountKey] = {
+      profileLastLoaded: 0,
+      loadouts: existing.loadouts,
+      tags: existing.tags,
+      triumphs: existing.triumphs,
+      sync: 'old-token',
+    };
+    draft.profiles[otherAccountKey] = {
+      profileLastLoaded: 0,
+      loadouts: { other: apiLoadout('other') },
+      tags: { '9': { id: '9', tag: 'keep' } },
+      triumphs: [900],
+    };
+    draft.itemHashTags = existing.itemHashTags;
+    draft.searches[2] = existing.searches;
+  });
+
+  const cases: {
+    name: string;
+    response: ProfileResponse;
+    expected: {
+      loadouts: string[];
+      tags: Record<string, ItemAnnotation>;
+      triumphs: number[];
+      itemHashTags: number[];
+      searches: Pick<Search, 'query' | 'saved'>[];
+    };
+    /** Set for cases that hit a known bug, so they're expected to fail until it's fixed. */
+    failing?: boolean;
+  }[] = [
+    {
+      name: 'a full load replaces the stored data for this profile',
+      response: {
+        loadouts: [apiLoadout('c')],
+        tags: [{ id: '3', tag: 'keep' }],
+        triumphs: [300],
+        itemHashTags: [{ hash: 600, tag: 'junk' }],
+        searches: [search('is:crafted is:weapon')],
+      },
+      expected: {
+        loadouts: ['c'],
+        tags: { '3': { id: '3', tag: 'keep' } },
+        triumphs: [300],
+        itemHashTags: [600],
+        searches: [{ query: 'is:crafted is:weapon', saved: false }],
+      },
+    },
+    {
+      name: 'a sync adds and updates changed data',
+      response: {
+        sync: true,
+        loadouts: [apiLoadout('a', 'renamed'), apiLoadout('c')],
+        tags: [
+          { id: '2', tag: 'keep' },
+          { id: '3', tag: 'infuse' },
+        ],
+        triumphs: [300],
+        itemHashTags: [{ hash: 600, tag: 'junk' }],
+        searches: [search('is:masterwork is:weapon', { saved: true }), search('is:crafted')],
+      },
+      expected: {
+        loadouts: ['a', 'b', 'c'],
+        tags: {
+          '1': { id: '1', tag: 'favorite' },
+          '2': { id: '2', tag: 'keep' },
+          '3': { id: '3', tag: 'infuse' },
+        },
+        triumphs: [100, 200, 300],
+        itemHashTags: [500, 600],
+        searches: [
+          { query: 'is:masterwork is:weapon', saved: true },
+          { query: 'is:armor is:exotic', saved: false },
+          { query: 'is:crafted', saved: false },
+        ],
+      },
+    },
+    {
+      name: 'a sync removes deleted data',
+      response: {
+        sync: true,
+        deletedLoadoutIds: ['a'],
+        deletedTagsIds: ['1'],
+        deletedTriumphs: [100],
+        deletedItemHashTagHashes: [500],
+        deletedSearchHashes: [md5('is:armor is:exotic')],
+      },
+      expected: {
+        loadouts: ['b'],
+        tags: { '2': { id: '2', tag: 'junk' } },
+        triumphs: [200],
+        itemHashTags: [],
+        searches: [{ query: 'is:masterwork is:weapon', saved: false }],
+      },
+      // TODO: Known bug - deleting searches without adding any splices the frozen search array
+      failing: true,
+    },
+    {
+      name: 'a sync with no changes keeps everything',
+      response: { sync: true },
+      expected: {
+        loadouts: ['a', 'b'],
+        tags: existing.tags,
+        triumphs: [100, 200],
+        itemHashTags: [500],
+        searches: existing.searches,
+      },
+    },
+  ];
+
+  for (const { name, response, expected, failing } of cases) {
+    (failing ? it.failing : it)(name, () => {
+      const state = dimApi(
+        existingState,
+        profileLoaded({
+          account: currentAccount,
+          profileResponse: { ...response, syncToken: 'new-token' },
+        }),
+      );
+
+      const profile = state.profiles[currentAccountKey];
+      expect(profile.sync).toBe('new-token');
+      expect(Object.keys(profile.loadouts).sort()).toEqual(expected.loadouts);
+      expect(profile.tags).toEqual(expected.tags);
+      expect(profile.triumphs.toSorted()).toEqual(expected.triumphs);
+      expect(Object.keys(state.itemHashTags).map(Number)).toEqual(expected.itemHashTags);
+      expect(state.searches[2].map(({ query, saved }) => ({ query, saved }))).toEqual(
+        expected.searches.map(({ query, saved }) => ({ query, saved })),
+      );
+      // Loading one profile never touches another
+      expect(state.profiles[otherAccountKey]).toEqual(existingState.profiles[otherAccountKey]);
+      // Loading from the server doesn't need to send anything back
+      expect(state.updateQueue).toEqual([]);
+    });
+  }
+
+  it('updates a changed loadout during a sync', () => {
+    const state = dimApi(
+      existingState,
+      profileLoaded({
+        account: currentAccount,
+        profileResponse: { sync: true, loadouts: [apiLoadout('a', 'renamed')] },
+      }),
+    );
+    expect(state.profiles[currentAccountKey].loadouts.a.name).toBe('renamed');
+  });
+
+  it('drops searches that are no longer valid from history on the first load', () => {
+    const state = dimApi(
+      initialState,
+      profileLoaded({
+        account: currentAccount,
+        profileResponse: {
+          searches: [
+            search('is:masterwork is:weapon'),
+            search('deepsight:incomplete'),
+            search('deepsight:incomplete is:weapon', { saved: true }),
+          ],
+        },
+      }),
+    );
+
+    expect(state.searches[2].map((s) => s.query)).toEqual([
+      'is:masterwork is:weapon',
+      'deepsight:incomplete is:weapon',
+    ]);
+    // The server is told to delete it too
+    expect(state.updateQueue).toMatchObject([
+      { action: 'delete_search', payload: { query: 'deepsight:incomplete' } },
+    ]);
+  });
+
+  // TODO: Known bug - profileLoaded doesn't reapply the pending update queue
+  it.failing('keeps changes that have not been sent yet when the full profile loads', () => {
+    // e.g. the flush failed and DIM fell back to loading the profile anyway
+    const state = reduce(
+      existingState,
+      setItemTag({ itemId: '1', tag: 'infuse' }),
+      profileLoaded({
+        account: currentAccount,
+        profileResponse: { tags: [{ id: '1', tag: 'favorite' }] },
+      }),
+    );
+
+    expect(state.profiles[currentAccountKey].tags['1'].tag).toBe('infuse');
+    expect(state.updateQueue).toMatchObject([
+      { action: 'tag', payload: { id: '1', tag: 'infuse' } },
+    ]);
+  });
+});
+
+describe('settings migration', () => {
+  const cases: {
+    name: string;
+    settings: Partial<Settings> | Record<string, unknown>;
+    expected: Partial<Settings>;
+  }[] = [
+    {
+      name: 'converts numbers stored as strings',
+      settings: { charCol: '4', charColMobile: '2', inventoryClearSpaces: '3', itemSize: '50' },
+      expected: { charCol: 4, charColMobile: 2, inventoryClearSpaces: 3, itemSize: 50 },
+    },
+    {
+      name: 'splits the old element sort into weapon and armor element sorts',
+      settings: { itemSortOrderCustom: ['element', 'name'], itemSortReversals: ['element'] },
+      expected: {
+        itemSortOrderCustom: ['elementWeapon', 'elementArmor', 'name'],
+        itemSortReversals: ['elementWeapon', 'elementArmor'],
+      },
+    },
+    {
+      name: 'converts old custom total stats into custom stats',
+      settings: { customTotalStatsByClass: { [DestinyClass.Hunter]: [1000, 2000] } },
+      expected: {
+        customTotalStatsByClass: {},
+        customStats: [
+          {
+            // Translated, and i18n isn't set up here
+            label: expect.any(String) as string,
+            shortLabel: 'custom',
+            class: DestinyClass.Hunter,
+            weights: { 1000: 1, 2000: 1 },
+            statHash: CUSTOM_TOTAL_STAT_HASH + 1 + DestinyClass.Hunter,
+          },
+        ],
+      },
+    },
+    {
+      name: 'removes duplicated custom stats',
+      settings: {
+        customStats: [
+          customStat(CUSTOM_TOTAL_STAT_HASH - 1, 'first'),
+          customStat(CUSTOM_TOTAL_STAT_HASH - 1, 'duplicate'),
+          customStat(CUSTOM_TOTAL_STAT_HASH - 2, 'second'),
+        ],
+      },
+      expected: {
+        customStats: [
+          customStat(CUSTOM_TOTAL_STAT_HASH - 1, 'first'),
+          customStat(CUSTOM_TOTAL_STAT_HASH - 2, 'second'),
+        ],
+      },
+    },
+  ];
+
+  for (const { name, settings, expected } of cases) {
+    it(`${name} when loading from DIM Sync`, () => {
+      const state = dimApi(
+        initialState,
+        profileLoaded({
+          account: currentAccount,
+          profileResponse: { settings: settings as Settings },
+        }),
+      );
+      expect(state.settings).toMatchObject(expected);
+      // The fixed settings are saved back to the server
+      const sentSettings = Object.assign(
+        {},
+        ...state.updateQueue.map((update) => update.action === 'setting' && update.payload),
+      ) as Partial<Settings>;
+      expect(sentSettings).toMatchObject(expected);
+    });
+
+    it(`${name} when loading from local storage`, () => {
+      const state = dimApi(
+        initialState,
+        profileLoadedFromIDB({
+          ...savedState(),
+          settings: { ...apiInitialState.settings, ...settings },
+        }),
+      );
+      expect(state.settings).toMatchObject(expected);
+    });
+  }
+});
+
+describe('profileLoadedFromIDB', () => {
+  it('restores the saved data and pending updates', () => {
+    const pending = reduce(initialState, setItemTag({ itemId: '1', tag: 'favorite' })).updateQueue;
+    const saved = savedState({
+      settings: { ...apiInitialState.settings, itemSize: 50 },
+      profiles: {
+        [currentAccountKey]: {
+          profileLastLoaded: 0,
+          loadouts: { a: apiLoadout('a') },
+          tags: { '1': { id: '1', tag: 'favorite' } },
+          triumphs: [100],
+        },
+      },
+      itemHashTags: { '500': { hash: 500, tag: 'junk' } },
+      searches: { 1: [], 2: [search('is:masterwork is:weapon', { saved: true })] },
+      updateQueue: pending,
+    });
+
+    const state = dimApi(initialState, profileLoadedFromIDB(saved));
+
+    expect(state.profileLoadedFromIndexedDb).toBe(true);
+    expect(state.settings.itemSize).toBe(50);
+    expect(state.profiles).toEqual(saved.profiles);
+    expect(state.itemHashTags).toEqual(saved.itemHashTags);
+    expect(state.searches).toEqual(saved.searches);
+    expect(state.updateQueue).toEqual(pending);
+  });
+
+  it('just marks loading done when nothing was saved', () => {
+    const state = dimApi(initialState, profileLoadedFromIDB(undefined));
+    expect(state).toEqual({ ...initialState, profileLoadedFromIndexedDb: true });
+  });
+
+  // TODO: Known bug - the saved data overwrites the replayed update queue
+  it.failing('keeps changes made before the saved data finished loading', () => {
+    const state = reduce(
+      initialState,
+      setItemTag({ itemId: '1', tag: 'favorite' }),
+      profileLoadedFromIDB(
+        savedState({
+          profiles: {
+            [currentAccountKey]: {
+              profileLastLoaded: 0,
+              loadouts: {},
+              tags: { '2': { id: '2', tag: 'junk' } },
+              triumphs: [],
+            },
+          },
+        }),
+      ),
+    );
+
+    expect(state.profiles[currentAccountKey].tags).toEqual({
+      '1': { id: '1', tag: 'favorite' },
+      '2': { id: '2', tag: 'junk' },
+    });
+    expect(state.updateQueue).toMatchObject([
+      { action: 'tag', payload: { id: '1', tag: 'favorite' } },
+    ]);
+  });
+});
+
+/** Run a sequence of actions through the reducer as the current account. */
+function reduce(state: DimApiState, ...actions: DimApiAction[]) {
+  return actions.reduce((s, action) => dimApi(s, action, currentAccount), state);
+}
+
+function dimLoadout(id: string) {
+  return {
+    id,
+    name: `loadout ${id}`,
+    classType: DestinyClass.Warlock,
+    items: [],
+    clearSpace: false,
+  };
+}
+
+function apiLoadout(id: string, name = `loadout ${id}`): Loadout {
+  return {
+    id,
+    name,
+    classType: DestinyClass.Warlock,
+    equipped: [],
+    unequipped: [],
+    clearSpace: false,
+  };
+}
+
+function search(query: string, overrides: Partial<Search> = {}): Search {
+  return {
+    query,
+    usageCount: 1,
+    lastUsage: 1000,
+    saved: false,
+    type: SearchType.Item,
+    ...overrides,
+  };
+}
+
+function customStat(statHash: number, label: string): Settings['customStats'][number] {
+  return { statHash, label, shortLabel: label, class: DestinyClass.Unknown, weights: {} };
+}
+
+function savedState(
+  overrides: Partial<Parameters<typeof profileLoadedFromIDB>[0]> = {},
+): NonNullable<Parameters<typeof profileLoadedFromIDB>[0]> {
+  return {
+    settings: apiInitialState.settings,
+    profiles: {},
+    itemHashTags: {},
+    searches: { 1: [], 2: [] },
+    updateQueue: [],
+    globalSettings: apiInitialState.globalSettings,
+    ...overrides,
+  };
+}
