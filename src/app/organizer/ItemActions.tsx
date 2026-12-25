@@ -1,4 +1,3 @@
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import Dropdown, { Option } from 'app/dim-ui/Dropdown';
 import KeyHelp from 'app/dim-ui/KeyHelp';
 import { useHotkey, useHotkeys } from 'app/hotkeys/useHotkey';
@@ -15,6 +14,7 @@ import {
   tagIcon,
   unlockedIcon,
 } from 'app/shell/icons';
+import { IconDefinition } from 'app/shell/icons/custom/utils';
 import { useIsPhonePortrait } from 'app/shell/selectors';
 import { useCallback, useMemo } from 'react';
 import * as styles from './ItemActions.m.scss';

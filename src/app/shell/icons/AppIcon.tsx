@@ -1,8 +1,7 @@
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import clsx from 'clsx';
 import { memo } from 'react';
 import './AppIcon.scss';
+import { IconDefinition } from './custom/utils';
 
 function AppIcon({
   icon,
@@ -27,13 +26,16 @@ function AppIcon({
     );
   } else {
     return (
-      <FontAwesomeIcon
-        className={clsx('app-icon', className)}
+      <svg
+        className={clsx('svg-inline--fa', 'app-icon', className, spinning ? 'fa-spin' : false)}
+        data-icon={icon.name}
+        role="img"
         aria-hidden={ariaHidden}
-        icon={icon}
-        title={title}
-        spin={spinning}
-      />
+        viewBox={`0 0 ${icon.width} ${icon.height}`}
+      >
+        {title && <title>{title}</title>}
+        <path fill="currentColor" d={icon.pathData} />
+      </svg>
     );
   }
 }

@@ -1,6 +1,6 @@
 import { ItemAnnotation, ItemHashTag } from '@destinyitemmanager/dim-api-types';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { I18nKey, tl } from 'app/i18next-t';
+import { IconDefinition } from 'app/shell/icons/custom/utils';
 import { ThunkResult } from 'app/store/types';
 import { filterMap, isEmpty } from 'app/utils/collections';
 import { infoLog, warnLog } from 'app/utils/log';
