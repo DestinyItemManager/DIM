@@ -139,7 +139,11 @@ export default function LoadoutView({
             />
           )}
           {loadout.classType === DestinyClass.Unknown && (
-            <ClassIcon className={styles.classIcon} classType={loadout.classType} />
+            <ClassIcon
+              title={t('Loadouts.Any')}
+              className={styles.classIcon}
+              classType={loadout.classType}
+            />
           )}
           <ColorDestinySymbols text={loadout.name} />
         </h2>
@@ -160,7 +164,7 @@ export default function LoadoutView({
                 }
                 return (
                   <PressTip className={styles.finding} key={finding} tooltip={description}>
-                    <AppIcon icon={display.icon} /> {t(display.name)}
+                    <AppIcon ariaHidden icon={display.icon} /> {t(display.name)}
                   </PressTip>
                 );
               }),

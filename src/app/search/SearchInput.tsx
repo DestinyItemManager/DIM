@@ -23,7 +23,7 @@ export function SearchInput({
 
   return (
     <div className="search-filter" role="search">
-      <AppIcon icon={searchIcon} className="search-bar-icon" />
+      <AppIcon ariaHidden icon={searchIcon} className="search-bar-icon" />
       <input
         autoComplete="off"
         autoCorrect="off"

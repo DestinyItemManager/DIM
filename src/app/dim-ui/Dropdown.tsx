@@ -93,10 +93,10 @@ export default function Dropdown({
         className={kebab ? styles.kebabButton : styles.button}
       >
         {kebab ? (
-          <AppIcon icon={kebabIcon} />
+          <AppIcon ariaHidden icon={kebabIcon} />
         ) : (
           <>
-            {children} <AppIcon icon={expandDownIcon} className={styles.arrow} />
+            {children} <AppIcon ariaHidden icon={expandDownIcon} className={styles.arrow} />
           </>
         )}
       </button>

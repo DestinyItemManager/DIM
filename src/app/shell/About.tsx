@@ -111,7 +111,7 @@ export default function About() {
           <div>
             <h2>
               <ExternalLink href={openCollectiveLinkDirect}>
-                <AppIcon icon={heartIcon} />
+                <AppIcon ariaHidden icon={heartIcon} />
                 {t('Views.Support.Support')}
               </ExternalLink>
             </h2>
@@ -126,7 +126,7 @@ export default function About() {
         <div>
           <h2>
             <ExternalLink href={userGuideLink}>
-              <AppIcon icon={helpIcon} />
+              <AppIcon ariaHidden icon={helpIcon} />
               {t('Views.About.Wiki')}
             </ExternalLink>
           </h2>
@@ -136,7 +136,7 @@ export default function About() {
           <div>
             <h2>
               <ExternalLink href={storeLinkDirect}>
-                <AppIcon icon={faTshirt} />
+                <AppIcon ariaHidden icon={faTshirt} />
                 {t('Header.Shop')}
               </ExternalLink>
             </h2>
@@ -148,7 +148,7 @@ export default function About() {
         <div>
           <h2>
             <ExternalLink href={discordLink}>
-              <AppIcon icon={faDiscord} />
+              <AppIcon ariaHidden icon={faDiscord} />
               {t('Views.About.Discord')}
             </ExternalLink>
           </h2>
@@ -157,7 +157,7 @@ export default function About() {
         <div>
           <h2>
             <ExternalLink href={githubLinkDirect}>
-              <AppIcon icon={faGithub} />
+              <AppIcon ariaHidden icon={faGithub} />
               {t('Views.About.GitHub')}
             </ExternalLink>
           </h2>

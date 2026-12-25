@@ -96,7 +96,7 @@ export function bulkTagItems(
                 });
               }}
             >
-              <AppIcon icon={undoIcon} /> {t('Filter.Undo')}
+              <AppIcon ariaHidden icon={undoIcon} /> {t('Filter.Undo')}
             </NotificationButton>
           </>
         ),

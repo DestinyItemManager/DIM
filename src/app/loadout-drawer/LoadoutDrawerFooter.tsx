@@ -132,7 +132,7 @@ export default function LoadoutDrawerFooter({
             title={t('Loadouts.Undo')}
             disabled={!hasUndo}
           >
-            <AppIcon icon={undoIcon} />
+            <AppIcon ariaHidden icon={undoIcon} />
           </button>
         )}
         {redo && (
@@ -143,7 +143,7 @@ export default function LoadoutDrawerFooter({
             title={t('Loadouts.Redo')}
             disabled={!hasRedo}
           >
-            <AppIcon icon={redoIcon} />
+            <AppIcon ariaHidden icon={redoIcon} />
           </button>
         )}
         {onShare && (
@@ -153,7 +153,7 @@ export default function LoadoutDrawerFooter({
             onClick={onShare}
             title={t('Loadouts.ShareLoadout')}
           >
-            <AppIcon icon={shareIcon} /> {t('Loadouts.ShareLoadout')}
+            <AppIcon ariaHidden icon={shareIcon} /> {t('Loadouts.ShareLoadout')}
           </button>
         )}
         <UserGuideLink topic="Loadouts" />

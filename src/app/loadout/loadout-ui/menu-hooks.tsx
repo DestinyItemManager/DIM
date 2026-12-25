@@ -130,7 +130,7 @@ export function useLoadoutFilterPills(
           value: { tag: 'finding', finding },
           content: (
             <>
-              <AppIcon icon={display.icon} />
+              <AppIcon ariaHidden icon={display.icon} />
               {t(display.name)}
               {` (${affectedLoadouts.size})`}
             </>
@@ -250,12 +250,12 @@ function AnalysisProgress({
     <div className={clsx(className, styles.analyzingText)}>
       {busy ? (
         <>
-          <AppIcon icon={refreshIcon} spinning />
+          <AppIcon ariaHidden icon={refreshIcon} spinning />
           {t('LoadoutAnalysis.Analyzing', { numAnalyzed, numLoadouts })}
         </>
       ) : (
         <>
-          <AppIcon icon={faCheckCircle} />
+          <AppIcon ariaHidden icon={faCheckCircle} />
           {t('LoadoutAnalysis.Analyzed', { numLoadouts })}
         </>
       )}

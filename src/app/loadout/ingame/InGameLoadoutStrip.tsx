@@ -155,7 +155,7 @@ function InGameLoadoutTile({
   if (matchingLoadouts.length) {
     tooltipContent.push(
       <React.Fragment key="matchingloadouts">
-        <AppIcon icon={saveIcon} /> {t('InGameLoadout.MatchingLoadouts')}
+        <AppIcon ariaHidden icon={saveIcon} /> {t('InGameLoadout.MatchingLoadouts')}
         <ul className={styles.matchingLoadouts}>
           {matchingLoadouts.map((l) => (
             <li key={l.loadout.id}>
@@ -170,7 +170,11 @@ function InGameLoadoutTile({
     tooltipContent.push(
       <React.Fragment key="isequipped">
         {tooltipContent.length > 1 && <hr />}
-        <AppIcon icon={faCheckCircle} className={clsx(styles.statusAppIcon, styles.equipAlready)} />
+        <AppIcon
+          ariaHidden
+          icon={faCheckCircle}
+          className={clsx(styles.statusAppIcon, styles.equipAlready)}
+        />
         <span> {t('InGameLoadout.CurrentlyEquipped')}</span>
       </React.Fragment>,
     );
@@ -179,6 +183,7 @@ function InGameLoadoutTile({
       <React.Fragment key="equippable">
         {tooltipContent.length > 1 && <hr />}
         <AppIcon
+          ariaHidden
           icon={isEquippable ? faCheckCircle : faExclamationCircle}
           className={clsx(styles.statusAppIcon, isEquippable ? styles.equipOk : styles.equipNok)}
         />
@@ -200,13 +205,16 @@ function InGameLoadoutTile({
         />{' '}
       </div>
       <AppIcon
+        ariaHidden
         icon={isEquipped || isEquippable ? faCheckCircle : faExclamationCircle}
         className={clsx(
           styles.statusAppIcon,
           isEquipped ? styles.equipAlready : isEquippable ? styles.equipOk : styles.equipNok,
         )}
       />
-      {matchingLoadouts.length > 0 && <AppIcon icon={saveIcon} className={styles.statusAppIcon} />}
+      {matchingLoadouts.length > 0 && (
+        <AppIcon ariaHidden icon={saveIcon} className={styles.statusAppIcon} />
+      )}
     </div>
   );
 

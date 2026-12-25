@@ -283,7 +283,7 @@ export default function Sheet({
         aria-keyshortcuts="esc"
         aria-label={t('General.Close')}
       >
-        <AppIcon icon={disabledIcon} />
+        <AppIcon ariaHidden icon={disabledIcon} />
       </button>
 
       <div className={styles.container} onPointerDown={disabled ? undefined : dragHandleDown}>

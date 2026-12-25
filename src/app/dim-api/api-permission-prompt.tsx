@@ -36,7 +36,7 @@ export function promptForApiPermission() {
         <div>{t('Storage.ApiPermissionPrompt.Description')}</div>
         <div className={styles.buttons}>
           <NotificationButton onClick={ok}>
-            <AppIcon icon={faCheck} /> {t('Storage.ApiPermissionPrompt.Yes')}
+            <AppIcon ariaHidden icon={faCheck} /> {t('Storage.ApiPermissionPrompt.Yes')}
           </NotificationButton>
           <NotificationButton onClick={no}>
             {t('Storage.ApiPermissionPrompt.No')}

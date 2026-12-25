@@ -218,7 +218,7 @@ export default function InfusionFinder() {
   const missingItem = (
     <div className={clsx('item', styles.missingItem)}>
       <div className="item-img">
-        <AppIcon icon={helpIcon} />
+        <AppIcon ariaHidden icon={helpIcon} />
       </div>
       <div className="item-stat">???</div>
     </div>
@@ -240,17 +240,17 @@ export default function InfusionFinder() {
           <div className={styles.infusionEquation}>
             {effectiveTarget ? <ConnectedInventoryItem item={effectiveTarget} /> : missingItem}
             <div className={styles.icon}>
-              <AppIcon icon={plusIcon} />
+              <AppIcon ariaHidden icon={plusIcon} />
             </div>
             {effectiveSource ? <ConnectedInventoryItem item={effectiveSource} /> : missingItem}
             <div className={styles.icon}>
-              <AppIcon icon={faEquals} />
+              <AppIcon ariaHidden icon={faEquals} />
             </div>
             {result ? <ConnectedInventoryItem item={result} /> : missingItem}
           </div>
           <div className={styles.infuseActions}>
             <button type="button" className="dim-button" onClick={switchDirection}>
-              <AppIcon icon={faRandom} /> {t('Infusion.SwitchDirection')}
+              <AppIcon ariaHidden icon={faRandom} /> {t('Infusion.SwitchDirection')}
             </button>
             {result && effectiveSource && effectiveTarget && (
               <button
@@ -260,7 +260,7 @@ export default function InfusionFinder() {
                   transferItems(dispatch, currentStore, onClose, effectiveSource, effectiveTarget)
                 }
               >
-                <AppIcon icon={faArrowCircleDown} /> {t('Infusion.TransferItems')}
+                <AppIcon ariaHidden icon={faArrowCircleDown} /> {t('Infusion.TransferItems')}
               </button>
             )}
           </div>

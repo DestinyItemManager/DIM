@@ -102,7 +102,7 @@ export default function ItemPopup({
       )}
       {nonPullablePostmasterItem(item) && (
         <div className={styles.failureReason}>
-          <AlertIcon /> {t('MovePopup.CantPullFromPostmaster')}
+          <AlertIcon ariaHidden /> {t('MovePopup.CantPullFromPostmaster')}
         </div>
       )}
       {isPhonePortrait && itemActionsModel.hasAccessoryControls && (

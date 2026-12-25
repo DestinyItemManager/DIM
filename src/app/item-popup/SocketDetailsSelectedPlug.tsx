@@ -309,7 +309,7 @@ export default function SocketDetailsSelectedPlug({
         >
           {insertInProgress && (
             <span>
-              <AppIcon icon={refreshIcon} spinning={true} />
+              <AppIcon ariaHidden icon={refreshIcon} spinning={true} />
             </span>
           )}
           <span className={styles.insertLabel}>

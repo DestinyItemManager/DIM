@@ -1281,6 +1281,8 @@
     "OrnamentDisplayExplanationEnabled": "Hovering or long-pressing armor will hide its ornament",
     "OrnamentDisplayExplanationHide": "Hovering or long-pressing an item will hide its ornament",
     "OrnamentDisplayExplanationShow": "Hovering or long-pressing an item will show its ornament",
+    "MoveDown": "Move down",
+    "MoveUp": "Move up",
     "ResetToDefault": "Reset",
     "ReverseSort": "Toggle forward/reverse sort",
     "SetSort": "Sort items by:",

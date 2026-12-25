@@ -1,3 +1,4 @@
+import { t } from 'app/i18next-t';
 import { dimNeedsUpdate$ } from 'app/register-service-worker';
 import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import { useEventBusListener } from 'app/utils/hooks';
@@ -32,7 +33,7 @@ export default function MenuBadge() {
   }, [getAlerts]);
 
   if (dimNeedsUpdate) {
-    return <AppIcon className={styles.upgrade} icon={updateIcon} />;
+    return <AppIcon title={t('Header.UpgradeDIM')} className={styles.upgrade} icon={updateIcon} />;
   }
 
   if (alerts.length) {

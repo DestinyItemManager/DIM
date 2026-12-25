@@ -134,18 +134,18 @@ function ApplyLoadoutProgressBody({
   return (
     <>
       <div className={styles.loadoutDetails}>
-        <AppIcon icon={progressIcon} spinning={progressIcon === refreshIcon} />
+        <AppIcon ariaHidden icon={progressIcon} spinning={progressIcon === refreshIcon} />
         {t(messageByPhase[phase])}
       </div>
       {equipNotPossible && (
         <div className={styles.warning}>
-          <AlertIcon className={styles.warningIcon} />
+          <AlertIcon ariaHidden className={styles.warningIcon} />
           {t('BungieService.DestinyCannotPerformActionAtThisLocation')}
         </div>
       )}
       {inGameLoadoutInActivity && (
         <div className={styles.warning}>
-          <AlertIcon className={styles.warningIcon} />
+          <AlertIcon ariaHidden className={styles.warningIcon} />
           {t('Loadouts.ApplyInGameLoadoutInGame')}
         </div>
       )}
@@ -294,7 +294,7 @@ function MoveItemNotificationIcon({ completion }: { completion: Promise<unknown>
 
   return (
     <div className={clsx(styles.progressIcon, moveStateClasses[inProgress])}>
-      <AppIcon icon={progressIcon} spinning={inProgress === MoveState.InProgress} />
+      <AppIcon ariaHidden icon={progressIcon} spinning={inProgress === MoveState.InProgress} />
     </div>
   );
 }

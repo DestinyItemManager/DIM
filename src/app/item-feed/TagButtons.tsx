@@ -1,4 +1,5 @@
 import { addCompareItem } from 'app/compare/actions';
+import { t } from 'app/i18next-t';
 import { setTag } from 'app/inventory/actions';
 import { TagValue, tagConfig } from 'app/inventory/dim-item-info';
 import { DimItem } from 'app/inventory/item-types';
@@ -28,8 +29,14 @@ export default function TagButtons({ item, tag }: { item: DimItem; tag: TagValue
 
   return (
     <div className={styles.tagButtons}>
-      <button key="compare" className="dim-button" type="button" onClick={openCompare}>
-        <AppIcon icon={compareIcon} />
+      <button
+        key="compare"
+        className="dim-button"
+        type="button"
+        onClick={openCompare}
+        title={t('Compare.Button')}
+      >
+        <AppIcon ariaHidden icon={compareIcon} />
       </button>
       {tagOptions.map((tagOption) => (
         <button
@@ -38,8 +45,9 @@ export default function TagButtons({ item, tag }: { item: DimItem; tag: TagValue
           type="button"
           disabled={tagOption.type === tag}
           onClick={() => handleSetTag(tagOption.type)}
+          title={t(tagOption.label)}
         >
-          <AppIcon icon={tagOption.icon} />
+          <AppIcon ariaHidden icon={tagOption.icon} />
         </button>
       ))}
     </div>

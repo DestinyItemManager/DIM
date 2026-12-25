@@ -55,7 +55,7 @@ function ItemActions({
     key: tagInfo.label,
     content: (
       <>
-        {tagInfo.icon && <AppIcon icon={tagInfo.icon} />} {t(tagInfo.label)}
+        {tagInfo.icon && <AppIcon ariaHidden icon={tagInfo.icon} />} {t(tagInfo.label)}
         {!isPhonePortrait && tagInfo.hotkey && (
           <KeyHelp combo={tagInfo.hotkey} className={styles.keyHelp} />
         )}
@@ -120,7 +120,7 @@ function ItemActions({
         name="lock"
         onClick={() => onLock(true)}
       >
-        <AppIcon icon={lockIcon} />
+        <AppIcon ariaHidden icon={lockIcon} />
         <span className={styles.label}>{t('Organizer.Lock')}</span>
       </button>
       <button
@@ -130,7 +130,7 @@ function ItemActions({
         name="unlock"
         onClick={() => onLock(false)}
       >
-        <AppIcon icon={unlockedIcon} />
+        <AppIcon ariaHidden icon={unlockedIcon} />
         <span className={styles.label}>{t('Organizer.Unlock')}</span>
       </button>
       <Dropdown
@@ -139,7 +139,7 @@ function ItemActions({
         options={tagItems}
         className={styles.actionButton}
       >
-        <AppIcon icon={tagIcon} />
+        <AppIcon ariaHidden icon={tagIcon} />
         <span className={styles.label}>{t('Organizer.BulkTag')}</span>
       </Dropdown>
       <Dropdown
@@ -148,7 +148,7 @@ function ItemActions({
         options={moveItems}
         className={styles.actionButton}
       >
-        <AppIcon icon={moveIcon} />
+        <AppIcon ariaHidden icon={moveIcon} />
         <span className={styles.label}>{t('Organizer.BulkMove')}</span>
       </Dropdown>
       <button
@@ -160,7 +160,7 @@ function ItemActions({
         title={`${t('Organizer.Note')} [N]`}
         aria-keyshortcuts="n"
       >
-        <AppIcon icon={stickyNoteIcon} />
+        <AppIcon ariaHidden icon={stickyNoteIcon} />
         <span className={styles.label}>{t('Organizer.Note')}</span>
       </button>
       <button
@@ -172,7 +172,7 @@ function ItemActions({
         title={`${t('Compare.Button')} [C]`}
         aria-keyshortcuts="c"
       >
-        <AppIcon icon={compareIcon} />
+        <AppIcon ariaHidden icon={compareIcon} />
         <span className={styles.label}>{t('Compare.Button')}</span>
       </button>
       <span className={styles.tip}> {t('Organizer.ShiftTip')}</span>

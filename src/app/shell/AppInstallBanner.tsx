@@ -26,8 +26,8 @@ export default function AppInstallBanner({ onClick }: { onClick: React.MouseEven
   return (
     <a className={styles.banner} onClick={onClick}>
       <span>{t('Header.InstallDIMBanner')}</span>
-      <button type="button" className={styles.hideButton} onClick={hide}>
-        <AppIcon icon={closeIcon} />
+      <button type="button" className={styles.hideButton} onClick={hide} title={t('General.Close')}>
+        <AppIcon ariaHidden icon={closeIcon} />
       </button>
     </a>
   );

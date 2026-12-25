@@ -127,7 +127,7 @@ export default function LoadoutShareSheet({
                     onClick={() => handleShare(onClose)}
                     disabled={!shareUrl}
                   >
-                    <AppIcon icon={shareIcon} /> {t('Loadouts.Share.NativeShare')}
+                    <AppIcon ariaHidden icon={shareIcon} /> {t('Loadouts.Share.NativeShare')}
                   </button>
                 ) : (
                   <button
@@ -136,7 +136,7 @@ export default function LoadoutShareSheet({
                     onClick={handleCopy}
                     disabled={!shareUrl}
                   >
-                    <AppIcon icon={copyIcon} /> {t('Loadouts.Share.CopyButton')}
+                    <AppIcon ariaHidden icon={copyIcon} /> {t('Loadouts.Share.CopyButton')}
                   </button>
                 )}
               </div>

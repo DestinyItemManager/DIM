@@ -93,12 +93,22 @@ export default function EnergyMeter({ item }: { item: DimItem }) {
                 previewCapacity={previewCapacity || energyCapacity}
               />
               {$featureFlags.awa && (
-                <button type="button" onClick={applyChanges} className={styles.upgradeButton}>
-                  <AppIcon icon={enabledIcon} />
+                <button
+                  type="button"
+                  onClick={applyChanges}
+                  title={t('Loadouts.Apply')}
+                  className={styles.upgradeButton}
+                >
+                  <AppIcon ariaHidden icon={enabledIcon} />
                 </button>
               )}
-              <button type="button" onClick={resetPreview} className={styles.upgradeButton}>
-                <AppIcon icon={disabledIcon} />
+              <button
+                type="button"
+                onClick={resetPreview}
+                title={t('Dialog.Cancel')}
+                className={styles.upgradeButton}
+              >
+                <AppIcon ariaHidden icon={disabledIcon} />
               </button>
             </motion.div>
           )}

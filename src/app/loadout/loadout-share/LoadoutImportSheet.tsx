@@ -79,7 +79,11 @@ export default function LoadoutImportSheet({
           {state !== 'ok' &&
             (state === 'fetching' ? (
               <span>
-                <AppIcon icon={refreshIcon} spinning={true} />
+                <AppIcon
+                  title={t('Loadouts.Share.Placeholder')}
+                  icon={refreshIcon}
+                  spinning={true}
+                />
               </span>
             ) : state.includes('404') ? (
               t('Loadouts.Import.Error404')

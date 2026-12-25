@@ -35,7 +35,7 @@ export function PullFromPostmaster({ store }: { store: DimStore }) {
 
   return (
     <button type="button" className={styles.button} onClick={onClick}>
-      <AppIcon spinning={working} icon={working ? refreshIcon : sendIcon} />
+      <AppIcon ariaHidden spinning={working} icon={working ? refreshIcon : sendIcon} />
       <span className={styles.badge}>{numPullablePostmasterItems}</span>
       <span>{t('Loadouts.PullFromPostmaster')}</span>
     </button>

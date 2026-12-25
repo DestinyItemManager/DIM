@@ -49,7 +49,7 @@ export default function SelectAccount({ path }: { path?: string }) {
         {t('Accounts.MissingAccountWarning')} {t('Accounts.SwitchAccounts')}
       </p>
       <div onClick={onLogOut} role="button">
-        <AppIcon icon={signOutIcon} />
+        <AppIcon ariaHidden icon={signOutIcon} />
         &nbsp;
         {t('Settings.LogOut')}
       </div>
