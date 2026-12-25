@@ -1,6 +1,7 @@
 ## Next
 
 * Fixed cases where the search results sheet could show every item when there was no search.
+* Fixed the duplicate perks search filters on iOS 16.
 
 ## 8.155.0 <span class="changelog-date">(2026-12-20)</span>
 
