@@ -36,6 +36,7 @@ export function SpecialtyModSlotIcon({ item, className }: { item: DimItem; class
     <PressTip
       minimal
       tooltip={emptySlotItem.itemTypeDisplayName}
+      label={emptySlotItem.itemTypeDisplayName}
       key={emptySlotItem.hash}
       className={clsx(className, styles.specialtyModIcon)}
       style={bungieBackgroundStyle(background)}

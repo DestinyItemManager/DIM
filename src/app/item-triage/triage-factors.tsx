@@ -89,6 +89,7 @@ const itemFactors: Record<string, Factor> = {
         found.push(
           <PressTip
             key={intrinsicArmorPerk.plugDef.hash}
+            label={intrinsicArmorPerk.plugDef.displayProperties.name}
             tooltip={() => <DimPlugTooltip item={item} plug={intrinsicArmorPerk} />}
           >
             <DefItemIcon
@@ -134,6 +135,7 @@ const itemFactors: Record<string, Factor> = {
         <PressTip
           elementType="span"
           tooltip={<DimPlugTooltip item={item} plug={archetypeSocket.plugged} />}
+          label={archetypeSocket.plugged.plugDef.displayProperties.name}
         >
           <BungieImage
             className={styles.inlineIcon2}

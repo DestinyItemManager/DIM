@@ -57,7 +57,10 @@ export function FashionMods({
           plug={ornamentItem as PluggableInventoryItemDefinition}
         />
       ) : (
-        <PressTip tooltip={<div>{t('FashionDrawer.NoPreference')}</div>}>
+        <PressTip
+          tooltip={<div>{t('FashionDrawer.NoPreference')}</div>}
+          label={t('FashionDrawer.NoPreference')}
+        >
           <div className={clsx('item', styles.missingItem)}>
             <DefItemIcon itemDef={defaultOrnament} />
           </div>

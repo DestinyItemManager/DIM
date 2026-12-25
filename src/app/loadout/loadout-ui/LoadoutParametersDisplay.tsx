@@ -88,7 +88,10 @@ export default function LoadoutParametersDisplay({ params }: { params: LoadoutPa
         >
           {statConstraints.map((s) => (
             <div key={s.statHash} className={styles.loStat}>
-              <BungieImage src={defs.Stat.get(s.statHash).displayProperties.icon} />
+              <BungieImage
+                src={defs.Stat.get(s.statHash).displayProperties.icon}
+                alt={defs.Stat.get(s.statHash).displayProperties.name}
+              />
               <StatConstraintRange statConstraint={s} />
             </div>
           ))}

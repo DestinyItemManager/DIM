@@ -101,3 +101,23 @@ test('tagging an item saves the tag to the DIM API', async ({ page, mockApi }) =
     updates: [{ action: 'tag', payload: { id: malfeasance.id, tag: 'favorite' } }],
   });
 });
+
+test('tooltips open on keyboard focus and close with Escape', async ({ page }) => {
+  const refresh = page.getByRole('button', { name: /^Refresh/ });
+  const tooltip = page.getByRole('tooltip');
+
+  await refresh.focus();
+  await expect(tooltip).toBeVisible();
+  await expect(refresh).toHaveAttribute('aria-describedby', (await tooltip.getAttribute('id'))!);
+
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+  await expect(refresh).not.toHaveAttribute('aria-describedby');
+});
+
+test('perks in the item popup are named', async ({ page }) => {
+  await page.getByTitle(`${malfeasance.name}\nHand Cannon`).click();
+  await expect(
+    page.getByRole('dialog').getByRole('img', { name: 'Explosive Shadow' }).first(),
+  ).toBeVisible();
+});

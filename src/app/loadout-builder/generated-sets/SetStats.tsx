@@ -102,7 +102,10 @@ export function TierlessSetStats({
       </span>
       <SetBonusesStatus setBonusStatus={setBonusStatus} />
       {setBonusModWarning && (
-        <PressTip tooltip={t('LoadoutBuilder.SetBonusModWarning')}>
+        <PressTip
+          tooltip={t('LoadoutBuilder.SetBonusModWarning')}
+          label={t('LoadoutBuilder.SetBonusModWarning')}
+        >
           <AlertIcon ariaHidden className={styles.statBarWarningIcon} />
         </PressTip>
       )}

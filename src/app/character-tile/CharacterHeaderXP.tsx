@@ -30,7 +30,7 @@ export default function CharacterHeaderXPBar({ store }: { store: D1Store }) {
   const { levelBar, xpTillMote } = getLevelBar(store);
   return (
     <div className={styles.xpBar}>
-      <PressTip tooltip={xpTillMote}>
+      <PressTip tooltip={xpTillMote} label={xpTillMote}>
         <div className={styles.levelBar}>
           <div
             className={clsx(styles.levelBarProgress, {

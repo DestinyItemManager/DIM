@@ -92,6 +92,9 @@ export function SetBonusesStatus({
   return (
     <PressTip
       className={styles.setBonusesStatus}
+      label={displayIterable
+        .flatMap((b) => b.activePerks.map(({ perkDef }) => perkDef.displayProperties.name))
+        .join(', ')}
       tooltip={
         <>
           {displayIterable.map(({ bonusDef, activePerks }) => (
@@ -162,6 +165,7 @@ export function SetPerk({
   return (
     <PressTip
       tooltip={tooltip}
+      label={noLabel ? perkDef.displayProperties.name : undefined}
       placement="top"
       className={clsx(styles.perk, noLabel && styles.justCircle)}
     >

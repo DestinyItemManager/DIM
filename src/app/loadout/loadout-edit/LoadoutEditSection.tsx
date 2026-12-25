@@ -132,7 +132,7 @@ export default function LoadoutEditSection({
         <div className={styles.title}>
           <h3>{title}</h3>
           {titleInfo !== undefined && (
-            <PressTip tooltip={titleInfo}>
+            <PressTip tooltip={titleInfo} label={titleInfo}>
               <AppIcon ariaHidden icon={helpIcon} />
             </PressTip>
           )}
