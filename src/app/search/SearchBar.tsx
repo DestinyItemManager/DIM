@@ -259,6 +259,34 @@ function SearchBar({
     [onQueryChanged],
   );
 
+  // Cancel a pending debounced update, if there is one (the instant
+  // variant is just onQueryChanged itself, which has no timer).
+  const cancelDebouncedUpdateQuery = useCallback(() => {
+    if (!instant) {
+      (debouncedUpdateQuery as unknown as { cancel: () => void }).cancel();
+    }
+  }, [debouncedUpdateQuery, instant]);
+
+  // Drop any pending debounced update when the query is reset from outside
+  // (e.g. Header's pathname effect on navigation), so a stale update from
+  // the previous page can't resurrect the old query after the reset.
+  useEffect(() => {
+    if (!instant && (searchQueryVersion || 0) > 0) {
+      cancelDebouncedUpdateQuery();
+    }
+  }, [searchQueryVersion, cancelDebouncedUpdateQuery, instant]);
+
+  // Cancel a pending debounced update on unmount so it can't fire into a
+  // store after this search bar has gone away.
+  useEffect(
+    () => () => {
+      if (!instant) {
+        cancelDebouncedUpdateQuery();
+      }
+    },
+    [debouncedUpdateQuery, instant, cancelDebouncedUpdateQuery],
+  );
+
   const liveQuery = useDeferredValue(liveQueryLive);
 
   const { valid, saveable } = validateQuery(liveQuery);
@@ -364,7 +392,10 @@ function SearchBar({
     }
   }
 
-  // Reset live query when search version changes
+  // Reset live query when search version changes. Note that setInputValue
+  // goes through downshift's onInputValueChange, which schedules a
+  // debouncedUpdateQuery for the reset value - that's fine, it just
+  // re-dispatches the same query the reset already set.
   useEffect(() => {
     if (searchQuery !== undefined && (searchQueryVersion || 0) > 0) {
       setInputValue(searchQuery);

@@ -70,7 +70,7 @@ export default function MainSearchBarActions() {
         </motion.div>
       )}
 
-      {searchResultsOpen && (
+      {searchResultsOpen && searchQuery && (
         <SearchResults
           items={queryValid ? filteredItems : emptyArray()}
           onClose={handleCloseSearchResults}

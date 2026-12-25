@@ -65,9 +65,10 @@ export const shell: Reducer<ShellState, ShellAction> = (
             searchQueryVersion: updateVersion
               ? state.searchQueryVersion + 1
               : state.searchQueryVersion,
-            searchResultsOpen:
-              (query && state.searchResultsOpen) ||
-              Boolean(state.isPhonePortrait && !state.searchQuery && query),
+            // A blank query can't have results, so keep the sheet open only
+            // while there's an actual query (fixes #9275: the sheet used to
+            // stay open showing every item after the query was reset).
+            searchResultsOpen: Boolean(query && state.searchResultsOpen),
           }
         : state;
     }
