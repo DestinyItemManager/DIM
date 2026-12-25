@@ -40,6 +40,7 @@ module.exports = {
   output: process.env.I18N_OUTPUT_DIR || './',
   options: {
     debug: false,
+    compatibilityJSON: 'v4',
     removeUnusedKeys: true,
     sort: true,
     func: {

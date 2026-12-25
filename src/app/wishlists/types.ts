@@ -36,6 +36,9 @@ export interface WishListRoll {
    */
   isUndesirable?: boolean;
 
+  /** Tags supplied by the author. */
+  tags?: string[];
+
   /** Optional notes from the curator. */
   notes?: string;
 
@@ -66,6 +69,6 @@ export interface WishListInfo {
   description?: string;
   /** The number of rolls from this wish list that actually made it in (e.g. were valid and unique). */
   numRolls: number;
-  /** The number of rolls in this list that were duplicates of other lists. */
+  /** The number of rolls in this list that were duplicates in this list. */
   dupeRolls: number;
 }
