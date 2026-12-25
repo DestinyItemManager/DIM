@@ -16,14 +16,11 @@ module.exports = function (api) {
       {
         method: 'usage-global',
         version: coreJSPackage.version,
-        proposals: true,
         // corejs includes a bunch of polyfills for behavior we don't use or bugs we don't care about
         exclude: [
           // Really edge-case bugfix for Array.prototype.push and friends
           'es.array.push',
           'es.array.unshift',
-          // This fixes an obscure Webkit bug that we don't care about
-          'es.map.group-by',
           // Remove this if we start using proposed set methods like .intersection
           /^es(next)?\.set/,
           // Remove this if we start using iterator-helpers (which would be nice!)
@@ -31,7 +28,13 @@ module.exports = function (api) {
           // Not sure what exactly this is, but we have our own error-cause stuff
           'es.error.cause',
           // Only used when customizing JSON parsing w/ a "reviver"
-          'esnext.json.parse',
+          /^es(next)?\.json\./,
+          // We don't use any of these methods, but they get added for any use of Map
+          // or typed arrays. Remove the relevant one if we start using them.
+          /^es(next)?\.uint8-array/,
+          /^es(next)?\.typed-array/,
+          /^es(next)?\.array-buffer/,
+          /^es(next)?\.(weak-)?map\.get-or-insert/,
           // Edge-case bugfixes for URLSearchParams.prototype.has, delete, and size
           /^web\.url-search-params/,
           // Unneeded mis-detected DOMException extension
