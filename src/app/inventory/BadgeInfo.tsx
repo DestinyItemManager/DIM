@@ -2,7 +2,7 @@ import BreakerTypeIcon from 'app/dim-ui/BreakerTypeIcon';
 import { TOTAL_STAT_HASH } from 'app/search/d2-known-values';
 import { getD1QualityColor } from 'app/shell/formatters';
 import { isD1Item } from 'app/utils/item-utils';
-import { InventoryWishListRoll, toUiWishListRoll } from 'app/wishlists/wishlists';
+import { WishListRating, toUiWishListRoll } from 'app/wishlists/wishlists';
 import clsx from 'clsx';
 import { BucketHashes } from 'data/d2/generated-enums';
 import { useSelector } from 'react-redux';
@@ -15,7 +15,7 @@ import { notesSelector } from './selectors';
 interface Props {
   item: DimItem;
   isCapped: boolean;
-  wishlistRoll?: InventoryWishListRoll;
+  wishlistRoll?: WishListRating;
 }
 
 export function shouldShowBadge(item: DimItem) {

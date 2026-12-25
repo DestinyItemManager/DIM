@@ -2,23 +2,20 @@ export const enum DimWishList {
   WildcardItemId = -69420, // nice
 }
 
-/**
- * Interface for translating lists of wish list rolls to a format we can use.
- * Initially, support for translating banshee-44.com -> this has been built,
- * but this is here so that we can plug in support for anyone else that can
- * get us this information.
- */
+/** A curator's recommendation. Each group requires one perk on a distinct socket. */
 export interface WishListRoll {
-  /** Item hash for the recommended item, OR an item category hash, OR the special WildcardItemId. */
+  /** An item hash, legacy item category hash, or the wildcard for general and subtype rules. */
   itemHash: number;
-  /**
-   * All of the perks (perk hashes) that need to be present for an item roll to
-   * be recognized as a wish list roll.
-   * Note that we'll discard some (intrinsics, shaders, masterworks) by default.
-   * Also note that fuzzy matching isn't present, but can be faked by removing
-   * perks that are thought to have marginal bearing on an item.
-   */
+  /** Alternatives within a group are OR, groups are AND. */
+  plugs: number[][];
+  /** Flat index for perk highlights and legacy consumers. Never use it to infer combinations. */
   recommendedPerks: Set<number>;
+  /** Weapon subtypes for category rules, optionally restricted to a specific frame. */
+  weaponOnly?: boolean;
+  categories?: number[];
+  intrinsic?: number;
+  masterworkStats?: number[];
+  tags?: string[];
   /**
    * Is this an expert mode recommendation?
    * With B-44 rolls, we make sure that most every perk asked for exists
@@ -60,6 +57,9 @@ export interface WishListAndInfo {
 }
 
 export interface WishListInfo {
+  authors?: { name: string; url?: string }[];
+  createdTime?: number;
+  updatedTime?: number;
   /** The wish list URL. If undefined, this is a local wish list. */
   url: string | undefined;
   title?: string;

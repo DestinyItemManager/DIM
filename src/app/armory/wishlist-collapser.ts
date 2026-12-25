@@ -1,10 +1,6 @@
-import { D2ManifestDefinitions } from 'app/destiny2/d2-definitions';
-import { DimItem } from 'app/inventory/item-types';
 import { compareBy } from 'app/utils/comparators';
-import { enhancedVersion, unenhancedVersion } from 'app/utils/perk-utils';
+import { enhancedVersion, isEnhancedPerkHash, unenhancedVersion } from 'app/utils/perk-utils';
 import { WishListRoll } from 'app/wishlists/types';
-import { DestinyInventoryItemDefinition, TierType } from 'bungie-api-ts/destiny2';
-import { ItemCategoryHashes } from 'data/d2/generated-enums';
 import { partition } from 'es-toolkit';
 
 interface Roll {
@@ -25,40 +21,64 @@ interface Roll {
   secondaryPerkIdentifier: string;
 }
 
+/** Only consolidate recommendations with the same source, opinion and masterwork. */
+export function groupWishListRolls(rolls: WishListRoll[]) {
+  return Object.groupBy(rolls, (r) =>
+    JSON.stringify([
+      r.sourceWishListIndex,
+      r.title,
+      r.description,
+      r.notes,
+      r.tags?.toSorted(),
+      r.masterworkStats?.toSorted(),
+    ]),
+  );
+}
+
+/** Rows of perk columns. Alternatives within each column are interchangeable. */
 export function consolidateRollsForOneWeapon(
-  defs: D2ManifestDefinitions,
-  item: DimItem,
   rolls: WishListRoll[],
+  socketIndex: (hash: number) => number,
+  isMajorPerk: (hash: number) => boolean,
 ) {
-  const socketIndexByPerkHash: Record<number, number> = {};
-  if (item.sockets) {
-    for (const s of item.sockets.allSockets) {
-      if (s.isReusable) {
-        for (const p of s.plugOptions) {
-          socketIndexByPerkHash[p.plugDef.hash] = s.socketIndex;
-        }
+  // JSON recommendations can already express alternatives in one column.
+  // Flattening them would overwrite secondary perks in the same socket and
+  // incorrectly combine distinct trait options. Keep those rows intact.
+  const [grouped, single] = partition(
+    rolls,
+    (r) => r.isExpertMode && r.plugs.some((group) => group.length > 1),
+  );
+  function withEnhancedOptions(group: number[]) {
+    const hashes = new Set(group);
+    for (const hash of group) {
+      const enhanced = enhancedVersion(hash);
+      if (enhanced && socketIndex(hash) >= 0 && socketIndex(hash) === socketIndex(enhanced)) {
+        hashes.add(enhanced);
       }
     }
+    return [...hashes];
   }
 
-  const allRolls: Roll[] = rolls.map((roll) => {
+  const rows = grouped.map((roll) => roll.plugs.map(withEnhancedOptions));
+
+  const allRolls: Roll[] = single.map((roll) => {
     const [primaryPerksList, secondaryPerksList] = partition(
       Array.from(roll.recommendedPerks),
-      (h) => isMajorPerk(defs.InventoryItem.get(h)),
+      isMajorPerk,
     );
 
     // important sorting to generate comparably join()ed strings
-    primaryPerksList.sort((a, b) => socketIndexByPerkHash[a] - socketIndexByPerkHash[b]);
-    const primarySocketIndices = primaryPerksList.map((h) => socketIndexByPerkHash[h]);
+    primaryPerksList.sort((a, b) => socketIndex(a) - socketIndex(b));
+    const primarySocketIndices = primaryPerksList.map(socketIndex);
 
     const secondaryPerksMap: Record<number, number> = {};
     for (const h of secondaryPerksList) {
-      secondaryPerksMap[socketIndexByPerkHash[h]] = h;
+      secondaryPerksMap[socketIndex(h)] = h;
     }
 
     // important sorting to generate comparably join()ed strings
-    secondaryPerksList.sort((a, b) => socketIndexByPerkHash[a] - socketIndexByPerkHash[b]);
-    const secondarySocketIndices = secondaryPerksList.map((h) => socketIndexByPerkHash[h]);
+    secondaryPerksList.sort((a, b) => socketIndex(a) - socketIndex(b));
+    const secondarySocketIndices = secondaryPerksList.map(socketIndex);
 
     return {
       primaryPerksList,
@@ -107,7 +127,7 @@ export function consolidateRollsForOneWeapon(
 
         const commonPrimaryPerks = [
           ...new Set(rollsWithSameSecondaryPerks.flatMap((r) => r.primaryPerksList)),
-        ].sort(compareBy((h) => socketIndexByPerkHash[h]));
+        ].sort(compareBy(socketIndex));
 
         const commonPrimaryPerksKey = commonPrimaryPerks.join();
         if (
@@ -148,38 +168,26 @@ export function consolidateRollsForOneWeapon(
     }
   }
 
-  // Because a base perk in the wish list matches an enhanced perk on the weapon,
-  // add enhanced perks to the wish list rolls if the weapon can have them and the
-  // roll doesn't specify them
-  for (const roll of Object.values(rollsGroupedByPrimaryPerks)) {
-    for (const perk of roll.commonPrimaryPerks) {
-      const enhancedPerk = enhancedVersion(perk);
-      if (enhancedPerk && !roll.commonPrimaryPerks.includes(enhancedPerk)) {
-        const socketIndex = socketIndexByPerkHash[perk];
-        if (
-          socketIndex !== undefined &&
-          item.sockets?.allSockets.some(
-            (s) =>
-              s.socketIndex === socketIndex &&
-              s.plugOptions.some((p) => p.plugDef.hash === enhancedPerk),
-          )
-        ) {
-          roll.commonPrimaryPerks.push(enhancedPerk);
+  for (const { commonPrimaryPerks, rolls } of Object.values(rollsGroupedByPrimaryPerks)) {
+    // Put the base and enhanced versions of a trait into the same column.
+    const byColumn = Object.groupBy(withEnhancedOptions(commonPrimaryPerks), socketIndex);
+    const primary = rolls[0].primarySocketIndices.map((index) =>
+      byColumn[index].sort(compareBy((h) => Number(isEnhancedPerkHash(h)))),
+    );
+    // A trait pair must still appear when the curator also lists the same
+    // traits with a specific barrel and magazine.
+    const bySecondarySockets = Object.groupBy(rolls, (r) => r.secondarySocketIndices.join());
+    for (const group of Object.values(bySecondarySockets)) {
+      if (group[0].secondarySocketIndices.length === 0) {
+        rows.push(primary);
+      } else {
+        for (const bundle of consolidateSecondaryPerks(group)) {
+          rows.push([...bundle, ...primary]);
         }
       }
     }
   }
-
-  return Object.values(rollsGroupedByPrimaryPerks);
-}
-
-function isMajorPerk(item?: DestinyInventoryItemDefinition) {
-  return Boolean(
-    item &&
-    (item.inventory!.tierType === TierType.Common ||
-      item.itemCategoryHashes?.includes(ItemCategoryHashes.WeaponModsFrame) ||
-      item.itemCategoryHashes?.includes(ItemCategoryHashes.WeaponModsIntrinsic)),
-  );
+  return rows;
 }
 
 // input

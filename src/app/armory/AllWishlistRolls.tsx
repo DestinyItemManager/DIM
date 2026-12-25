@@ -7,14 +7,15 @@ import { useD2Definitions } from 'app/manifest/selectors';
 import { faExclamationTriangle } from 'app/shell/icons';
 import AppIcon from 'app/shell/icons/AppIcon';
 import { compareBy } from 'app/utils/comparators';
-import { isEnhancedPerkHash } from 'app/utils/perk-utils';
 import { wishListInfosSelector, wishListRollsForItemHashSelector } from 'app/wishlists/selectors';
 import { WishListRoll } from 'app/wishlists/types';
+import { DestinyInventoryItemDefinition, TierType } from 'bungie-api-ts/destiny2';
+import { ItemCategoryHashes } from 'data/d2/generated-enums';
 import { partition } from 'es-toolkit';
 import { useSelector } from 'react-redux';
 import * as styles from './AllWishlistRolls.m.scss';
 import { getCraftingTemplate } from './crafting-utils';
-import { consolidateRollsForOneWeapon, consolidateSecondaryPerks } from './wishlist-collapser';
+import { consolidateRollsForOneWeapon, groupWishListRolls } from './wishlist-collapser';
 
 /**
  * List out all the known wishlist rolls for a given item.
@@ -79,7 +80,7 @@ function WishlistRolls({
 }) {
   const defs = useD2Definitions()!;
   const wishlistInfos = useSelector(wishListInfosSelector);
-  const groupedWishlistRolls = Object.groupBy(wishlistRolls, (r) => r.notes || t('Armory.NoNotes'));
+  const groupedWishlistRolls = groupWishListRolls(wishlistRolls);
 
   const templateSockets = getCraftingTemplate(defs, item.hash)?.sockets?.socketEntries;
 
@@ -116,10 +117,14 @@ function WishlistRolls({
 
   // TODO: group by making a tree of least cardinality -> most?
 
-  const spentTitles = new Set<string>();
-  function spendTitle(roll: WishListRoll) {
-    if (roll.title && !spentTitles.has(roll.title)) {
-      spentTitles.add(roll.title);
+  let previousTitle: string | undefined;
+  function renderTitle(roll: WishListRoll) {
+    const key = JSON.stringify([roll.sourceWishListIndex, roll.title, roll.description]);
+    if (key === previousTitle) {
+      return;
+    }
+    previousTitle = key;
+    if (roll.title) {
       const url = wishlistInfos?.[roll.sourceWishListIndex ?? -1]?.url;
       return (
         <>
@@ -132,87 +137,73 @@ function WishlistRolls({
 
   return (
     <>
-      {Object.entries(groupedWishlistRolls).map(([notes, rolls]) => {
-        const consolidatedRolls = consolidateRollsForOneWeapon(defs, item, rolls);
+      {Object.entries(groupedWishlistRolls).map(([key, rolls]) => {
+        const { tags, masterworkStats, notes } = rolls[0];
+        const consolidatedRolls = consolidateRollsForOneWeapon(
+          rolls,
+          (hash) => socketByPerkHash[hash]?.socketIndex ?? -1,
+          (hash) => isMajorPerk(defs.InventoryItem.get(hash)),
+        );
 
         return (
-          <div key={notes} className={styles.rollGroup}>
-            {spendTitle(rolls[0])}
-            <p className={styles.notes}>{notes}</p>
+          <div key={key} className={styles.rollGroup}>
+            {renderTitle(rolls[0])}
+            {tags && tags.length > 0 && <strong>{tags.join(', ')}</strong>}
+            <p className={styles.notes}>{notes || t('Armory.NoNotes')}</p>
+            {masterworkStats && (
+              <p className={styles.subtitle}>
+                {t('Organizer.Columns.MasterworkStat')}{' '}
+                {masterworkStats
+                  .map((h) => defs.Stat.get(h)?.displayProperties.name || h)
+                  .join(' / ')}
+              </p>
+            )}
             <ul>
-              {consolidatedRolls.map((cr) => {
-                // groups [outlaw, enhanced outlaw, rampage]
-                // into {
-                //   "3": [outlaw, enhanced outlaw]
-                //   "4": [rampage]
-                // }
-                const primariesGroupedByColumn = Object.groupBy(
-                  cr.commonPrimaryPerks,
-                  (h) => socketByPerkHash[h]?.socketIndex ?? -1,
-                );
-
-                // turns the above into
-                // [[outlaw, enhanced outlaw], [rampage]]
-                const primaryBundles = cr.rolls[0].primarySocketIndices.map((socketIndex) =>
-                  primariesGroupedByColumn[socketIndex ?? -1].sort(
-                    // establish a consistent base -> enhanced perk order
-                    compareBy((h) => Number(isEnhancedPerkHash(h))),
-                  ),
-                );
-
-                // i.e.
-                // [
-                //   [[drop mag], [smallbore, extended barrel]],
-                //   [[tac mag], [rifled barrel, extended barrel]]
-                // ]
-                const consolidatedSecondaries = consolidateSecondaryPerks(cr.rolls);
-                // if there were no secondary perks in any of the rolls,
-                // consolidateSecondaryPerks will *correctly* return an array with no permutations.
-                // if so, we'll add a blank dummy one so there's something to iterate below.
-                if (!consolidatedSecondaries.length) {
-                  consolidatedSecondaries.push([]);
-                }
-
-                return consolidatedSecondaries.map((secondaryBundle) => {
-                  const bundles = [...secondaryBundle, ...primaryBundles];
-                  return (
-                    <li key={bundles.map((b) => b.join()).join()} className={styles.roll}>
-                      {bundles.map((hashes) => (
-                        <div key={hashes.join()} className={styles.orGroup}>
-                          {hashes
-                            .sort(
-                              compareBy(
-                                // unrecognized/unrollable perks sort to last
-                                (h) => columnOrderByPlugHash[h] ?? 9999,
-                              ),
-                            )
-                            .map((h) => {
-                              const socket = socketByPerkHash[h];
-                              const plug = plugByPerkHash[h];
-                              return plug && socket ? (
-                                <Plug
-                                  key={plug.plugDef.hash}
-                                  plug={plug}
-                                  item={item}
-                                  socketInfo={socket}
-                                  hasMenu={false}
-                                  notSelected={realAvailablePlugHashes?.includes(plug.plugDef.hash)}
-                                />
-                              ) : (
-                                <InvalidPlug key={h} hash={h} />
-                              );
-                            })}
-                        </div>
-                      ))}
-                    </li>
-                  );
-                });
-              })}
+              {consolidatedRolls.map((bundles, index) => (
+                <li key={index} className={styles.roll}>
+                  {bundles.map((hashes, column) => (
+                    <div key={column} className={styles.orGroup}>
+                      {hashes
+                        .toSorted(
+                          compareBy(
+                            // unrecognized/unrollable perks sort to last
+                            (h) => columnOrderByPlugHash[h] ?? 9999,
+                          ),
+                        )
+                        .map((h) => {
+                          const socket = socketByPerkHash[h];
+                          const plug = plugByPerkHash[h];
+                          return plug && socket ? (
+                            <Plug
+                              key={plug.plugDef.hash}
+                              plug={plug}
+                              item={item}
+                              socketInfo={socket}
+                              hasMenu={false}
+                              notSelected={realAvailablePlugHashes?.includes(plug.plugDef.hash)}
+                            />
+                          ) : (
+                            <InvalidPlug key={h} hash={h} />
+                          );
+                        })}
+                    </div>
+                  ))}
+                </li>
+              ))}
             </ul>
           </div>
         );
       })}
     </>
+  );
+}
+
+function isMajorPerk(item?: DestinyInventoryItemDefinition) {
+  return Boolean(
+    item &&
+    (item.inventory!.tierType === TierType.Common ||
+      item.itemCategoryHashes?.includes(ItemCategoryHashes.WeaponModsFrame) ||
+      item.itemCategoryHashes?.includes(ItemCategoryHashes.WeaponModsIntrinsic)),
   );
 }
 

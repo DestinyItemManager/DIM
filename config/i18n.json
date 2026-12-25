@@ -1598,7 +1598,7 @@
     "ExternalSource": "Add another wish list",
     "ExternalSourcePlaceholder": "Paste wish list URL here",
     "Header": "Wish List",
-    "Import": "Load Wish List Rolls",
+    "Import": "Load a DIM text, DIM JSON or Little Light JSON wish list",
     "ImportFailed": "None of your wish lists contained any valid rolls.",
     "ImportError": "Error loading wish list from \"{{url}}\": {{error}}",
     "ImportNoFile": "No file selected.",
@@ -1616,7 +1616,9 @@
     "Voltron": "voltron (default)",
     "WishListNotes": "Wish List Notes:",
     "CopyLine": "Copy Selected Perks as Wish List Roll",
-    "CopiedLine": "Wish List roll copied to clipboard"
+    "CopiedLine": "Wish List roll copied to clipboard",
+    "LocalIncludes": "Only rolls in this file were imported. Add a wish list URL to load included lists.",
+    "InvalidInclude": "An included wish list URL is invalid or the limit of 32 included lists was reached."
   },
   "wrong-level": "wrong-level",
   "no-space": "no-space"

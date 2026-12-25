@@ -11,6 +11,7 @@ import { errorMessage } from 'app/utils/errors';
 import { builtInWishlists, validateWishListURLs, wishListAllowedHosts } from 'app/wishlists/utils';
 import { fetchWishList, transformAndStoreWishList } from 'app/wishlists/wishlist-fetch';
 import { toWishList } from 'app/wishlists/wishlist-file';
+import { parseWishListSource } from 'app/wishlists/wishlist-json';
 import { useEffect, useState } from 'react';
 import { DropzoneOptions } from 'react-dropzone';
 import { useSelector } from 'react-redux';
@@ -61,7 +62,16 @@ export default function WishListSettings() {
     const reader = new FileReader();
     reader.onload = async () => {
       if (reader.result && typeof reader.result === 'string') {
-        const wishListAndInfo = toWishList([[undefined, reader.result]]);
+        const source = parseWishListSource(reader.result);
+        // A local import must not make any network requests on the file's behalf.
+        if (source && typeof source !== 'string' && source.include.length) {
+          showNotification({
+            type: 'warning',
+            title: t('WishListRoll.Header'),
+            body: t('WishListRoll.LocalIncludes'),
+          });
+        }
+        const wishListAndInfo = toWishList(source ? [[undefined, source]] : []);
         if (wishListAndInfo.wishListRolls.length) {
           dispatch(clearWishLists());
         }
@@ -210,7 +220,11 @@ export default function WishListSettings() {
       )}
 
       <div className={settingClass}>
-        <FileUpload onDrop={loadWishList} title={t('WishListRoll.Import')} />
+        <FileUpload
+          accept={{ 'text/plain': ['.txt'], 'application/json': ['.json'] }}
+          onDrop={loadWishList}
+          title={t('WishListRoll.Import')}
+        />
       </div>
     </section>
   );
