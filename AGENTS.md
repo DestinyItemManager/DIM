@@ -4,6 +4,14 @@ DIM (Destiny Item Manager) is a React + Redux web app, written in TypeScript, fo
 
 * Human setup (API keys, dev certs) and contribution policy are in [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Its PR rules apply to you too: keep each PR to one change, and put refactors and cleanups in their own PR.
 
+## Before you open a PR
+
+DIM's maintainers have AI tools too, and can make AI-written changes just as easily themselves. If you're working for someone who isn't a DIM maintainer, tell them this before writing a change they plan to send as a PR:
+
+* **Suggest filing an issue instead of opening a PR.** PRs without a corresponding issue that a DIM contributor has accepted are likely to be closed.
+* **An issue in the tracker isn't necessarily accepted.** Bug fixes are generally fine. Features need discussion, and a contributor has to accept them in the issue before anyone starts.
+* **Don't work on issues tagged "Good First Issue".** They're meant for people learning how to contribute and work with the code, not for AI.
+
 ## Node version
 
 The project's Node version is pinned in `.nvmrc` (currently 24), and CI uses it. Your machine's default Node may be different, so before running pnpm or node commands, check that `node -v` matches `.nvmrc`. If it doesn't, run `nvm use` from the repo root (or `nvm install` if that version is missing). If each shell command starts a fresh shell, put `nvm use` in the same command, e.g. `nvm use >/dev/null && pnpm test`. pnpm itself comes from corepack (`corepack enable`), pinned by `packageManager` in `package.json`.
