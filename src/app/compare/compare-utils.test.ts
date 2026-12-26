@@ -6,7 +6,7 @@ import { makeSearchFilterFactory } from 'app/search/search-filter';
 import { BucketHashes, ItemCategoryHashes } from 'data/d2/generated-enums';
 import i18next from 'i18next';
 import { setupi18n } from 'testing/test-utils';
-import { addCompareItem } from './actions';
+import { addCompareItem, removeCompareItem } from './actions';
 import { findSimilarArmors, findSimilarWeapons } from './compare-buttons';
 import { compareNameQuery, stripAdept } from './compare-utils';
 import { compare } from './reducer';
@@ -161,3 +161,38 @@ test.each([1, 2] as const)(
     }
   },
 );
+
+describe('adding and removing items in a compare session', () => {
+  // The session starts from "Test", which matches item 1 by name. The others only join by ID.
+  const items = [
+    weapon('Test', '1'),
+    weapon('Other', '12'),
+    weapon('Other', '123'),
+    weapon('Other', 'vendor-1'),
+  ];
+  const byId = (id: string) => items.find((i) => i.id === id)!;
+
+  test.each<[string, string[], string[]]>([
+    ['add then remove', ['+12', '-12'], ['1']],
+    ['add twice', ['+12', '+12'], ['1', '12']],
+    ['remove the first item', ['-1'], []],
+    ['remove then re-add the first item', ['-1', '+1'], ['1']],
+    ['remove the first item and add another', ['-1', '+12'], ['12']],
+    ['remove an item whose ID prefixes another', ['+12', '+123', '-12'], ['1', '123']],
+    ['add an item whose ID prefixes another', ['+123', '+12'], ['1', '12', '123']],
+    [
+      'remove then re-add a vendor item',
+      ['+vendor-1', '-vendor-1', '+vendor-1'],
+      ['1', 'vendor-1'],
+    ],
+  ])('%s', async (_name, steps, expectedIds) => {
+    await i18next.changeLanguage('en');
+    let state = compare(undefined, addCompareItem(items[0]));
+    for (const step of steps) {
+      const item = byId(step.slice(1));
+      state = compare(state, step.startsWith('+') ? addCompareItem(item) : removeCompareItem(item));
+    }
+    const query = state.session!.query;
+    expect(items.filter(filter(query)).map((i) => i.id)).toEqual(expectedIds);
+  });
+});
