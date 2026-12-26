@@ -10,6 +10,7 @@ export { dimPowerIcon as powerIndicatorIcon } from './custom/Power';
 export { dimPowerAltIcon as powerActionIcon } from './custom/PowerAlt';
 export { dimShapedIcon as shapedIcon } from './custom/Shaped';
 export { statBarsIcon } from './custom/StatBarsIcon';
+export { syncIcon as refreshIcon } from './custom/Sync';
 export { dimTitanIcon as titanIcon } from './custom/Titan';
 export { tunedStatIcon } from './custom/TunedStatIcon';
 export { dimWarlockIcon as warlockIcon } from './custom/Warlock';
