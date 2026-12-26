@@ -3,15 +3,24 @@ import { t, tl } from 'app/i18next-t';
 import { DimItem } from 'app/inventory/item-types';
 import { getHashtagsFromString } from 'app/inventory/note-hashtags';
 import { DimStore } from 'app/inventory/store-types';
-import { findItemForLoadout, getLight, getModsFromLoadout } from 'app/loadout-drawer/loadout-utils';
-import { Loadout } from 'app/loadout/loadout-types';
+import {
+  findItemForLoadout,
+  getLight,
+  getModsFromLoadout,
+  isFashionPlug,
+} from 'app/loadout-drawer/loadout-utils';
+import { UNSET_PLUG_HASH } from 'app/loadout/known-values';
+import { Loadout, LoadoutItem } from 'app/loadout/loadout-types';
+import { DEFAULT_ORNAMENTS, DEFAULT_SHADER } from 'app/search/d2-known-values';
 import { powerLevelByKeyword } from 'app/search/power-levels';
-import { matchText, plainString } from 'app/search/text-utils';
+import { matchText, plainString, testStringsFromDisplayProperties } from 'app/search/text-utils';
 import { compact, filterMap } from 'app/utils/collections';
 import { emptyArray } from 'app/utils/empty';
 import { isClassCompatible, itemCanBeEquippedByStoreId } from 'app/utils/item-utils';
-import { DamageType } from 'bungie-api-ts/destiny2';
+import { plugFitsIntoSocket } from 'app/utils/socket-utils';
+import { DamageType, DestinyInventoryItemDefinition } from 'bungie-api-ts/destiny2';
 import { BucketHashes } from 'data/d2/generated-enums';
+import { memoize } from 'es-toolkit';
 import { FilterDefinition } from '../../filter-types';
 import { quoteFilterString } from '../../query-parser';
 import { LoadoutFilterContext, LoadoutSuggestionsContext } from '../loadout-filter-types';
@@ -41,6 +50,118 @@ function subclassFromLoadout(
 
 function isLoadoutCompatibleWithStore(loadout: Loadout, store: DimStore | undefined) {
   return !store || isClassCompatible(loadout.classType, store.classType);
+}
+
+function isDefaultFashionPlug(hash: number): boolean {
+  return hash === DEFAULT_SHADER || DEFAULT_ORNAMENTS.includes(hash);
+}
+
+function testPlugDefName(
+  test: (str: string) => boolean,
+  plugDef: DestinyInventoryItemDefinition | undefined,
+  defs: D2ManifestDefinitions,
+  includeTooltips = true,
+): boolean {
+  if (!plugDef) {
+    return false;
+  }
+  if (testStringsFromDisplayProperties(test, plugDef.displayProperties, false)) {
+    return true;
+  }
+  if (
+    plugDef.perks?.some((perk) => {
+      const perkDef = defs.SandboxPerk.getOptional(perk.perkHash);
+      return Boolean(
+        perkDef && testStringsFromDisplayProperties(test, perkDef.displayProperties, false),
+      );
+    })
+  ) {
+    return true;
+  }
+  return Boolean(
+    includeTooltips && plugDef.tooltipNotifications?.some((t) => test(t.displayString)),
+  );
+}
+
+function getEffectiveSocketOverrides(
+  d2Definitions: D2ManifestDefinitions,
+  loadoutItem: LoadoutItem,
+  resolvedItem: DimItem,
+  modsByBucket: { [bucketHash: number]: number[] | undefined } | undefined,
+): Record<number, number> | undefined {
+  let overrides: Record<number, number> | undefined = loadoutItem.socketOverrides;
+  if (loadoutItem.equip && modsByBucket && resolvedItem.sockets) {
+    for (const modHash of modsByBucket[resolvedItem.bucket.hash] ?? []) {
+      if (modHash === UNSET_PLUG_HASH) {
+        continue;
+      }
+      const modDef = d2Definitions.InventoryItem.getOptional(modHash);
+      const socket =
+        resolvedItem.sockets.allSockets.find((s) => plugFitsIntoSocket(s, modHash)) ??
+        (isFashionPlug(modDef) && modDef?.plug?.plugCategoryHash
+          ? resolvedItem.sockets.allSockets.find(
+              (s) => s.plugged?.plugDef.plug.plugCategoryHash === modDef.plug?.plugCategoryHash,
+            )
+          : undefined);
+      if (socket) {
+        overrides = { ...overrides, [socket.socketIndex]: modHash };
+      }
+    }
+  }
+  return overrides;
+}
+
+function testItemPerkNames(
+  test: (str: string) => boolean,
+  d2Definitions: D2ManifestDefinitions,
+  loadoutItem: LoadoutItem,
+  resolvedItem: DimItem,
+  modsByBucket: { [bucketHash: number]: number[] | undefined } | undefined,
+): boolean {
+  if (resolvedItem.sockets) {
+    const overrides = getEffectiveSocketOverrides(
+      d2Definitions,
+      loadoutItem,
+      resolvedItem,
+      modsByBucket,
+    );
+    for (const socket of resolvedItem.sockets.allSockets) {
+      const overrideHash = overrides?.[socket.socketIndex];
+      if (overrideHash && overrideHash !== UNSET_PLUG_HASH) {
+        if (
+          testPlugDefName(
+            test,
+            d2Definitions.InventoryItem.getOptional(overrideHash),
+            d2Definitions,
+            true,
+          )
+        ) {
+          return true;
+        }
+        continue;
+      }
+      for (const plug of socket.plugOptions) {
+        if (testPlugDefName(test, plug.plugDef, d2Definitions, false)) {
+          return true;
+        }
+      }
+      if (socket.plugged?.plugDef.tooltipNotifications?.some((t) => test(t.displayString))) {
+        return true;
+      }
+    }
+  }
+  if (resolvedItem.setBonus) {
+    if (testStringsFromDisplayProperties(test, resolvedItem.setBonus.displayProperties, false)) {
+      return true;
+    }
+    for (const bonus of resolvedItem.setBonus.setPerks) {
+      const perkDef = d2Definitions.SandboxPerk.getOptional(bonus.sandboxPerkHash);
+      if (perkDef && testStringsFromDisplayProperties(test, perkDef.displayProperties, false)) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 type EquippedItemBuckets = Record<string, DimItem[]>;
@@ -238,6 +359,155 @@ const freeformFilters: FilterDefinition<
             test(mod.resolvedMod.displayProperties.name),
           )
         );
+      };
+    },
+  },
+  {
+    keywords: ['perkname', 'exactperk'],
+    description: tl('LoadoutFilter.PerkName'),
+    format: 'freeform',
+    suggestionsGenerator: ({ d2Definitions, allItems, loadouts, selectedLoadoutsStore }) => {
+      if (!d2Definitions || !loadouts) {
+        return [];
+      }
+
+      const perkNames = new Set<string>();
+      const addName = (name: string | undefined) => {
+        if (name) {
+          perkNames.add(name.toLowerCase());
+        }
+      };
+
+      for (const loadout of loadouts) {
+        if (!isLoadoutCompatibleWithStore(loadout, selectedLoadoutsStore)) {
+          continue;
+        }
+
+        for (const mod of getModsFromLoadout(d2Definitions, loadout)) {
+          addName(mod.resolvedMod.displayProperties.name);
+        }
+
+        for (const modHashes of Object.values(loadout.parameters?.modsByBucket ?? {})) {
+          for (const modHash of modHashes ?? []) {
+            if (modHash !== UNSET_PLUG_HASH && !isDefaultFashionPlug(modHash)) {
+              addName(d2Definitions.InventoryItem.getOptional(modHash)?.displayProperties.name);
+            }
+          }
+        }
+
+        for (const loadoutItem of loadout.items) {
+          const resolvedItem = findItemForLoadout(
+            d2Definitions,
+            allItems ?? emptyArray(),
+            selectedLoadoutsStore?.id,
+            loadoutItem,
+          );
+          if (resolvedItem) {
+            const overrides = getEffectiveSocketOverrides(
+              d2Definitions,
+              loadoutItem,
+              resolvedItem,
+              loadout.parameters?.modsByBucket,
+            );
+            for (const socket of resolvedItem.sockets?.allSockets ?? []) {
+              const overrideHash = overrides?.[socket.socketIndex];
+              if (overrideHash && overrideHash !== UNSET_PLUG_HASH) {
+                if (!isDefaultFashionPlug(overrideHash)) {
+                  addName(
+                    d2Definitions.InventoryItem.getOptional(overrideHash)?.displayProperties.name,
+                  );
+                }
+              } else if (socket.isPerk) {
+                for (const plug of socket.plugOptions) {
+                  addName(plug.plugDef.displayProperties.name);
+                }
+              } else if (
+                socket.plugged &&
+                isFashionPlug(socket.plugged.plugDef) &&
+                !isDefaultFashionPlug(socket.plugged.plugDef.hash)
+              ) {
+                addName(socket.plugged.plugDef.displayProperties.name);
+              }
+            }
+            if (resolvedItem.setBonus) {
+              addName(resolvedItem.setBonus.displayProperties.name);
+              for (const perk of resolvedItem.setBonus.setPerks) {
+                addName(
+                  d2Definitions.SandboxPerk.getOptional(perk.sandboxPerkHash)?.displayProperties
+                    .name,
+                );
+              }
+            }
+          } else if (loadoutItem.socketOverrides) {
+            for (const overrideHash of Object.values(loadoutItem.socketOverrides)) {
+              if (overrideHash !== UNSET_PLUG_HASH && !isDefaultFashionPlug(overrideHash)) {
+                addName(
+                  d2Definitions.InventoryItem.getOptional(overrideHash)?.displayProperties.name,
+                );
+              }
+            }
+          }
+        }
+      }
+
+      return Array.from(perkNames, (name) => `exactperk:${quoteFilterString(name)}`);
+    },
+    filter: ({ filterValue, language, allItems, d2Definitions, selectedLoadoutsStore, lhs }) => {
+      const test = memoize(matchText(filterValue, language, /* exact */ lhs === 'exactperk'));
+      return (loadout) => {
+        if (!d2Definitions || !isLoadoutCompatibleWithStore(loadout, selectedLoadoutsStore)) {
+          return false;
+        }
+
+        if (
+          getModsFromLoadout(d2Definitions, loadout).some((mod) =>
+            testPlugDefName(test, mod.resolvedMod, d2Definitions),
+          )
+        ) {
+          return true;
+        }
+
+        if (
+          Object.values(loadout.parameters?.modsByBucket ?? {}).some((modHashes) =>
+            modHashes?.some(
+              (modHash) =>
+                modHash !== UNSET_PLUG_HASH &&
+                testPlugDefName(
+                  test,
+                  d2Definitions.InventoryItem.getOptional(modHash),
+                  d2Definitions,
+                ),
+            ),
+          )
+        ) {
+          return true;
+        }
+
+        return loadout.items.some((loadoutItem) => {
+          const resolvedItem = findItemForLoadout(
+            d2Definitions,
+            allItems,
+            selectedLoadoutsStore?.id,
+            loadoutItem,
+          );
+          if (resolvedItem) {
+            return testItemPerkNames(
+              test,
+              d2Definitions,
+              loadoutItem,
+              resolvedItem,
+              loadout.parameters?.modsByBucket,
+            );
+          }
+          return Boolean(
+            loadoutItem.socketOverrides &&
+            Object.values(loadoutItem.socketOverrides).some(
+              (hash) =>
+                hash !== UNSET_PLUG_HASH &&
+                testPlugDefName(test, d2Definitions.InventoryItem.getOptional(hash), d2Definitions),
+            ),
+          );
+        });
       };
     },
   },
