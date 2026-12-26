@@ -326,9 +326,11 @@ export type FilterToken = Extract<Token, { type: 'filter' }>;
 const parens = /(\(\s*|\s*\))/y;
 // A `-` followed by any amount of whitespace is the same as "not"
 const negation = /-\s*/y;
-// `not`, `or`, and `and` keywords. or and not can be preceded by whitespace, and any of them can be followed by whitespace.
+// `not`, `or`, and `and` keywords. or and and must be preceded by whitespace, and any of them can be followed by whitespace.
 // `not` can't be preceded by whitespace because that whitespace is an implicit `and`.
-const booleanKeywords = /(not|\s+or|\s+and)\s+/y;
+// `or` and `and` are also operators at the end of the query or of a group, so that a missing right-hand side
+// is an error rather than a search for the word "or".
+const booleanKeywords = /(not\s+|\s+(?:or|and)(?:\s+|(?=\)|$)))/y;
 // Filter names like is:, stat:, etc
 const filterName = /[a-z]+:/y;
 // Arguments to filters are pretty unconstrained
