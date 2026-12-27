@@ -14,7 +14,7 @@ DIM's maintainers have AI tools too, and can make AI-written changes just as eas
 
 ## Node version
 
-The project's Node version is pinned in `.nvmrc` (currently 24), and CI uses it. Your machine's default Node may be different, so before running pnpm or node commands, check that `node -v` matches `.nvmrc`. If it doesn't, run `nvm use` from the repo root (or `nvm install` if that version is missing). If each shell command starts a fresh shell, put `nvm use` in the same command, e.g. `nvm use >/dev/null && pnpm test`. pnpm itself comes from corepack (`corepack enable`), pinned by `packageManager` in `package.json`.
+The project's Node version is pinned in `.nvmrc`, and CI uses it. Your machine's default Node may be different, so before running pnpm or node commands, check that `node -v` matches `.nvmrc`. If it doesn't, run `nvm use` from the repo root (or `nvm install` if that version is missing). If each shell command starts a fresh shell, put `nvm use` in the same command, e.g. `nvm use >/dev/null && pnpm test`. pnpm itself comes from corepack (`corepack enable`), pinned by `packageManager` in `package.json`.
 
 ## Commands
 
@@ -68,7 +68,7 @@ To run a standalone TypeScript file, use `node file.ts`. The pinned Node version
 * Only write tests that mean something. Test behavior users can see, not internals, and mock only the outer edges (HTTP calls to the Bungie and DIM APIs). Simple sorting or grouping, and code that just loops over something already tested, doesn't need its own tests.
 * Don't render components in tests. When logic worth testing lives in a `.tsx` component, move the part that doesn't depend on display into a `.ts` module and test that. Do the move as its own step with no behavior change, then add the tests.
 * The test profile and vendors in `src/testing/data/` (loaded with `getTestProfile()`, `getTestStores()` and the other helpers in `src/testing/test-utils.ts`) are real account data, refreshed from time to time by `pnpm update-test-data`. Use them for checks that should hold for any data, like "doesn't crash" or "every socket has plug options". When a test expects specific results, such as which items a search matches, build the items or inputs for it in the test, so a data refresh doesn't break it.
-* Search tests that run queries against the test profile are slow. Add a case there only for a filter bug that can't be reproduced without running a search on real items. Anything about lexing, parsing, quoting, canonicalizing or validating queries goes in `src/app/search/query-parser.test.ts` or `src/app/search/search-config.test.ts`.
+* Tests for the search feature that run queries against the test profile are slow. Add a case there only for a filter bug that can't be reproduced without running a search on real items. Anything about lexing, parsing, quoting, canonicalizing or validating queries goes in `src/app/search/query-parser.test.ts` or `src/app/search/search-config.test.ts`.
 
 ## Changelog
 
