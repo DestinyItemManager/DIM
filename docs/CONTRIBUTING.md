@@ -2,12 +2,14 @@ First, thank you for contributing to DIM! We're a community-driven project and w
 
 Here are some tips to make sure your Pull Request (PR) can be merged smoothly:
 
-1. If you want to add a feature or make some change to DIM, consider [filing an issue](https://github.com/DestinyItemManager/DIM/issues/new) describing your idea first. This will give the DIM community a chance to discuss the idea, offer suggestions and pointers, and make sure what you're thinking of fits with the style and direction of DIM. If you want a more free-form chat, [join our Discord](https://discordapp.com/invite/UK2GWC7).
+1. Start with an issue. If you want to add a feature or make some change to DIM, [file an issue](https://github.com/DestinyItemManager/DIM/issues/new) describing your idea first, or find an existing one. This gives the DIM community a chance to discuss the idea, offer suggestions and pointers, and make sure it fits with the style and direction of DIM. **PRs without a corresponding issue that a DIM contributor has accepted are likely to be closed.** If you want a more free-form chat, [join our Discord](https://discordapp.com/invite/UK2GWC7).
+1. An issue being in the tracker doesn't mean it has been accepted. Bug fixes are generally fine to work on, but features need discussion, and a contributor needs to agree to them before you start.
 1. Resist the temptation to change more than one thing in your PR. Keeping PRs focused on a single change makes them much easier to review and accept. If you want to change multiple things, or clean up/refactor the code, make a new branch and submit those changes as a separate PR.
 1. All of our code is written in [TypeScript](https://typescriptlang.org) and uses React to build UI components.
 1. Be sure to run `pnpm fix` before submitting your PR - it'll catch most style problems and make things much easier to merge.
 1. Don't forget to add a description of your change to the PR description prefixed with "Changelog: " so it'll be included in the release notes!
-1. Use of AI coding tools is not prohibited, but if we wanted to use AI to solve some problem, we could easily do it ourselves. We do not need people to feed our backlog into Claude.
+1. Use of AI coding tools is not prohibited, but please don't open PRs that are mostly AI-written. File an issue instead: we have AI tools too, and can do it just as easily ourselves. We do not need people to feed our backlog into Claude.
+1. Issues tagged "Good First Issue" are meant for people learning how to contribute and work with DIM's code. Please don't hand them to an AI tool.
 
 ## Developer Quick start
 
