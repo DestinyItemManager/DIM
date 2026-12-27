@@ -50,7 +50,6 @@ export const shareIcon = 'fas fa-share';
 export const shoppingCart = 'fas fa-shopping-cart';
 export const starIcon = 'fas fa-star';
 export const starOutlineIcon = 'far fa-star';
-export const refreshIcon = 'fas fa-sync';
 export const spreadsheetIcon = 'fas fa-table';
 export const tagIcon = 'fas fa-tag';
 export const faList = 'fas fa-list';
