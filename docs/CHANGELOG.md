@@ -4,6 +4,7 @@
 * Fixed the duplicate perks search filters on iOS 16.
 * Fixed the refresh icon wobbling while it spins.
 * Fixed searches ending in `or` or `and` being treated as valid, which could make the compare view show unrelated items.
+* Changes that haven't been saved to DIM Sync yet no longer briefly disappear when your profile reloads or another change is rejected.
 
 ## 8.155.0 <span class="changelog-date">(2026-12-20)</span>
 
