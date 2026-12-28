@@ -175,6 +175,33 @@ test.each(['is:weapon) -is:locked', '(is:weapon or is:armor))', 'is:weapon -is:l
   },
 );
 
+test.each([
+  'is:weapon or',
+  'is:weapon and',
+  'is:weapon or ',
+  'is:weapon and ',
+  '(is:weapon or) is:armor',
+  '(is:weapon and) is:armor',
+])('rejects |%s| with a missing operand', (query) => {
+  expect(findError(parseQuery(query))).toBeInstanceOf(Error);
+});
+
+/** Return the first parse error anywhere in the AST */
+function findError(ast: QueryAST): Error | undefined {
+  if (ast.error) {
+    return ast.error;
+  }
+  switch (ast.op) {
+    case 'and':
+    case 'or':
+      return ast.operands.map(findError).find(Boolean);
+    case 'not':
+      return findError(ast.operand);
+    default:
+      return undefined;
+  }
+}
+
 test.each(equivalentSearches)('|%s| is equivalent to |%s|', (firstQuery, secondQuery) => {
   const firstAST = parseQuery(firstQuery);
   const secondAST = parseQuery(secondQuery);
