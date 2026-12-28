@@ -12,6 +12,7 @@ import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import { RootState } from 'app/store/types';
 import { useStreamDeckSelection } from 'app/stream-deck/stream-deck';
 import { compact } from 'app/utils/collections';
+import { clickableProps } from 'app/utils/react';
 import clsx from 'clsx';
 import React, { JSX } from 'react';
 import { useSelector } from 'react-redux';
@@ -195,8 +196,18 @@ function InGameLoadoutTile({
     );
   }
 
+  const status = isEquipped
+    ? t('InGameLoadout.CurrentlyEquipped')
+    : isEquippable
+      ? t('InGameLoadout.EquipReady')
+      : t('InGameLoadout.EquipNotReady');
+
   const loadoutIcon = (
-    <div className={styles.inGameTile} onClick={() => onShowDetails(gameLoadout)}>
+    <div
+      aria-label={`${gameLoadout.name}, ${status}`}
+      className={styles.inGameTile}
+      {...clickableProps(() => onShowDetails(gameLoadout))}
+    >
       <div className={styles.igtIconHolder}>
         <InGameLoadoutIconWithIndex
           loadout={gameLoadout}

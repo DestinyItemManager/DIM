@@ -7,6 +7,7 @@ import { filterFactorySelector } from 'app/search/items/item-search-filter';
 import { AppIcon, faCheckCircle, refreshIcon } from 'app/shell/icons';
 import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import { withCancel } from 'app/utils/cancel';
+import { clickableProps } from 'app/utils/react';
 import clsx from 'clsx';
 import chestArmorItem from 'destiny-icons/armor_types/chest.svg';
 import ghostIcon from 'destiny-icons/general/ghost.svg';
@@ -263,12 +264,16 @@ function StripSocketsProcess({
     <div className={styles.iconList}>
       {socketList.map((socket, idx) => {
         const state = socketStates[idx];
+        const failed = state !== 'ok' && state !== 'todo';
+        const { name } = socket.plugItemDef.displayProperties;
         const icon = (
-          <div onClick={() => locateItem(socket.item)}>
+          <div
+            aria-label={failed ? `${name}: ${state}` : name}
+            {...clickableProps(() => locateItem(socket.item))}
+          >
             <DefItemIcon itemDef={socket.plugItemDef} />
           </div>
         );
-        const failed = state !== 'ok' && state !== 'todo';
         const key = `${socket.item.index}-${socket.socketIndex}`;
         const className = clsx('item', styles.plug, {
           [styles.ok]: state === 'ok',
