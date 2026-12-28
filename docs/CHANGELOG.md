@@ -1,5 +1,8 @@
 ## Next
 
+* Added missing labels to icons and icon buttons for screen readers.
+* Tooltips now open when you move keyboard focus to them.
+
 ## 8.156.0 <span class="changelog-date">(2026-12-27)</span>
 
 * Fixed cases where the search results sheet could show every item when there was no search.
