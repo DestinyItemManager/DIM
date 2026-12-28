@@ -3,6 +3,14 @@ import { memo } from 'react';
 import './AppIcon.scss';
 import { IconDefinition } from './custom/utils';
 
+/**
+ * Icons need either a title, or to be hidden from assistive technology because
+ * they're decorative or something else (nearby text, the button's title)
+ * already describes them.
+ */
+export type IconLabelProps =
+  { title: string; ariaHidden?: undefined } | { title?: undefined; ariaHidden: true };
+
 function AppIcon({
   icon,
   className,
@@ -12,10 +20,8 @@ function AppIcon({
 }: {
   icon: string | IconDefinition;
   className?: string;
-  title?: string;
   spinning?: boolean;
-  ariaHidden?: boolean;
-}) {
+} & IconLabelProps) {
   if (typeof icon === 'string') {
     return (
       <span

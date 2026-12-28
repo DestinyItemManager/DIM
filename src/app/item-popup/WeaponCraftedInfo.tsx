@@ -72,6 +72,7 @@ function CraftedDataMedallion({ item }: { item: DimItem }) {
       }
     >
       <AppIcon
+        ariaHidden
         className={styles.patternIcon}
         icon={item.crafted === 'enhanced' ? enhancedIcon : shapedIcon}
       />

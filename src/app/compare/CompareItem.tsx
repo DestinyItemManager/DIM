@@ -68,12 +68,12 @@ export default memo(function CompareItem({
           ) : nonPullablePostmasterItem(item) ? (
             <PressTip elementType="span" tooltip={t('MovePopup.CantPullFromPostmaster')}>
               <ActionButton onClick={noop} disabled>
-                <AppIcon icon={faExclamationTriangle} />
+                <AppIcon ariaHidden icon={faExclamationTriangle} />
               </ActionButton>
             </PressTip>
           ) : (
             <ActionButton title={t('Hotkey.Pull')} onClick={pullItem}>
-              <AppIcon icon={faArrowCircleDown} />
+              <AppIcon ariaHidden icon={faArrowCircleDown} />
             </ActionButton>
           )}
           {item.lockable ? <LockActionButton item={item} noHotkey /> : <div />}
@@ -139,7 +139,7 @@ function VendorItemWarning({ item }: { item: DimItem }) {
       }}
     >
       <ActionButton onClick={noop} disabled>
-        <AppIcon icon={shoppingCart} />
+        <AppIcon ariaHidden icon={shoppingCart} />
       </ActionButton>
     </PressTip>
   ) : null;
@@ -231,7 +231,10 @@ function CompareHeader({
       <div className={styles.headerContent}>
         {column.header}
         {columnSort && (
-          <AppIcon icon={columnSort.sort === SortDirection.ASC ? faAngleRight : faAngleLeft} />
+          <AppIcon
+            ariaHidden
+            icon={columnSort.sort === SortDirection.ASC ? faAngleRight : faAngleLeft}
+          />
         )}
       </div>
     </div>

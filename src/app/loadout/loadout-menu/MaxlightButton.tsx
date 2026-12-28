@@ -30,7 +30,7 @@ export default function MaxlightButton({ allItems, dimStore, hasClassified }: Pr
   return (
     <>
       <span onClick={makeMaxLightLoadout}>
-        <AppIcon icon={powerActionIcon} />
+        <AppIcon ariaHidden icon={powerActionIcon} />
         <span>
           {dimStore.destinyVersion === 2
             ? t('Loadouts.MaximizePower')
@@ -43,7 +43,7 @@ export default function MaxlightButton({ allItems, dimStore, hasClassified }: Pr
         >
           {dimStore.destinyVersion === 1 ? (
             <>
-              <AppIcon icon={powerIndicatorIcon} />
+              <AppIcon ariaHidden icon={powerIndicatorIcon} />
               {Math.floor(maxLight * 10) / 10}
             </>
           ) : (

@@ -63,7 +63,7 @@ export default function CompareStat({
                 [styles.smaller]: showArtificeIcon,
               })}
             >
-              <AppIcon icon={extraIcon} />
+              <AppIcon ariaHidden icon={extraIcon} />
               {showArtificeIcon && <sup>+</sup>}
             </span>
           )}

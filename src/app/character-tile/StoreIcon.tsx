@@ -35,7 +35,9 @@ export function StoreIcon({
       {label ? (
         <span className={styles.label}>{label}</span>
       ) : (
-        !store.isVault && <ClassIcon classType={store.classType} className={styles.classIcon} />
+        !store.isVault && (
+          <ClassIcon ariaHidden classType={store.classType} className={styles.classIcon} />
+        )
       )}
     </>
   );

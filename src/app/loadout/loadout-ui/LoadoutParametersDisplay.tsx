@@ -51,7 +51,7 @@ export default function LoadoutParametersDisplay({ params }: { params: LoadoutPa
           className={styles.loQuery}
           tooltip={() => lbParamDesc(t('Loadouts.LoadoutParametersQuery'))}
         >
-          <AppIcon icon={searchIcon} />
+          <AppIcon ariaHidden icon={searchIcon} />
           {query}
         </PressTip>
       )}
@@ -126,7 +126,7 @@ function StatConstraintRangeExpression({ statConstraint }: { statConstraint: Sta
     // =min
     return (
       <>
-        <AppIcon icon={equalsIcon} />
+        <AppIcon ariaHidden icon={equalsIcon} />
         {min}
       </>
     );
@@ -134,7 +134,7 @@ function StatConstraintRangeExpression({ statConstraint }: { statConstraint: Sta
     // >= min
     return (
       <>
-        <AppIcon icon={greaterThanIcon} />
+        <AppIcon title="≥" icon={greaterThanIcon} />
         {min}
       </>
     );
@@ -142,7 +142,7 @@ function StatConstraintRangeExpression({ statConstraint }: { statConstraint: Sta
     // <= max
     return (
       <>
-        <AppIcon icon={lessThanIcon} />
+        <AppIcon title="≤" icon={lessThanIcon} />
         {max}
       </>
     );
@@ -166,7 +166,7 @@ function SetBonuses({ setBonuses }: { setBonuses: SetBonusCounts }) {
         <div className={styles.setBonus}>
           <div className={styles.perk}>
             <span className={styles.anySetBonusIcon}>
-              <AppIcon icon={asteriskIcon} />
+              <AppIcon ariaHidden icon={asteriskIcon} />
             </span>
             <span>
               {t('LoadoutBuilder.AnySetBonusSelection', {

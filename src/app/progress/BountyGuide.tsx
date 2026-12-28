@@ -256,7 +256,7 @@ function Pill({
             pullItemCategory(e, value);
           }}
         >
-          <AppIcon icon={addIcon} />
+          <AppIcon title={t('Hotkey.Pull')} icon={addIcon} />
         </span>
       )}
     </button>

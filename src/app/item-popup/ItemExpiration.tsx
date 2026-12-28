@@ -28,7 +28,7 @@ export default function ItemExpiration({ item, compact }: { item: DimItem; compa
         )
       ) : (
         <>
-          <AppIcon icon={faClock} /> {!compact && t('Progress.QuestExpires')}
+          <AppIcon ariaHidden icon={faClock} /> {!compact && t('Progress.QuestExpires')}
           <Countdown endTime={expiration.expirationDate} compact={compact} />
         </>
       )}

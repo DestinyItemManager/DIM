@@ -80,11 +80,11 @@ export default function RefreshButton({ className }: { className?: string }) {
         title={t('Header.Refresh') + (autoRefresh ? `\n${t('Header.AutoRefresh')}` : '')}
         aria-keyshortcuts="R"
       >
-        <AppIcon icon={refreshIcon} spinning={spin !== 0} />
+        <AppIcon ariaHidden icon={refreshIcon} spinning={spin !== 0} />
         {autoRefresh && <div className={styles.userIsPlaying} />}
         {(profileError || showOutOfDateWarning) && (
           <div className={styles.outOfDate}>
-            <AppIcon icon={profileError ? faExclamationTriangle : faClock} />
+            <AppIcon ariaHidden icon={profileError ? faExclamationTriangle : faClock} />
           </div>
         )}
       </button>

@@ -224,7 +224,7 @@ export default function Compare({ session }: { session: CompareSession }) {
       content: (
         <>
           <span className={styles.comparisonModeHint}>
-            <AppIcon icon={settingsIcon} />
+            <AppIcon ariaHidden icon={settingsIcon} />
             <ModificationsIcon className={styles.modIcon} />
           </span>
           <div className={styles.comparisonModeInfo}>
@@ -242,11 +242,11 @@ export default function Compare({ session }: { session: CompareSession }) {
       content: (
         <>
           <span className={styles.comparisonModeHint}>
-            <AppIcon icon={settingsIcon} />
-            <AppIcon icon={statBarsIcon} />
+            <AppIcon ariaHidden icon={settingsIcon} />
+            <AppIcon ariaHidden icon={statBarsIcon} />
           </span>
           <div className={styles.comparisonModeInfo}>
-            <AppIcon icon={statBarsIcon} /> {t('Organizer.Columns.BaseStats')}
+            <AppIcon ariaHidden icon={statBarsIcon} /> {t('Organizer.Columns.BaseStats')}
             <span className={styles.comparisonModeDescription}>
               {t('Compare.BaseStatsDescription')}
             </span>
@@ -260,11 +260,11 @@ export default function Compare({ session }: { session: CompareSession }) {
       content: (
         <>
           <span className={styles.comparisonModeHint}>
-            <AppIcon icon={settingsIcon} />
-            <AppIcon icon={masterworkHammer} />
+            <AppIcon ariaHidden icon={settingsIcon} />
+            <AppIcon ariaHidden icon={masterworkHammer} />
           </span>
           <div className={styles.comparisonModeInfo}>
-            <AppIcon icon={masterworkHammer} /> {t('Compare.AssumeMasterworked')}
+            <AppIcon ariaHidden icon={masterworkHammer} /> {t('Compare.AssumeMasterworked')}
             <span className={styles.comparisonModeDescription}>
               {t('Compare.AssumeMasterworkedDescription')}
             </span>
@@ -306,7 +306,7 @@ export default function Compare({ session }: { session: CompareSession }) {
       {exampleItem && <CompareSuggestions exampleItem={exampleItem} onQueryChanged={updateQuery} />}
       {organizerLink && (
         <Link className={styles.organizerLink} to={organizerLink}>
-          <AppIcon icon={faList} />
+          <AppIcon ariaHidden icon={faList} />
           <span>{t('Organizer.OpenIn')}</span>
         </Link>
       )}

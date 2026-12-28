@@ -299,7 +299,7 @@ export default function Header() {
             aria-label={t('Header.Menu')}
             aria-expanded={dropdownOpen}
           >
-            <AppIcon icon={menuIcon} />
+            <AppIcon ariaHidden icon={menuIcon} />
             <MenuBadge />
           </button>
           <AnimatePresence>
@@ -339,7 +339,11 @@ export default function Header() {
                   ) : offerRelaunch ? (
                     <a className={styles.menuItem} onClick={reLaunchDim}>
                       {t('Header.LaunchDIMAlone')}{' '}
-                      <AppIcon icon={faExternalLinkAlt} className={styles.launchSeparateIcon} />
+                      <AppIcon
+                        ariaHidden
+                        icon={faExternalLinkAlt}
+                        className={styles.launchSeparateIcon}
+                      />
                     </a>
                   ) : null}
                   {dimLinks}
@@ -371,15 +375,16 @@ export default function Header() {
             <RefreshButton className={styles.menuItem} />
             {!isPhonePortrait && (
               <Link className={styles.menuItem} to="/settings" title={t('Settings.Settings')}>
-                <AppIcon icon={settingsIcon} />
+                <AppIcon ariaHidden icon={settingsIcon} />
               </Link>
             )}
             <button
               type="button"
               className={clsx(styles.menuItem, styles.searchButton)}
               onClick={toggleSearch}
+              title={t('Header.FilterHelpBrief')}
             >
-              <AppIcon icon={searchIcon} />
+              <AppIcon ariaHidden icon={searchIcon} />
             </button>
           </div>
         </div>

@@ -1251,6 +1251,8 @@
     "Masterworked": "Masterworked",
     "MaxParallelCores": "Maximum cores for parallel tasks",
     "MaxParallelCoresExplanation": "Controls how many CPU cores DIM can use for intensive tasks like Loadout Optimizer and Loadout Analyzer. Higher values may improve performance but use more system resources.",
+    "MoveDown": "Move down",
+    "MoveUp": "Move up",
     "OrnamentDisplay": "Show Ornaments on item tiles",
     "OrnamentDisplayExplanationDisabled": "Items will never display their ornaments",
     "OrnamentDisplayExplanationEnabled": "Hovering or long-pressing armor will hide its ornament",

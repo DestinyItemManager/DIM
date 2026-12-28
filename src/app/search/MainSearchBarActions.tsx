@@ -60,7 +60,7 @@ export default function MainSearchBarActions() {
               <span className={styles.count}>
                 {t('Header.FilterMatchCount', { count: filteredItems.length })}
               </span>
-              <AppIcon icon={faList} />
+              <AppIcon ariaHidden icon={faList} />
             </button>
           ) : (
             <span className={styles.count}>

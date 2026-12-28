@@ -161,7 +161,7 @@ function VendorItemPlug({ item, storeId }: { item: DimItem; storeId: string }) {
           })
         }
       >
-        <AppIcon icon={shoppingCart} />
+        <AppIcon ariaHidden icon={shoppingCart} />
       </div>
     </PressTip>
   );

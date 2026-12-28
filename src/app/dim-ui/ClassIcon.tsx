@@ -1,4 +1,5 @@
 import { AppIcon, globeIcon, hunterIcon, titanIcon, warlockIcon } from 'app/shell/icons';
+import { IconLabelProps } from 'app/shell/icons/AppIcon';
 import dimHunterProportionalIcon from 'app/shell/icons/custom/HunterProportional';
 import dimTitanProportionalIcon from 'app/shell/icons/custom/TitanProportional';
 import dimWarlockProportionalIcon from 'app/shell/icons/custom/WarlockProportional';
@@ -27,15 +28,17 @@ export default function ClassIcon({
   classType,
   proportional,
   className,
+  ...labelProps
 }: {
   classType: DestinyClass;
   proportional?: boolean;
   className?: string;
-}) {
+} & IconLabelProps) {
   return (
     <AppIcon
       icon={(proportional ? classIconsProportional : classIcons)[classType]}
       className={className}
+      {...labelProps}
     />
   );
 }

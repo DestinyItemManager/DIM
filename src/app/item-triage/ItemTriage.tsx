@@ -13,11 +13,13 @@ import ColorDestinySymbols from 'app/dim-ui/destiny-symbols/ColorDestinySymbols'
 import BucketIcon from 'app/dim-ui/svgs/BucketIcon';
 import { I18nKey, t, tl } from 'app/i18next-t';
 import { allItemsSelector, storesSelector } from 'app/inventory/selectors';
+import { getClassTypeNameLocalized } from 'app/inventory/store/d2-item-factory';
 import { hideItemPopup } from 'app/item-popup/item-popup';
 import { editLoadout } from 'app/loadout-drawer/loadout-events';
 import InGameLoadoutIcon from 'app/loadout/ingame/InGameLoadoutIcon';
 import { isInGameLoadout } from 'app/loadout/loadout-types';
 import { loadoutsByItemSelector } from 'app/loadout/selectors';
+import { useD2Definitions } from 'app/manifest/selectors';
 import { filterFactorySelector } from 'app/search/items/item-search-filter';
 import { loadoutToSearchString } from 'app/search/items/search-filters/loadouts';
 import { AppIcon, compareIcon, editIcon } from 'app/shell/icons';
@@ -127,6 +129,7 @@ function WishlistTriageSection({ item }: { item: DimItem }) {
 }
 
 function LoadoutsTriageSection({ item }: { item: DimItem }) {
+  const defs = useD2Definitions()!;
   const loadoutsByItem = useSelector(loadoutsByItemSelector);
   const stores = useSelector(storesSelector);
   const inLoadouts = loadoutsByItem[item.id] || [];
@@ -157,7 +160,11 @@ function LoadoutsTriageSection({ item }: { item: DimItem }) {
           return (
             <li className={styles.loadoutRow} key={loadout.id}>
               {isDimLoadout ? (
-                <ClassIcon classType={loadout.classType} className={styles.inlineIcon} />
+                <ClassIcon
+                  title={getClassTypeNameLocalized(defs)(loadout.classType)}
+                  classType={loadout.classType}
+                  className={styles.inlineIcon}
+                />
               ) : (
                 <>
                   {character && (
@@ -177,8 +184,9 @@ function LoadoutsTriageSection({ item }: { item: DimItem }) {
                       className={filterButtonStyles.setFilterButton}
                       to={`/${account.membershipId}/d${account.destinyVersion}/loadouts`}
                       state={{ inGameLoadout: loadout }}
+                      title={t('InGameLoadout.LoadoutDetails')}
                     >
-                      <AppIcon icon={editIcon} />
+                      <AppIcon ariaHidden icon={editIcon} />
                     </Link>
                   )
                 ) : (
@@ -190,7 +198,7 @@ function LoadoutsTriageSection({ item }: { item: DimItem }) {
                     title={t('Loadouts.Edit')}
                     className={filterButtonStyles.setFilterButton}
                   >
-                    <AppIcon icon={editIcon} />
+                    <AppIcon ariaHidden icon={editIcon} />
                   </a>
                 )}
                 <SetFilterButton
@@ -475,7 +483,7 @@ function StartCompareButton({
 
   return (
     <a onClick={compare} title={t('Compare.Button')} className={filterButtonStyles.setFilterButton}>
-      <AppIcon icon={compareIcon} />
+      <AppIcon ariaHidden icon={compareIcon} />
     </a>
   );
 }

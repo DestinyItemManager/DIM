@@ -105,7 +105,7 @@ export default function Activities({ account }: { account: DestinyAccount }) {
               <>
                 <BungieImage src={activity.icon} className={styles.smallIcon} />
                 <span>{activity.name}</span>
-                {activity.featured && <AppIcon icon={starIcon} />}
+                {activity.featured && <AppIcon ariaHidden icon={starIcon} />}
               </>
             }
             extra={<span className={styles.activityType}>{activity.type}</span>}

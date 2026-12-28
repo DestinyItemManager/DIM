@@ -59,7 +59,11 @@ export default function ItemTagSelector({ item, className, hideKeys, hideButtonL
 function TagOption({ tagOption, hideKeys }: { tagOption: TagInfo; hideKeys?: boolean }) {
   return (
     <div className={styles.item}>
-      {tagOption.icon ? <AppIcon icon={tagOption.icon} /> : <div className={styles.null} />}
+      {tagOption.icon ? (
+        <AppIcon ariaHidden icon={tagOption.icon} />
+      ) : (
+        <div className={styles.null} />
+      )}
       <span>{t(tagOption.label)}</span>
       {!hideKeys && tagOption.hotkey && (
         <KeyHelp combo={tagOption.hotkey} className={styles.keyHelp} />

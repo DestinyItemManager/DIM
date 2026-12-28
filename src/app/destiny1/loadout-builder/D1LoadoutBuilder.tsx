@@ -490,7 +490,7 @@ export default function D1LoadoutBuilder({ account }: { account: DestinyAccount 
         {progress < 1 && hasSets && (
           <div>
             <p>
-              {t('LB.Loading')} <AppIcon spinning={true} icon={refreshIcon} />
+              {t('LB.Loading')} <AppIcon ariaHidden spinning={true} icon={refreshIcon} />
             </p>
           </div>
         )}
@@ -687,7 +687,7 @@ function ArmorForClass({
           />
           <label htmlFor="includeVendors">{t('LB.Vendor')}</label>
         </div>
-        {loadingVendors && <AppIcon spinning={true} icon={refreshIcon} />}
+        {loadingVendors && <AppIcon ariaHidden spinning={true} icon={refreshIcon} />}
       </div>
       <div className={styles.itemRow}>
         {items.map((item) => (

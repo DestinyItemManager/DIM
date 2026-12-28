@@ -66,7 +66,9 @@ export default function LockButton({
         ? trackedIcon
         : unTrackedIcon;
 
-  const iconElem = <AppIcon className={clsx({ [styles.inProgress]: locking })} icon={icon} />;
+  const iconElem = (
+    <AppIcon ariaHidden className={clsx({ [styles.inProgress]: locking })} icon={icon} />
+  );
 
   return (
     <ActionButton

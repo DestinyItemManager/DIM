@@ -567,7 +567,7 @@ export default function SettingsPage() {
                     </td>
                     <td>→</td>
                     <td>
-                      <AppIcon icon={lockIcon} />
+                      <AppIcon title={t('MovePopup.LockUnlock.Locked')} icon={lockIcon} />
                     </td>
                   </tr>
                   <tr>
@@ -577,7 +577,7 @@ export default function SettingsPage() {
                     </td>
                     <td>→</td>
                     <td>
-                      <AppIcon icon={unlockedIcon} />
+                      <AppIcon title={t('MovePopup.LockUnlock.Unlocked')} icon={unlockedIcon} />
                     </td>
                   </tr>
                 </tbody>

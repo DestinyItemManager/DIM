@@ -46,7 +46,7 @@ export default memo(function CharacterTile({ store }: { store: DimStore }) {
         {store.titleInfo ? <Title titleInfo={store.titleInfo} /> : store.race}
       </div>
       <div className={clsx(styles.powerLevel, styles.bigPowerLevel)}>
-        <AppIcon icon={powerActionIcon} />
+        <AppIcon ariaHidden icon={powerActionIcon} />
         {store.powerLevel}
       </div>
       {isPhonePortrait && <MaxTotalPower store={store} />}
@@ -64,7 +64,7 @@ function VaultTile({ store }: { store: DimStore }) {
       <div className={styles.vaultName}>{store.className}</div>
       {!isPhonePortrait && (
         <div className={clsx(styles.powerLevel, styles.bigPowerLevel)}>
-          <AppIcon icon={powerActionIcon} />
+          <AppIcon ariaHidden icon={powerActionIcon} />
           <FractionalPowerLevel power={powerLevel.dropPower} />
         </div>
       )}
@@ -72,7 +72,7 @@ function VaultTile({ store }: { store: DimStore }) {
         <div className={styles.vaultCapacity}>
           <VaultCapacity />
           <span className={clsx(styles.powerLevel, styles.smallPowerLevel)}>
-            <AppIcon icon={powerActionIcon} />
+            <AppIcon ariaHidden icon={powerActionIcon} />
           </span>
           <span className={clsx(styles.powerLevel, styles.smallPowerLevel)}>
             <FractionalPowerLevel power={powerLevel.dropPower} />

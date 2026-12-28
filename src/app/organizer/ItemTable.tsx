@@ -400,7 +400,8 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
         className={clsx(styles.importButton, 'dim-button')}
         onClick={downloadHandler}
       >
-        <AppIcon icon={spreadsheetIcon} /> <span>{t(downloadButtonSetting.label)}.csv</span>
+        <AppIcon ariaHidden icon={spreadsheetIcon} />{' '}
+        <span>{t(downloadButtonSetting.label)}.csv</span>
       </button>
     );
   }
@@ -452,7 +453,7 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
               <div {...getRootProps()} className={styles.importButton}>
                 <input {...getInputProps()} />
                 <div className="dim-button">
-                  <AppIcon icon={uploadIcon} /> {t('Settings.CsvImport')}
+                  <AppIcon ariaHidden icon={uploadIcon} /> {t('Settings.CsvImport')}
                 </div>
               </div>
             )}
@@ -513,6 +514,7 @@ export default function ItemTable({ categories }: { categories: ItemCategoryTree
                   {column.header}
                   {columnSort && (
                     <AppIcon
+                      ariaHidden
                       className={styles.sorter}
                       icon={columnSort.sort === SortDirection.DESC ? faCaretDown : faCaretUp}
                     />

@@ -1,5 +1,6 @@
 import { AlertIcon } from 'app/dim-ui/AlertIcon';
 import { SpecialtyModSlotIcon } from 'app/dim-ui/SpecialtyModSlotIcon';
+import { t } from 'app/i18next-t';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { percent } from 'app/shell/formatters';
 import {
@@ -123,10 +124,20 @@ export default function InventoryItem({
         {(tag || item.locked || hasNotes) && (
           <div className={styles.icons}>
             {item.locked && (!autoLockTagged || !tag || !canSyncLockState(item)) && (
-              <AppIcon className={styles.icon} icon={lockIcon} />
+              <AppIcon
+                title={t('MovePopup.LockUnlock.Locked')}
+                className={styles.icon}
+                icon={lockIcon}
+              />
             )}
             {tag && <TagIcon className={styles.icon} tag={tag} />}
-            {hasNotes && <AppIcon className={styles.icon} icon={stickyNoteIcon} />}
+            {hasNotes && (
+              <AppIcon
+                title={t('Organizer.Columns.Notes')}
+                className={styles.icon}
+                icon={stickyNoteIcon}
+              />
+            )}
           </div>
         )}
         {statFocusHash !== undefined ? (
@@ -136,7 +147,9 @@ export default function InventoryItem({
         ) : (
           item.bucket.inWeapons && <WeaponFrame item={item} />
         )}
-        {nonPullablePostmasterItem(item) && <AlertIcon className={styles.warningIcon} />}
+        {nonPullablePostmasterItem(item) && (
+          <AlertIcon title={t('MovePopup.CantPullFromPostmaster')} className={styles.warningIcon} />
+        )}
       </>
     );
   }, [

@@ -81,7 +81,7 @@ export function SubclassIcon({
       )}
       {power !== 0 && (
         <div className={styles.power}>
-          <AppIcon icon={powerActionIcon} />
+          <AppIcon ariaHidden icon={powerActionIcon} />
           <span>{power}</span>
         </div>
       )}

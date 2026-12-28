@@ -22,7 +22,7 @@ export default function FileUpload({
         >
           <input {...getInputProps()} />
           <div className="dim-button">
-            <AppIcon icon={uploadIcon} /> {title}
+            <AppIcon ariaHidden icon={uploadIcon} /> {title}
           </div>
           <div className={styles.instructions}>{t('FileUpload.Instructions')}</div>
         </div>

@@ -35,7 +35,7 @@ export default function CharacterOrderEditor({
   if (!characters.length) {
     return (
       <div className={styles.editor}>
-        <AppIcon icon={refreshIcon} spinning={true} /> Loading characters...
+        <AppIcon ariaHidden icon={refreshIcon} spinning={true} /> Loading characters...
       </div>
     );
   }
