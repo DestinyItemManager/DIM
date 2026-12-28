@@ -986,8 +986,6 @@ describe('profileLoaded', () => {
       itemHashTags: number[];
       searches: Pick<Search, 'query' | 'saved'>[];
     };
-    /** Set for cases that hit a known bug, so they're expected to fail until it's fixed. */
-    failing?: boolean;
   }[] = [
     {
       name: 'a full load replaces the stored data for this profile',
@@ -1052,8 +1050,6 @@ describe('profileLoaded', () => {
         itemHashTags: [],
         searches: [{ query: 'is:masterwork is:weapon', saved: false }],
       },
-      // TODO: Known bug - deleting searches without adding any splices the frozen search array
-      failing: true,
     },
     {
       name: 'a sync with no changes keeps everything',
@@ -1068,8 +1064,8 @@ describe('profileLoaded', () => {
     },
   ];
 
-  for (const { name, response, expected, failing } of cases) {
-    (failing ? it.failing : it)(name, () => {
+  for (const { name, response, expected } of cases) {
+    it(name, () => {
       const state = dimApi(
         existingState,
         profileLoaded({
@@ -1103,6 +1099,17 @@ describe('profileLoaded', () => {
       }),
     );
     expect(state.profiles[currentAccountKey].loadouts.a.name).toBe('renamed');
+  });
+
+  it('keeps the same searches when a sync has no search changes', () => {
+    const state = dimApi(
+      existingState,
+      profileLoaded({
+        account: currentAccount,
+        profileResponse: { sync: true, searches: [], deletedSearchHashes: [] },
+      }),
+    );
+    expect(state.searches).toBe(existingState.searches);
   });
 
   it('drops searches that are no longer valid from history on the first load', () => {
