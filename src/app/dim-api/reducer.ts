@@ -412,7 +412,13 @@ function profileLoaded(
   }
 
   let searches = state.searches ?? {};
-  if (account && (profileResponse.searches || profileResponse.deletedSearchHashes?.length)) {
+  // A sync with no search changes keeps the existing objects, so selectors don't recompute
+  if (
+    account &&
+    (profileResponse.searches?.length ||
+      profileResponse.deletedSearchHashes?.length ||
+      (!profileResponse.sync && profileResponse.searches))
+  ) {
     const existingSearches = profileResponse.sync ? state.searches[account.destinyVersion] : [];
     // Always copy - deleted searches are spliced out, and existingSearches is frozen state
     const newSearches = [...existingSearches];

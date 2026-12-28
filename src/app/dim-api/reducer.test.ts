@@ -1101,6 +1101,17 @@ describe('profileLoaded', () => {
     expect(state.profiles[currentAccountKey].loadouts.a.name).toBe('renamed');
   });
 
+  it('keeps the same searches when a sync has no search changes', () => {
+    const state = dimApi(
+      existingState,
+      profileLoaded({
+        account: currentAccount,
+        profileResponse: { sync: true, searches: [], deletedSearchHashes: [] },
+      }),
+    );
+    expect(state.searches).toBe(existingState.searches);
+  });
+
   it('drops searches that are no longer valid from history on the first load', () => {
     const state = dimApi(
       initialState,
