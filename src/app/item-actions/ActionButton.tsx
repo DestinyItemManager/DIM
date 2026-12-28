@@ -5,12 +5,15 @@ import * as styles from './ActionButton.m.scss';
 export default function ActionButton({
   disabled,
   title,
+  ariaLabel,
   hotkey,
   hotkeyDescription,
   children,
   onClick,
 }: {
   title?: string;
+  /** A name for buttons whose content is only an icon, when there's no title. */
+  ariaLabel?: string;
   disabled?: boolean;
   hotkey?: string;
   hotkeyDescription?: string;
@@ -28,6 +31,7 @@ export default function ActionButton({
           : undefined
       }
       disabled={disabled}
+      aria-label={ariaLabel}
       aria-keyshortcuts={hotkey}
     >
       {children}

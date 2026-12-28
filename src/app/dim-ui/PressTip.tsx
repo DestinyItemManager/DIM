@@ -8,6 +8,7 @@ import React, {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -35,6 +36,12 @@ interface Props {
    * The children of this component define the content that will trigger the tooltip.
    */
   children?: React.ReactNode;
+  /**
+   * When the children are only a picture (no text and no controls), they're exposed to
+   * screen readers as a single image named with this. It defaults to the tooltip when that's a
+   * string, so it's only needed for richer tooltips.
+   */
+  label?: string;
   /** By default everything gets wrapped in a div, but you can choose a different element type here. */
   elementType?: React.ElementType;
   className?: string;
@@ -61,6 +68,10 @@ interface TooltipCustomization {
 const TooltipContext = createContext<React.Dispatch<
   React.SetStateAction<TooltipCustomization>
 > | null>(null);
+
+// Elements that have their own name, so a trigger containing one isn't just a picture
+const controlSelector =
+  'a[href], button, input, select, textarea, [tabindex], [role="button"], [role="link"]';
 
 /**
  * <PressTip.Control /> can be used to have a controlled version of the PressTip
@@ -89,8 +100,37 @@ function Control({
   placement,
   wide,
   minimal,
+  label,
   ...rest
 }: ControlProps) {
+  // Name triggers that are only a picture, such as an icon, so screen readers have
+  // something to read. Ones with text or controls in them already have a name. This
+  // sets the attributes directly, since we can only tell once the children are rendered.
+  const name = label ?? (typeof tooltip === 'string' ? tooltip : undefined);
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    if (
+      !name ||
+      !trigger ||
+      trigger.hasAttribute('aria-label') ||
+      trigger.textContent?.trim() ||
+      trigger.querySelector(controlSelector)
+    ) {
+      return;
+    }
+    const originalRole = trigger.getAttribute('role');
+    trigger.setAttribute('role', 'img');
+    trigger.setAttribute('aria-label', name);
+    return () => {
+      if (originalRole) {
+        trigger.setAttribute('role', originalRole);
+      } else {
+        trigger.removeAttribute('role');
+      }
+      trigger.removeAttribute('aria-label');
+    };
+    // Check again whenever the children change
+  }, [children, name, triggerRef]);
   const tooltipId = useId();
   const tooltipContents = useRef<HTMLDivElement>(null);
   const pressTipRoot = use(PressTipRoot);
@@ -127,7 +167,7 @@ function Control({
   if (!tooltip) {
     const { style } = rest;
     return (
-      <Component className={className} style={style} {...rest}>
+      <Component ref={triggerRef} className={className} style={style} {...rest}>
         {children}
       </Component>
     );

@@ -114,3 +114,10 @@ test('tooltips open on keyboard focus and close with Escape', async ({ page }) =
   await expect(tooltip).toBeHidden();
   await expect(refresh).not.toHaveAttribute('aria-describedby');
 });
+
+test('perks in the item popup are named', async ({ page }) => {
+  await page.getByTitle(`${malfeasance.name}\nHand Cannon`).click();
+  await expect(
+    page.getByRole('dialog').getByRole('img', { name: 'Explosive Shadow' }).first(),
+  ).toBeVisible();
+});
