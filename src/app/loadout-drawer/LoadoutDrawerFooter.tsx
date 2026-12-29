@@ -100,7 +100,6 @@ export default function LoadoutDrawerFooter({
               : undefined
           }
         >
-          {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3 */}
           <button
             className="dim-button"
             type="submit"
@@ -112,7 +111,6 @@ export default function LoadoutDrawerFooter({
         </PressTip>
         {showSaveAsNew && (
           <PressTip tooltip={saveAsNewDisabledReason}>
-            {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3 */}
             <button
               className="dim-button"
               onClick={(e) => onSaveLoadout(e, true)}

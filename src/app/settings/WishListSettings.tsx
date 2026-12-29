@@ -312,7 +312,6 @@ function NewUrlWishlist({
       </div>
       <div className={styles.tooltipDiv}>
         <PressTip tooltip={canAddError !== undefined ? canAddError : undefined}>
-          {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3 */}
           <button
             type="button"
             className="dim-button"
