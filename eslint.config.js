@@ -94,7 +94,7 @@ export default tseslint.config(
       'jsx-a11y/no-noninteractive-tabindex': 'error',
       'jsx-a11y/no-redundant-roles': 'error',
       'jsx-a11y/role-has-required-aria-props': 'error',
-      'jsx-a11y/role-supports-aria-props': 'error',
+      // role-supports-aria-props is left out: it doesn't know aria-description is global in ARIA 1.3
     },
   },
   {

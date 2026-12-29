@@ -37,7 +37,6 @@ export default function StreamDeckButton() {
   return (
     <>
       {enabled && (
-        // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3
         <button
           ref={buttonRef}
           onClick={() => dispatch(streamDeckSetup(!setupOpen))}
