@@ -305,11 +305,7 @@ function getItemCategoryHashesFromExampleItem(item: DimItem) {
 
 // TODO: observe state and reflect in URL params?
 
-/**
- * A compare session's query has the shape `(id:A or id:B or <rest>) -id:C -id:D`: the items added
- * to the session, the session's original query, and the items removed from it. Pull those apart
- * so we can match item IDs exactly rather than as substrings of the query.
- */
+/** A compare session's query, split into the parts that adding and removing items edit. */
 interface CompareQueryParts {
   /** Items added to the session with `id:` */
   includedIds: string[];
@@ -320,6 +316,17 @@ interface CompareQueryParts {
   comment?: string;
 }
 
+/**
+ * Adding and removing items keeps a compare session's query in the shape
+ * `(id:A or id:B or <rest>) -id:C -id:D`: the items added to the session, the session's original
+ * query, and the items removed from it. Pull those apart so we can match item IDs exactly rather
+ * than as substrings of the query, then rebuild the query with buildCompareQuery.
+ *
+ * This only looks at those two levels: `-id:` terms directly in the top-level `and`, and `id:`
+ * terms directly in the `or` under it. Dropping one of those only changes whether that one item
+ * matches. An ID anywhere else, such as in a search the session started from (`exactname:foo id:12`),
+ * stays part of `rest`, because dropping it could change what the rest of the query matches.
+ */
 function splitCompareQuery(query: string): CompareQueryParts {
   const ast = parseQuery(query);
   const andOperands = ast.op === 'and' ? ast.operands : [ast];
@@ -355,6 +362,7 @@ function splitCompareQuery(query: string): CompareQueryParts {
   return { includedIds, excludedIds, rest, comment: ast.comment };
 }
 
+/** Rebuild the query from the parts splitCompareQuery returned, in the same shape. */
 function buildCompareQuery({ includedIds, excludedIds, rest, comment }: CompareQueryParts) {
   // Added items go in an `or` with the original query, and removed items are `and`ed onto that.
   const orOperands = [...includedIds.map(idFilter), ...rest];
