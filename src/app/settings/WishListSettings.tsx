@@ -316,6 +316,7 @@ function NewUrlWishlist({
             type="button"
             className="dim-button"
             disabled={disabled}
+            aria-description={canAddError || undefined}
             onClick={() => {
               onAddWishlist(newWishlistSource);
               setNewWishlistSource('');
