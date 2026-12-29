@@ -25,9 +25,19 @@ export default function StreamDeckButton() {
     }
   }, [dispatch, searchParams, setSearchParams]);
 
+  // The icon only shows the connection state by its color, so describe it too
+  const status = checking
+    ? t('StreamDeck.Setup.Checking')
+    : !connected
+      ? t('StreamDeck.Setup.Disconnected')
+      : approvalRequired
+        ? t('StreamDeck.Setup.ConfirmApproval')
+        : t('StreamDeck.Setup.Connected');
+
   return (
     <>
       {enabled && (
+        // eslint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is global in ARIA 1.3
         <button
           ref={buttonRef}
           onClick={() => dispatch(streamDeckSetup(!setupOpen))}
@@ -37,6 +47,7 @@ export default function StreamDeckButton() {
           type="button"
           className={styles.streamDeckButton}
           title={t('StreamDeck.Tooltip.Title')}
+          aria-description={status}
         >
           <img src={streamDeckIcon} alt="" />
           <div

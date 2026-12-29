@@ -223,7 +223,11 @@ export default function Compare({ session }: { session: CompareSession }) {
     {
       content: (
         <>
-          <span className={styles.comparisonModeHint}>
+          <span
+            className={styles.comparisonModeHint}
+            role="img"
+            aria-label={t('Compare.CurrentStats')}
+          >
             <AppIcon ariaHidden icon={settingsIcon} />
             <ModificationsIcon className={styles.modIcon} />
           </span>
@@ -241,7 +245,11 @@ export default function Compare({ session }: { session: CompareSession }) {
     {
       content: (
         <>
-          <span className={styles.comparisonModeHint}>
+          <span
+            className={styles.comparisonModeHint}
+            role="img"
+            aria-label={t('Organizer.Columns.BaseStats')}
+          >
             <AppIcon ariaHidden icon={settingsIcon} />
             <AppIcon ariaHidden icon={statBarsIcon} />
           </span>
@@ -259,7 +267,11 @@ export default function Compare({ session }: { session: CompareSession }) {
     {
       content: (
         <>
-          <span className={styles.comparisonModeHint}>
+          <span
+            className={styles.comparisonModeHint}
+            role="img"
+            aria-label={t('Compare.AssumeMasterworked')}
+          >
             <AppIcon ariaHidden icon={settingsIcon} />
             <AppIcon ariaHidden icon={masterworkHammer} />
           </span>

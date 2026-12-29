@@ -165,7 +165,11 @@ export default function ItemStat({
         title={stat.displayProperties.description}
       >
         {stat.statHash === itemStatInfo?.tunedStatHash && (
-          <AppIcon ariaHidden icon={tunedStatIcon} className={styles.tunableSymbol} />
+          <AppIcon
+            title={t('Organizer.Columns.TuningStat')}
+            icon={tunedStatIcon}
+            className={styles.tunableSymbol}
+          />
         )}{' '}
         {stat.statHash in statLabels ? t(statLabels[statHash]!) : stat.displayProperties.name}
       </div>
