@@ -6,6 +6,7 @@
 * In-game loadout tiles, vendor items in loadouts and Strip Sockets plugs can now be used with a keyboard and have names for screen readers.
 * Screen readers now say where move and pull buttons send items, and name tuned and Artifice stats.
 * More icons now have names for screen readers.
+* Fixed items removed from Compare not coming back when added again.
 
 ## 8.156.0 <span class="changelog-date">(2026-12-27)</span>
 
