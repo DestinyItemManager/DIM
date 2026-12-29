@@ -17,6 +17,7 @@ export default function D1Reputation({ store }: { store: D1Store }) {
           rep.order >= 0 && (
             <PressTip
               key={rep.faction.hash}
+              label={`${rep.faction.factionName} ${rep.level}`}
               tooltip={
                 <>
                   <Tooltip.Header text={rep.faction.factionName} />

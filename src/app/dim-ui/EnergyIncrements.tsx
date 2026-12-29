@@ -94,8 +94,17 @@ export function EnergyIncrementsWithPresstip({
     energyModHashes.map((h) => defs.InventoryItem.get(h)),
   ).sort(compareBy((c) => c.quantity));
 
+  const label = [
+    `${t('EnergyMeter.Used')}: ${energyUsed}`,
+    `${t('EnergyMeter.Unused')}: ${energyUnused}`,
+    energyUsed > energyCapacity && t('EnergyMeter.UpgradeNeeded', energy),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <PressTip
+      label={label}
       tooltip={
         <>
           {t('EnergyMeter.Energy')}

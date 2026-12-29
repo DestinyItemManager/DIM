@@ -1027,6 +1027,7 @@
     "Consolidate": "Consolidate",
     "CommunityData": "Community Insight",
     "DistributeEvenly": "Distribute Evenly",
+    "EnhancedWeapon": "Enhanced weapon",
     "EnhancementTier": "Tier {{tier}}",
     "Equip": "Equip on:",
     "EquipWithName": "Equip on {{character}}",
@@ -1059,6 +1060,7 @@
     "SendToVault": "Send to Vault",
     "Store": "Pull to:",
     "OpenOnStreamDeck": "Open on Stream Deck",
+    "ShapedWeapon": "Shaped weapon",
     "StoreWithName": "Pull to {{character}}",
     "Subtitle": {
       "Type": "{{classType}} {{typeName}}",

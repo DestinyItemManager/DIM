@@ -39,6 +39,7 @@ export default function PlugDef({
       tabIndex={onClick ? 0 : undefined}
     >
       <PressTip
+        label={plug.displayProperties.name}
         tooltip={() => (
           <PlugDefTooltip
             def={plug}
