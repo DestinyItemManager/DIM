@@ -1005,6 +1005,7 @@
     "CommunityData": "Community Insight",
     "Consolidate": "Consolidate",
     "DistributeEvenly": "Distribute Evenly",
+    "EnhancedWeapon": "Enhanced weapon",
     "EnhancementTier": "Tier {{tier}}",
     "Equip": "Equip on:",
     "EquipWithName": "Equip on {{character}}",
@@ -1037,6 +1038,7 @@
     "ReadLoreLink": "Read lore",
     "Rewards": "Rewards:",
     "SendToVault": "Send to Vault",
+    "ShapedWeapon": "Shaped weapon",
     "Store": "Pull to:",
     "StoreWithName": "Pull to {{character}}",
     "Subtitle": {
