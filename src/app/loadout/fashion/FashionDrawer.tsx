@@ -539,7 +539,7 @@ function FashionSocket({
           item={exampleItem}
         />
       ) : (
-        <PressTip tooltip={<div>{missingPlugReason}</div>}>
+        <PressTip tooltip={missingPlugReason}>
           <div
             role="button"
             tabIndex={0}
