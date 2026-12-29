@@ -86,15 +86,15 @@ export default function LoadoutParametersDisplay({ params }: { params: LoadoutPa
           className={styles.loStats}
           tooltip={() => lbParamDesc(t('Loadouts.LoadoutParametersStats'))}
         >
-          {statConstraints.map((s) => (
-            <div key={s.statHash} className={styles.loStat}>
-              <BungieImage
-                src={defs.Stat.get(s.statHash).displayProperties.icon}
-                alt={defs.Stat.get(s.statHash).displayProperties.name}
-              />
-              <StatConstraintRange statConstraint={s} />
-            </div>
-          ))}
+          {statConstraints.map((s) => {
+            const { icon, name } = defs.Stat.get(s.statHash).displayProperties;
+            return (
+              <div key={s.statHash} className={styles.loStat}>
+                <BungieImage src={icon} alt={name} />
+                <StatConstraintRange statConstraint={s} />
+              </div>
+            );
+          })}
         </PressTip>
       )}
     </div>
