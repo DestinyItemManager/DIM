@@ -535,6 +535,7 @@ function SearchBar({
                 className={clsx(styles.filterBarButton, styles.saveSearchButton)}
                 onClick={toggleSaved}
                 title={t('Header.SaveSearch')}
+                aria-pressed={saved}
               >
                 <AppIcon ariaHidden icon={saved ? starIcon : starOutlineIcon} />
               </motion.button>

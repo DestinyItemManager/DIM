@@ -59,6 +59,7 @@ function DropDown({
         className={`dim-button ${styles.button}`}
         disabled={buttonDisabled}
         onClick={() => setDropdownOpen(!dropdownOpen)}
+        aria-expanded={dropdownOpen}
       >
         {buttonText} <AppIcon ariaHidden icon={expandDownIcon} />
       </button>

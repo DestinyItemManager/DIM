@@ -201,6 +201,7 @@ function SortEditorItem({
         title={t('Settings.ReverseSort')}
         className={styles.button}
         onClick={(e) => onCommand(e, index, 'direction-toggle')}
+        aria-pressed={item.reversed}
       >
         <AppIcon
           ariaHidden

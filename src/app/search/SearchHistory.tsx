@@ -141,6 +141,7 @@ export default function SearchHistory() {
                     type="button"
                     className={styles.iconButton}
                     onClick={() => toggleSaved(search)}
+                    aria-pressed={search.saved}
                     title={t('Header.SaveSearch')}
                   >
                     <AppIcon ariaHidden icon={search.saved ? starIcon : starOutlineIcon} />
