@@ -1420,6 +1420,8 @@
       "ConfirmApproval": "Stream Deck is connected. Complete the approval prompts to finish setup.",
       "Connect": "Connect Stream Deck",
       "ConnectStep": "Choose Connect Stream Deck below.",
+      "Connected": "Stream Deck is connected.",
+      "Disconnected": "Stream Deck is disconnected. Click to connect or get help.",
       "Help": "Make sure Stream Deck is running and the DIM plugin is installed. In your browser's site permissions, allow local network access for DIM, then try again.",
       "OpenApp": "Open Stream Deck and install the DIM plugin.",
       "Retry": "Try again",

@@ -169,7 +169,7 @@ function LoadoutsTriageSection({ item }: { item: DimItem }) {
                 <>
                   {character && (
                     <span className={styles.charIcon}>
-                      <StoreIcon useBackground store={character} />
+                      <StoreIcon useBackground store={character} alt={character.name} />
                     </span>
                   )}
                   <InGameLoadoutIcon loadout={loadout} />

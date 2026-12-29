@@ -129,7 +129,7 @@ function StatConstraintRangeExpression({ statConstraint }: { statConstraint: Sta
     // =min
     return (
       <>
-        <AppIcon ariaHidden icon={equalsIcon} />
+        <AppIcon title="=" icon={equalsIcon} />
         {min}
       </>
     );
