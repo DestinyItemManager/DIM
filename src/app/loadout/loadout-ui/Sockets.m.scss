@@ -20,6 +20,7 @@
 }
 
 .vendorItem {
+  composes: resetButton from '../../dim-ui/common.m.scss';
   display: flex;
   align-items: center;
   justify-content: center;

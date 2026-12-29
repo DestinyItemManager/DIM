@@ -12,7 +12,6 @@ import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import { RootState } from 'app/store/types';
 import { useStreamDeckSelection } from 'app/stream-deck/stream-deck';
 import { compact } from 'app/utils/collections';
-import { clickableProps } from 'app/utils/react';
 import clsx from 'clsx';
 import React, { JSX } from 'react';
 import { useSelector } from 'react-redux';
@@ -203,10 +202,11 @@ function InGameLoadoutTile({
       : t('InGameLoadout.EquipNotReady');
 
   const loadoutIcon = (
-    <div
+    <button
+      type="button"
       aria-label={`${gameLoadout.name}, ${status}`}
       className={styles.inGameTile}
-      {...clickableProps(() => onShowDetails(gameLoadout))}
+      onClick={() => onShowDetails(gameLoadout)}
     >
       <div className={styles.igtIconHolder}>
         <InGameLoadoutIconWithIndex
@@ -226,7 +226,7 @@ function InGameLoadoutTile({
       {matchingLoadouts.length > 0 && (
         <AppIcon ariaHidden icon={saveIcon} className={styles.statusAppIcon} />
       )}
-    </div>
+    </button>
   );
 
   return (

@@ -84,6 +84,11 @@
   }
 }
 
+.locateButton {
+  composes: resetButton from '../dim-ui/common.m.scss';
+  display: block;
+}
+
 .plug {
   cursor: pointer;
 

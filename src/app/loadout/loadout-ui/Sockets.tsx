@@ -6,7 +6,6 @@ import { isPluggableItem } from 'app/inventory/store/sockets';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { modTypeTagByPlugCategoryHash } from 'app/search/specialty-modslots';
 import { AppIcon, shoppingCart } from 'app/shell/icons';
-import { clickableProps } from 'app/utils/react';
 import { isEventArmorRerollSocket, trustBungieVisibility } from 'app/utils/socket-utils';
 import { SingleVendorSheetContext } from 'app/vendors/single-vendor/SingleVendorSheetContainer';
 import { DestinyInventoryItemDefinition } from 'bungie-api-ts/destiny2';
@@ -145,18 +144,19 @@ function VendorItemPlug({ item, storeId }: { item: DimItem; storeId: string }) {
   const message = `${t('Compare.IsVendorItem', { vendorName })} ${t('LoadoutBuilder.ExcludeVendors')}`;
   return (
     <PressTip elementType="span" tooltip={message}>
-      <div
+      <button
+        type="button"
         aria-label={message}
         className={clsx('item', styles.vendorItem)}
-        {...clickableProps(() =>
+        onClick={() =>
           showVendor?.({
             characterId: storeId,
             vendorHash: item.vendor!.vendorHash,
-          }),
-        )}
+          })
+        }
       >
         <AppIcon ariaHidden icon={shoppingCart} />
-      </div>
+      </button>
     </PressTip>
   );
 }
