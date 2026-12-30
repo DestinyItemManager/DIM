@@ -19,13 +19,22 @@ export function makeSearchFilterFactory<I, FilterCtx, SuggestionsCtx>(
 
     const parsedQuery = parseQuery(query);
 
+    // Parentheses can leave nested groups of the same operation in the parser
+    // output. Flatten them before handing filters their neighboring conditions.
+    const operands = (ast: QueryAST, op: 'and' | 'or'): QueryAST[] =>
+      ast.op === op ? ast.operands.flatMap((child) => operands(child, op)) : [ast];
+
     // Transform our query syntax tree into a filter function by recursion.
-    const transformAST = (ast: QueryAST): ItemFilter<I> | undefined => {
+    const transformAST = (ast: QueryAST, conjuncts: QueryAST[] = []): ItemFilter<I> | undefined => {
       switch (ast.op) {
         case 'and': {
-          const fns = filterMap(ast.operands, transformAST);
+          const conditions = operands(ast, 'and').map((term) =>
+            term.op === 'or' ? { ...term, operands: operands(term, 'or') } : term,
+          );
+          const terms = conjuncts.concat(conditions);
+          const fns = filterMap(conditions, (op) => transformAST(op, terms));
           // Propagate filter errors
-          return fns.length === ast.operands.length
+          return fns.length === conditions.length
             ? (item) => {
                 for (const fn of fns) {
                   if (!fn(item)) {
@@ -37,7 +46,7 @@ export function makeSearchFilterFactory<I, FilterCtx, SuggestionsCtx>(
             : undefined;
         }
         case 'or': {
-          const fns = filterMap(ast.operands, transformAST);
+          const fns = filterMap(ast.operands, (op) => transformAST(op, conjuncts));
           // Propagate filter errors
           return fns.length === ast.operands.length
             ? (item) => {
@@ -51,7 +60,7 @@ export function makeSearchFilterFactory<I, FilterCtx, SuggestionsCtx>(
             : undefined;
         }
         case 'not': {
-          const fn = transformAST(ast.operand);
+          const fn = transformAST(ast.operand, conjuncts);
           return fn && ((item) => !fn(item));
         }
         case 'filter': {
@@ -63,7 +72,12 @@ export function makeSearchFilterFactory<I, FilterCtx, SuggestionsCtx>(
             const filterDef = isFilters[filterValue];
             if (filterDef) {
               try {
-                return filterDef.filter({ lhs: filterName, filterValue, ...filterContext });
+                return filterDef.filter({
+                  lhs: filterName,
+                  filterValue,
+                  conjuncts,
+                  ...filterContext,
+                });
               } catch (e) {
                 // An `is` filter really shouldn't throw an error on filter construction...
                 errorLog(
@@ -79,7 +93,8 @@ export function makeSearchFilterFactory<I, FilterCtx, SuggestionsCtx>(
           } else {
             const filterDef = kvFilters[filterName];
             const matchedFilter =
-              filterDef && matchFilter(filterDef, filterName, filterValue, filterContext);
+              filterDef &&
+              matchFilter(filterDef, filterName, filterValue, filterContext, conjuncts);
             if (matchedFilter) {
               try {
                 return matchedFilter(filterContext);
@@ -114,6 +129,7 @@ function matchFilter<I, FilterCtx, SuggestionsCtx>(
   lhs: string,
   filterValue: string,
   currentFilterContext?: FilterCtx,
+  conjuncts?: QueryAST[],
 ): ((args: FilterCtx) => ItemFilter<I>) | undefined {
   for (const format of canonicalFilterFormats(filterDef.format)) {
     switch (format) {
@@ -130,6 +146,7 @@ function matchFilter<I, FilterCtx, SuggestionsCtx>(
           return (filterContext) =>
             filterDef.filter({
               lhs,
+              conjuncts,
               filterValue,
               ...filterContext,
             });
@@ -138,7 +155,8 @@ function matchFilter<I, FilterCtx, SuggestionsCtx>(
         }
       }
       case 'freeform': {
-        return (filterContext) => filterDef.filter({ lhs, filterValue, ...filterContext });
+        return (filterContext) =>
+          filterDef.filter({ lhs, filterValue, conjuncts, ...filterContext });
       }
       case 'range': {
         try {
@@ -146,6 +164,7 @@ function matchFilter<I, FilterCtx, SuggestionsCtx>(
           return (filterContext) =>
             filterDef.filter({
               lhs,
+              conjuncts,
               filterValue: '',
               compare,
               ...filterContext,
@@ -163,6 +182,7 @@ function matchFilter<I, FilterCtx, SuggestionsCtx>(
             return (filterContext) =>
               filterDef.filter({
                 lhs,
+                conjuncts,
                 filterValue: stat,
                 compare,
                 ...filterContext,

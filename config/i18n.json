@@ -366,12 +366,13 @@
     "VendorItem": "Item is from a vendor, not in your inventory. Useful for excluding vendor items from Loadout Optimizer.",
     "WeaponType": "Shows weapons based on their weapon type.",
     "WeaponLevel": "Shows weapons based on their Weapon Level.",
-    "Wishlist": "Shows items that match your wish list.",
+    "Wishlist": "Shows items that match your wish list, optionally for PvE or PvP.",
     "WishlistDupe": "Shows duplicate items where at least one of the duplicates is on your wish list.",
     "WishlistNotes": "Shows wish listed items whose notes match the search.",
     "WishlistUnknown": "Shows items with no roll recommendations in the loaded wish lists.",
     "WishlistEnabled": "Shows items that are eligible to have wish list rolls.",
-    "Year": "Shows items from which year of Destiny they appeared in."
+    "Year": "Shows items from which year of Destiny they appeared in.",
+    "WishlistSource": "Shows rolls recommended by a specific wish list. Try wishlistsource:voltron."
   },
   "General": {
     "ClickForDetails": "Click for details",
