@@ -1,7 +1,7 @@
-import { ExpandableTextBlock } from 'app/dim-ui/ExpandableTextBlock';
 import RichDestinyText from 'app/dim-ui/destiny-symbols/RichDestinyText';
 import { t } from 'app/i18next-t';
 import { DimItem } from 'app/inventory/item-types';
+import WishListMatches from 'app/wishlists/WishListMatches';
 import { wishListSelector } from 'app/wishlists/selectors';
 import clsx from 'clsx';
 import { useSelector } from 'react-redux';
@@ -37,11 +37,11 @@ export default function ItemDescription({ item }: { item: DimItem }) {
           )}
         </>
       )}
-      {!$featureFlags.triage && wishlistItem && Boolean(wishlistItem?.notes?.length) && (
-        <ExpandableTextBlock linesWhenClosed={3} className={styles.description}>
-          <span className={styles.label}>{t('WishListRoll.WishListNotes')}</span>
-          <span className={styles.secondaryText}>{wishlistItem.notes}</span>
-        </ExpandableTextBlock>
+      {!$featureFlags.triage && wishlistItem && (
+        <div className={styles.description}>
+          <div className={styles.label}>{t('WishListRoll.Header')}</div>
+          <WishListMatches item={item} matches={wishlistItem.matches} />
+        </div>
       )}
       <NotesArea item={item} className={styles.description} />
     </>

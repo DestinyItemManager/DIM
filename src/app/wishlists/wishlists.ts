@@ -42,7 +42,17 @@ export function toUiWishListRoll(
  * An inventory wish list roll - for an item instance ID, is the item known to be on the wish list?
  * If it is on the wish list, what perks are responsible for it being there?
  */
-export interface InventoryWishListRoll {
+export interface InventoryWishListRoll extends Pick<
+  WishListMatch,
+  'wishListPerks' | 'notes' | 'isUndesirable'
+> {
+  matches: WishListMatch[];
+}
+
+export interface WishListMatch {
+  roll: WishListRoll;
+  tags?: string[];
+  sourceName?: string;
   /** What perks did the curator pick for the item? */
   wishListPerks: Set<number>;
   /** What notes (if any) did the curator make for this item + roll? */
@@ -175,17 +185,20 @@ export function getInventoryWishListRoll(
   item: DimItem,
   wishListRolls: Map<number, WishListRoll[]>,
 ): InventoryWishListRoll | undefined {
-  // It could be under the item hash, the wildcard, or any of the item's categories
-  for (const hash of [item.hash, DimWishList.WildcardItemId, ...item.itemCategoryHashes]) {
-    const matchingWishListRoll = wishListRolls
-      .get(hash)
-      ?.find((cr) => allDesiredPerksExist(item, cr));
-    if (matchingWishListRoll) {
-      return {
-        wishListPerks: getWishListPlugs(item, matchingWishListRoll),
-        notes: matchingWishListRoll.notes,
-        isUndesirable: matchingWishListRoll.isUndesirable,
-      };
+  const matches: WishListMatch[] = [];
+  for (const hash of new Set([item.hash, DimWishList.WildcardItemId, ...item.itemCategoryHashes])) {
+    for (const roll of wishListRolls.get(hash) ?? []) {
+      if (allDesiredPerksExist(item, roll)) {
+        matches.push({
+          roll,
+          wishListPerks: getWishListPlugs(item, roll),
+          notes: roll.notes,
+          tags: roll.tags,
+          isUndesirable: roll.isUndesirable,
+        });
+      }
     }
   }
+  // Existing badges and perk highlights still use the first match.
+  return matches.length ? { ...matches[0], matches } : undefined;
 }
