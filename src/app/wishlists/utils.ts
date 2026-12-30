@@ -1,13 +1,16 @@
 import { I18nKey, tl } from 'app/i18next-t';
 import { filterMap } from 'app/utils/collections';
+import { WishListInfo } from './types';
 
-export const builtInWishlists: { name: I18nKey; url: string }[] = [
+export const builtInWishlists: { name: I18nKey; shortName: string; url: string }[] = [
   {
     name: tl('WishListRoll.Voltron'),
+    shortName: 'Voltron',
     url: 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/master/voltron.txt',
   },
   {
     name: tl('WishListRoll.JustAnotherTeam'),
+    shortName: 'Just Another Team',
     url: 'https://raw.githubusercontent.com/dsf000z/JAT-wishlists-bundler/refs/heads/main/bundles/DIM/just-another-team-mnk.txt',
   },
 ];
@@ -40,4 +43,12 @@ export function validateWishListURLs(url: string): string[] {
       return undefined;
     }
   });
+}
+
+export function sourceName(info: WishListInfo) {
+  const builtin = builtInWishlists.find((source) => source.url === info.url);
+  if (builtin) {
+    return builtin.shortName;
+  }
+  return info.title || info.url?.split('/').at(-1) || info.url || '';
 }
