@@ -11,6 +11,8 @@ import { BucketHashes, ItemCategoryHashes, StatHashes } from 'data/d2/generated-
 export const enum D1_StatHashes {
   Defense = StatHashes.Defense, // Same as in D2
   Attack = 368428387, // Not the same as in D2
+  /** Swords only: energy lost when landing attacks */
+  Efficiency = 2762071195,
 }
 
 /** hashes representing D1 PL stats */

@@ -54,7 +54,7 @@ export default function Spreadsheets() {
             onClick={() => downloadCsv('weapon')}
             disabled={disabled}
           >
-            <AppIcon icon={spreadsheetIcon} /> <span>{t('Bucket.Weapons')}</span>
+            <AppIcon ariaHidden icon={spreadsheetIcon} /> <span>{t('Bucket.Weapons')}</span>
           </button>{' '}
           <button
             type="button"
@@ -62,7 +62,7 @@ export default function Spreadsheets() {
             onClick={() => downloadCsv('armor')}
             disabled={disabled}
           >
-            <AppIcon icon={spreadsheetIcon} /> <span>{t('Bucket.Armor')}</span>
+            <AppIcon ariaHidden icon={spreadsheetIcon} /> <span>{t('Bucket.Armor')}</span>
           </button>{' '}
           <button
             type="button"
@@ -70,7 +70,7 @@ export default function Spreadsheets() {
             onClick={() => downloadCsv('ghost')}
             disabled={disabled}
           >
-            <AppIcon icon={spreadsheetIcon} /> <span>{t('Bucket.Ghost')}</span>
+            <AppIcon ariaHidden icon={spreadsheetIcon} /> <span>{t('Bucket.Ghost')}</span>
           </button>
         </div>
         <FileUpload
@@ -91,7 +91,7 @@ export default function Spreadsheets() {
               onClick={() => dispatch(downloadLoadoutsCsv())}
               disabled={disabled}
             >
-              <AppIcon icon={spreadsheetIcon} /> <span>{t('Loadouts.Loadouts')}</span>
+              <AppIcon ariaHidden icon={spreadsheetIcon} /> <span>{t('Loadouts.Loadouts')}</span>
             </button>
           </div>
         </div>

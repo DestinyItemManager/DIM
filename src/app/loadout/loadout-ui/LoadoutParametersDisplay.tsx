@@ -51,7 +51,7 @@ export default function LoadoutParametersDisplay({ params }: { params: LoadoutPa
           className={styles.loQuery}
           tooltip={() => lbParamDesc(t('Loadouts.LoadoutParametersQuery'))}
         >
-          <AppIcon icon={searchIcon} />
+          <AppIcon ariaHidden icon={searchIcon} />
           {query}
         </PressTip>
       )}
@@ -86,12 +86,15 @@ export default function LoadoutParametersDisplay({ params }: { params: LoadoutPa
           className={styles.loStats}
           tooltip={() => lbParamDesc(t('Loadouts.LoadoutParametersStats'))}
         >
-          {statConstraints.map((s) => (
-            <div key={s.statHash} className={styles.loStat}>
-              <BungieImage src={defs.Stat.get(s.statHash).displayProperties.icon} />
-              <StatConstraintRange statConstraint={s} />
-            </div>
-          ))}
+          {statConstraints.map((s) => {
+            const { icon, name } = defs.Stat.get(s.statHash).displayProperties;
+            return (
+              <div key={s.statHash} className={styles.loStat}>
+                <BungieImage src={icon} alt={name} />
+                <StatConstraintRange statConstraint={s} />
+              </div>
+            );
+          })}
         </PressTip>
       )}
     </div>
@@ -126,7 +129,7 @@ function StatConstraintRangeExpression({ statConstraint }: { statConstraint: Sta
     // =min
     return (
       <>
-        <AppIcon icon={equalsIcon} />
+        <AppIcon title="=" icon={equalsIcon} />
         {min}
       </>
     );
@@ -134,7 +137,7 @@ function StatConstraintRangeExpression({ statConstraint }: { statConstraint: Sta
     // >= min
     return (
       <>
-        <AppIcon icon={greaterThanIcon} />
+        <AppIcon title="≥" icon={greaterThanIcon} />
         {min}
       </>
     );
@@ -142,7 +145,7 @@ function StatConstraintRangeExpression({ statConstraint }: { statConstraint: Sta
     // <= max
     return (
       <>
-        <AppIcon icon={lessThanIcon} />
+        <AppIcon title="≤" icon={lessThanIcon} />
         {max}
       </>
     );
@@ -166,7 +169,7 @@ function SetBonuses({ setBonuses }: { setBonuses: SetBonusCounts }) {
         <div className={styles.setBonus}>
           <div className={styles.perk}>
             <span className={styles.anySetBonusIcon}>
-              <AppIcon icon={asteriskIcon} />
+              <AppIcon ariaHidden icon={asteriskIcon} />
             </span>
             <span>
               {t('LoadoutBuilder.AnySetBonusSelection', {

@@ -119,8 +119,12 @@ describe('dungeon info', () => {
     ]);
 
     expect(
+      getCurrentDungeonActivityHashes(profileWithActivities([challengeActivity(DUALITY)]), reset),
+    ).toEqual([DUALITY, VESPERS_HOST, EQUILIBRIUM]);
+
+    expect(
       getCurrentDungeonActivityHashes(profileWithActivities([challengeActivity(PROPHECY)]), reset),
-    ).toEqual([DUALITY, VESPERS_HOST, PROPHECY, EQUILIBRIUM]);
+    ).toEqual([PROPHECY, EQUILIBRIUM]);
 
     expect(
       getCurrentDungeonActivityHashes(

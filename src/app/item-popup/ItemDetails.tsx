@@ -192,13 +192,13 @@ export default function ItemDetails({
         <div className="item-details">
           {extraInfo.owned && (
             <div>
-              <AppIcon className={styles.ownedIcon} icon={faCheck} />{' '}
+              <AppIcon ariaHidden className={styles.ownedIcon} icon={faCheck} />{' '}
               {extraInfo.mod ? t('MovePopup.OwnedMod') : t('MovePopup.Owned')}
             </div>
           )}
           {extraInfo.acquired && (
             <div>
-              <AppIcon className={styles.acquiredIcon} icon={faCheck} />{' '}
+              <AppIcon ariaHidden className={styles.acquiredIcon} icon={faCheck} />{' '}
               {extraInfo.mod ? t('MovePopup.AcquiredMod') : t('MovePopup.Acquired')}
             </div>
           )}

@@ -40,7 +40,11 @@ export class PerksSet {
         continue;
       }
 
-      if (perksSet.every((column) => set.some((otherColumn) => column.isSubsetOf(otherColumn)))) {
+      if (
+        perksSet.every((column) =>
+          set.some((otherColumn) => [...column].every((hash) => otherColumn.has(hash))),
+        )
+      ) {
         return true;
       }
     }

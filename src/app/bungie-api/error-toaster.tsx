@@ -21,7 +21,7 @@ export function bungieErrorToaster(errorMessage: string | undefined): NotifyInpu
           <ExternalLink href={bungieHelpLink}>{bungieHelpAccount}</ExternalLink>{' '}
           <ExternalLink href={bungieHelpLink}>
             <span style={{ fontSize: '1.5em', verticalAlign: 'middle' }}>
-              <AppIcon icon={mastodonIcon} />
+              <AppIcon title={bungieHelpAccount} icon={mastodonIcon} />
             </span>
           </ExternalLink>
         </div>

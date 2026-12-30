@@ -97,13 +97,13 @@ export function TierlessSetStats({
         );
       })}
       <span className={styles.light}>
-        <AppIcon icon={powerIndicatorIcon} />
+        <AppIcon ariaHidden icon={powerIndicatorIcon} />
         {maxPower}
       </span>
       <SetBonusesStatus setBonusStatus={setBonusStatus} />
       {setBonusModWarning && (
         <PressTip tooltip={t('LoadoutBuilder.SetBonusModWarning')}>
-          <AlertIcon className={styles.statBarWarningIcon} />
+          <AlertIcon ariaHidden className={styles.statBarWarningIcon} />
         </PressTip>
       )}
       {existingLoadoutName ? (

@@ -84,6 +84,12 @@ export default function LoadoutDrawerFooter({
     // There's an existing loadout with the same name & class
     Boolean(clashingLoadout);
 
+  const saveAsNewDisabledReason = clashingLoadout
+    ? t('Loadouts.SaveDisabled.AlreadyExists')
+    : saveDisabled
+      ? saveDisabledReasons.join('\n')
+      : undefined;
+
   return (
     <div className={styles.loadoutOptions}>
       <form onSubmit={(e) => onSaveLoadout(e, !isSaved)}>
@@ -94,25 +100,23 @@ export default function LoadoutDrawerFooter({
               : undefined
           }
         >
-          <button className="dim-button" type="submit" disabled={saveDisabled}>
+          <button
+            className="dim-button"
+            type="submit"
+            disabled={saveDisabled}
+            aria-description={saveDisabled ? saveDisabledReasons.join('\n') : undefined}
+          >
             {isSaved ? t('Loadouts.Update') : t('Loadouts.Save')}
           </button>
         </PressTip>
         {showSaveAsNew && (
-          <PressTip
-            tooltip={
-              clashingLoadout
-                ? t('Loadouts.SaveDisabled.AlreadyExists')
-                : saveDisabled
-                  ? saveDisabledReasons.join('\n')
-                  : undefined
-            }
-          >
+          <PressTip tooltip={saveAsNewDisabledReason}>
             <button
               className="dim-button"
               onClick={(e) => onSaveLoadout(e, true)}
               type="button"
               disabled={saveAsNewDisabled}
+              aria-description={saveAsNewDisabledReason}
               title={t('Loadouts.SaveAsNewTooltip')}
             >
               {t('Loadouts.SaveAsNew')}
@@ -132,7 +136,7 @@ export default function LoadoutDrawerFooter({
             title={t('Loadouts.Undo')}
             disabled={!hasUndo}
           >
-            <AppIcon icon={undoIcon} />
+            <AppIcon ariaHidden icon={undoIcon} />
           </button>
         )}
         {redo && (
@@ -143,7 +147,7 @@ export default function LoadoutDrawerFooter({
             title={t('Loadouts.Redo')}
             disabled={!hasRedo}
           >
-            <AppIcon icon={redoIcon} />
+            <AppIcon ariaHidden icon={redoIcon} />
           </button>
         )}
         {onShare && (
@@ -153,7 +157,7 @@ export default function LoadoutDrawerFooter({
             onClick={onShare}
             title={t('Loadouts.ShareLoadout')}
           >
-            <AppIcon icon={shareIcon} /> {t('Loadouts.ShareLoadout')}
+            <AppIcon ariaHidden icon={shareIcon} /> {t('Loadouts.ShareLoadout')}
           </button>
         )}
         <UserGuideLink topic="Loadouts" />

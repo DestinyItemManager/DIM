@@ -1,0 +1,5455 @@
+{
+  "Response": {
+    "data": {
+      "activities": {
+        "prisonofelders": {
+          "identifier": "prisonofelders",
+          "display": {
+            "categoryHash": 1025694749,
+            "icon": "/common/destiny_content/icons/2bb3700444d713e49762ee42169c5846.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/prison_of_elders.jpg",
+            "advisorTypeCategory": "Prison of Elders",
+            "activityHash": 2326253031,
+            "destinationHash": 3393905939,
+            "factionHash": 3641985238,
+            "placeHash": 2512485647,
+            "about": "<div>The Prison of Elders is an arena-style activity located in the Reef where players may team up and face off against the prisoners of the House of Judgement.&nbsp;</div><div><br></div><div>After completing a Prison of Elders activity, players may then venture into a room below the airlock, which offers the riches of the Reef.</div><div><br></div><div>For more information, please see our <a href=\"https://www.bungie.net/en/Help/Article/13700\" title=\"\" target=\"\">PRISON OF ELDERS FAQ</a></div><div><br></div>",
+            "status": "",
+            "tips": [
+              "Bring a team! Level 28 Prison of Elders will match players for you. Levels 32, 34, and 35 require a premade Fireteam.",
+              "Etheric Light earned in Level 34 and 35 Prison of Elders can Ascend Year 1 Weapons to a maximum Light of 170. They may also be turned in to Petra Venj for Queen's Wrath reputation."
+            ],
+            "recruitmentIds": [
+              "PrisonOfElders"
+            ]
+          },
+          "vendorHash": 1998812735,
+          "progressionHash": 3641985238,
+          "activityTiers": [
+            {
+              "activityHash": 4079642013,
+              "tierDisplayName": "Level 32",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 2759745988,
+                      "value": 200
+                    },
+                    {
+                      "itemHash": 1904384474,
+                      "value": 1
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 4079642013,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": false,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 32,
+                "recommendedLight": 160,
+                "difficultyTier": 2
+              },
+              "extended": {
+                "rounds": [
+                  {
+                    "enemyRaceHash": 546070638,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Juggler",
+                            "description": "No ammo drops for your equipped weapon.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_ammo_suppress_active_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 3265589059,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Lightswitch",
+                            "description": "Minions of the Darkness deal much more melee damage.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_lethal_melee_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 1636291695,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Catapult",
+                            "description": "Grenade recharge rate is greatly increased.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_catapult_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 3265589059,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Brawler",
+                            "description": "Guardian Melee damage is greatly increased.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_brawler_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 546070638,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Juggler",
+                            "description": "No ammo drops for your equipped weapon.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_ammo_suppress_active_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "activityHash": 1441430564,
+              "tierDisplayName": "Level 34",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 2759745988,
+                      "value": 300
+                    },
+                    {
+                      "itemHash": 2990972208,
+                      "value": 1
+                    },
+                    {
+                      "itemHash": 3109888176,
+                      "value": 1
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 1441430564,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": false,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 34,
+                "recommendedLight": 170,
+                "difficultyTier": 2
+              },
+              "extended": {
+                "rounds": [
+                  {
+                    "enemyRaceHash": 3265589059,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Trickle",
+                            "description": "Recharge of abilities is significantly reduced.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_trickle_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 546070638,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Small Arms",
+                            "description": "Primary Weapon damage is favored.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_small_arms_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 546070638,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Exposure",
+                            "description": "Guardian shields are increased but do not replenish.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_morbid_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 3265589059,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Arc Burn",
+                            "description": "Arc Damage from any source is greatly increased.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_damage_boost_arc_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 3265589059,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Solar Burn",
+                            "description": "Solar Damage from any source is greatly increased.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_damage_boost_thermal_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "activityHash": 2326253031,
+              "tierDisplayName": "Level 35",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 2759745988,
+                      "value": 500
+                    },
+                    {
+                      "itemHash": 1904384474,
+                      "value": 1
+                    },
+                    {
+                      "itemHash": 2990972208,
+                      "value": 1
+                    },
+                    {
+                      "itemHash": 3109888176,
+                      "value": 1
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 2326253031,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": false,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 35,
+                "recommendedLight": 175,
+                "difficultyTier": 2
+              },
+              "extended": {
+                "rounds": [
+                  {
+                    "enemyRaceHash": 3265589059,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Exposure",
+                            "description": "Guardian shields are increased but do not replenish.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_morbid_000_002.v2.png"
+                          },
+                          {
+                            "displayName": "Brawler",
+                            "description": "Guardian Melee damage is greatly increased.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_brawler_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 711470098,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Grounded",
+                            "description": "Players take more damage while airborne.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_grounded_000_002.v2.png"
+                          },
+                          {
+                            "displayName": "Airborne",
+                            "description": "Players deal more damage while in the air.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_airborne_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 546070638,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Catapult",
+                            "description": "Grenade recharge rate is greatly increased.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_catapult_000_002.v2.png"
+                          },
+                          {
+                            "displayName": "Arc Burn",
+                            "description": "Arc Damage from any source is greatly increased.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_damage_boost_arc_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 1636291695,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Specialist",
+                            "description": "Special Weapon damage is favored.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_specialist_000_002.v2.png"
+                          },
+                          {
+                            "displayName": "Juggler",
+                            "description": "No ammo drops for your equipped weapon.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_ammo_suppress_active_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "enemyRaceHash": 1636291695,
+                    "skullCategories": [
+                      {
+                        "title": "Modifiers",
+                        "skulls": [
+                          {
+                            "displayName": "Trickle",
+                            "description": "Recharge of abilities is significantly reduced.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_trickle_000_002.v2.png"
+                          },
+                          {
+                            "displayName": "Small Arms",
+                            "description": "Primary Weapon damage is favored.",
+                            "icon": "/img/destiny_content/scripted_skulls/skull_small_arms_000_002.v2.png"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "elderchallenge": {
+          "identifier": "elderchallenge",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 1986932861,
+            "icon": "/common/destiny_content/icons/2bb3700444d713e49762ee42169c5846.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/TakenPoE.jpg",
+            "advisorTypeCategory": "Challenge of the Elders",
+            "activityHash": 2201622127,
+            "playlistHash": 1673931290,
+            "destinationHash": 3393905939,
+            "factionHash": 3641985238,
+            "placeHash": 2512485647,
+            "about": "<div>Challenge of the Elders is a weekly activity, featuring special modifiers in the Level 42 Prison of Elders Arena. Players must first receive an Elder's Sigil from Variks the Loyal in the Vestian Outpost before they may participate in the Challenge of the Elders.&nbsp;</div><div><br></div><div>Rewards are granted by Variks for meeting the High Score and Cumulative Score goals on the Elder's Sigil. Elder's Sigils expire every week, and new ones will need to be received from Variks.</div><div><br></div><div>For more information on Challenge of the Elders, please see <a href=\"https://www.bungie.net/en/Help/Article/44552\" title=\"\" target=\"\">CHALLENGE OF THE ELDERS FAQ</a></div>",
+            "status": "",
+            "tips": [
+              "The High Score objective on the Elder's Sigil must be met in a single Challenge of the Elders attempt.",
+              "The Cumulative Score objective on the Elder's Sigil may be earned over numerous attempts.",
+              "View your Elder's Sigil, received from Variks, for information on the score modifier for the current week.",
+              "Leveraging the score modifier for each week's Challenge of the Elders is the best way to accumulate points.",
+              "Expired Elder's Sigils will persist in your Mission Inventory, and will need to be discarded manually."
+            ],
+            "recruitmentIds": [
+              "ChallengeOfElders"
+            ]
+          },
+          "completion": {
+            "complete": false,
+            "success": false
+          },
+          "vendorHash": 1998812735,
+          "progressionHash": 3641985238,
+          "bountyHashes": [
+            3443550563,
+            1446426158,
+            2739554499
+          ],
+          "activityTiers": [
+            {
+              "activityHash": 1673931290,
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "activityData": {
+                "activityHash": 1673931290,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": false,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 390,
+                "difficultyTier": 2
+              },
+              "extended": {
+                "rounds": [
+                  {
+                    "enemyRaceHash": 546070638,
+                    "skullCategories": [],
+                    "bossCombatantHash": 6,
+                    "bossLightLevel": 380
+                  },
+                  {
+                    "enemyRaceHash": 1636291695,
+                    "skullCategories": [],
+                    "bossCombatantHash": 7,
+                    "bossLightLevel": 390
+                  },
+                  {
+                    "enemyRaceHash": 3265589059,
+                    "skullCategories": [],
+                    "bossCombatantHash": 8,
+                    "bossLightLevel": 400
+                  }
+                ]
+              }
+            }
+          ],
+          "extended": {
+            "highestWinRank": 0,
+            "skullCategories": [
+              {
+                "title": "Modifiers",
+                "skulls": [
+                  {
+                    "displayName": "Berserk",
+                    "description": "Minions of the Darkness won't flinch, even after massive damage.",
+                    "icon": "/common/destiny_content/icons/66b94800fa08ba234d95ca2c4e22bc19.png"
+                  },
+                  {
+                    "displayName": "Trickle",
+                    "description": "Recharge of abilities is significantly reduced.",
+                    "icon": "/common/destiny_content/icons/54ba7505bdd7647b4a41c11bbaf7abb6.png"
+                  }
+                ]
+              },
+              {
+                "title": "Bonuses",
+                "skulls": [
+                  {
+                    "displayName": "Grenade Kill Bonus",
+                    "description": "Grenade kills are worth more points.",
+                    "icon": "/common/destiny_content/icons/3c69a29f6eff9a8f8a3a76f192099a76.png"
+                  }
+                ]
+              }
+            ],
+            "objectives": [
+              {
+                "objectiveHash": 2457231571,
+                "destinationHash": 0,
+                "activityHash": 0,
+                "progress": 0,
+                "hasProgress": false,
+                "isComplete": false
+              },
+              {
+                "objectiveHash": 3899342402,
+                "destinationHash": 0,
+                "activityHash": 0,
+                "progress": 0,
+                "hasProgress": false,
+                "isComplete": false
+              }
+            ]
+          }
+        },
+        "trials": {
+          "identifier": "trials",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-18T17:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 767430688,
+            "icon": "/img/theme/destiny/icons/osiris_diamond.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/TrialsDefault.jpg",
+            "flavor": "LIMITED TIME EVENT",
+            "advisorTypeCategory": "Trials of Osiris",
+            "activityHash": 3234259779,
+            "playlistHash": 3234259779,
+            "destinationHash": 2777041980,
+            "placeHash": 4088006058,
+            "about": "<div>Trials of Osiris is a weekly Crucible event, featuring an Elimination style game type with level advantages enabled. This playlist is available between Friday (10:00 AM Pacific, 5:00 PM UTC) through Tuesday (2:00 AM Pacific, 9:00 AM UTC).</div><div><br></div><div>In order to participate in the Trials of Osiris, players must collect a Trials Passage from Brother Vance in the Vestian Outpost, and enter the Trials of Osiris playlist with a pre-made Fireteam of 3 players.</div><div><br></div><div>For more information, please see our <a href=\"https://www.bungie.net/en/Help/Article/13683\" title=\"\" target=\"\">TRIALS OF OSIRIS FAQ</a></div><div><br></div>",
+            "status": "",
+            "tips": [
+              "Level advantages are enabled! Equip your best gear before entering the Trials of Osiris.",
+              "You may purchase the Favor of Osiris, Mercy of Osiris, and Boon of Osiris buffs with Passage Coins by inspecting your Trials Passage.",
+              "You can earn exclusive Trials of Osiris Armor and Weapons by winning 5 and 7 matches on a single Trials Passage. These rewards may be received once per week, per character.",
+              "With the release of Destiny: Rise of Iron, players may now earn Trials of Osiris themed armor upon Match Completion. Wins are not required. "
+            ],
+            "recruitmentIds": [
+              "TrialsOfOsiris"
+            ],
+            "activityModeHash": 2889991113
+          },
+          "completion": {
+            "complete": false,
+            "success": false,
+            "completionCount": 0,
+            "maxCompletions": 9
+          },
+          "vendorHash": 1889676839,
+          "bountyHashes": [],
+          "extended": {
+            "scoreCard": {
+              "hasTicket": false,
+              "maxWins": 9,
+              "maxLosses": 3,
+              "wins": 0,
+              "losses": 0
+            },
+            "winRewardDetails": [
+              {
+                "hasReward": true,
+                "hasSecretReward": false,
+                "winCount": 5,
+                "redeemed": false,
+                "unredeemedRewards": [],
+                "isRewardRank": true,
+                "rewardRank": 1,
+                "rewardItemHashes": [
+                  190411895,
+                  1627572929,
+                  1176452006,
+                  1998946585,
+                  2410077980,
+                  2241750289,
+                  3324900039,
+                  380709696,
+                  1648442595,
+                  4040397782,
+                  997700304,
+                  1963125496,
+                  1059881049,
+                  1314758954,
+                  741603733,
+                  3347001815
+                ]
+              },
+              {
+                "hasReward": true,
+                "hasSecretReward": false,
+                "winCount": 7,
+                "redeemed": false,
+                "unredeemedRewards": [],
+                "isRewardRank": true,
+                "rewardRank": 2,
+                "rewardItemHashes": [
+                  3366907656,
+                  2968802931,
+                  1398798173,
+                  320170738,
+                  3490124917,
+                  2904362064,
+                  1232070660
+                ]
+              },
+              {
+                "hasReward": true,
+                "hasSecretReward": true,
+                "winCount": 9,
+                "redeemed": false,
+                "unredeemedRewards": [],
+                "isRewardRank": true,
+                "rewardRank": 3,
+                "rewardItemHashes": []
+              }
+            ],
+            "highestWinRank": 0
+          }
+        },
+        "armsday": {
+          "identifier": "armsday",
+          "status": {
+            "expirationDate": "2026-12-20T09:00:00Z",
+            "startDate": "2026-12-16T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 767430688,
+            "icon": "/common/destiny_content/icons/d2c1504de0ce795e9a352d2eeb859e83.png",
+            "image": "/img/theme/destiny/bgs/advisors/GunSmith.jpg",
+            "flavor": "Orders are in!",
+            "advisorTypeCategory": "Arms Day",
+            "eventHash": 7,
+            "factionHash": 354219928,
+            "about": "<div>Armsday is a weekly opportunity for players to purchase Legendary Weapons in the form of Armsday Orders from Banshee-44 in the Tower. Players may also complete Field Test Weapons for Gunsmith Reputation, which in turn allows players to place more Armsday Orders every week. A maximum of 3 Armsday Orders may be placed at once, and they are delivered every Wednesday.</div><div><br></div><div><div>For more information on Armsday, please see our <a href=\"https://www.bungie.net/en/Help/Article/13613\" title=\"\" target=\"\">ARMSDAY FAQ</a></div></div>",
+            "status": "",
+            "tips": [
+              "Completing Field Test Weapons received from the Gunsmith awards Gunsmith Reputation.",
+              "Ranking up your Gunsmith Reputation will allow you to hold more Armsday Orders at a single time.",
+              "Ranking up your Gunsmith Reputation will offer players a greater variety of weapons when redeeming an Armsday order.",
+              "Reputation Packages granted for ranking up the Gunsmith offer a guaranteed Legendary Weapon."
+            ],
+            "recruitmentIds": []
+          },
+          "vendorHash": 570929315,
+          "progressionHash": 2335631936,
+          "extended": {
+            "highestWinRank": 0,
+            "orders": [
+              {
+                "item": {
+                  "itemHash": 2592481517,
+                  "bindStatus": 0,
+                  "isEquipped": false,
+                  "itemInstanceId": "0",
+                  "itemLevel": 30,
+                  "stackSize": 1,
+                  "qualityLevel": 0,
+                  "stats": [],
+                  "canEquip": false,
+                  "equipRequiredLevel": 30,
+                  "unlockFlagHashRequiredToEquip": 0,
+                  "cannotEquipReason": 0,
+                  "damageType": 0,
+                  "damageTypeHash": 0,
+                  "damageTypeNodeIndex": -1,
+                  "damageTypeStepIndex": -1,
+                  "talentGridHash": 0,
+                  "nodes": [],
+                  "useCustomDyes": false,
+                  "artRegions": {},
+                  "isEquipment": false,
+                  "isGridComplete": false,
+                  "perks": [],
+                  "location": 3,
+                  "transferStatus": 2,
+                  "locked": false,
+                  "lockable": false,
+                  "objectives": [],
+                  "state": 0
+                },
+                "vendorItemIndex": 396,
+                "itemStatus": 9,
+                "costs": [
+                  {
+                    "itemHash": 3159615086,
+                    "value": 2500
+                  }
+                ],
+                "requiredUnlockFlags": [
+                  1175191707
+                ],
+                "unlockStatuses": [
+                  {
+                    "unlockFlagHash": 1175191707,
+                    "isSet": false
+                  }
+                ],
+                "failureIndexes": [
+                  2
+                ]
+              },
+              {
+                "item": {
+                  "itemHash": 1077326550,
+                  "bindStatus": 0,
+                  "isEquipped": false,
+                  "itemInstanceId": "0",
+                  "itemLevel": 30,
+                  "stackSize": 1,
+                  "qualityLevel": 0,
+                  "stats": [],
+                  "canEquip": false,
+                  "equipRequiredLevel": 30,
+                  "unlockFlagHashRequiredToEquip": 0,
+                  "cannotEquipReason": 0,
+                  "damageType": 0,
+                  "damageTypeHash": 0,
+                  "damageTypeNodeIndex": -1,
+                  "damageTypeStepIndex": -1,
+                  "talentGridHash": 0,
+                  "nodes": [],
+                  "useCustomDyes": false,
+                  "artRegions": {},
+                  "isEquipment": false,
+                  "isGridComplete": false,
+                  "perks": [],
+                  "location": 3,
+                  "transferStatus": 2,
+                  "locked": false,
+                  "lockable": false,
+                  "objectives": [],
+                  "state": 0
+                },
+                "vendorItemIndex": 413,
+                "itemStatus": 9,
+                "costs": [
+                  {
+                    "itemHash": 3159615086,
+                    "value": 2500
+                  }
+                ],
+                "requiredUnlockFlags": [
+                  1175191707
+                ],
+                "unlockStatuses": [
+                  {
+                    "unlockFlagHash": 1175191707,
+                    "isSet": false
+                  }
+                ],
+                "failureIndexes": [
+                  2
+                ]
+              },
+              {
+                "item": {
+                  "itemHash": 2639777407,
+                  "bindStatus": 0,
+                  "isEquipped": false,
+                  "itemInstanceId": "0",
+                  "itemLevel": 30,
+                  "stackSize": 1,
+                  "qualityLevel": 0,
+                  "stats": [],
+                  "canEquip": false,
+                  "equipRequiredLevel": 30,
+                  "unlockFlagHashRequiredToEquip": 0,
+                  "cannotEquipReason": 0,
+                  "damageType": 0,
+                  "damageTypeHash": 0,
+                  "damageTypeNodeIndex": -1,
+                  "damageTypeStepIndex": -1,
+                  "talentGridHash": 0,
+                  "nodes": [],
+                  "useCustomDyes": false,
+                  "artRegions": {},
+                  "isEquipment": false,
+                  "isGridComplete": false,
+                  "perks": [],
+                  "location": 3,
+                  "transferStatus": 2,
+                  "locked": false,
+                  "lockable": false,
+                  "objectives": [],
+                  "state": 0
+                },
+                "vendorItemIndex": 414,
+                "itemStatus": 9,
+                "costs": [
+                  {
+                    "itemHash": 3159615086,
+                    "value": 2500
+                  }
+                ],
+                "requiredUnlockFlags": [
+                  1175191707
+                ],
+                "unlockStatuses": [
+                  {
+                    "unlockFlagHash": 1175191707,
+                    "isSet": false
+                  }
+                ],
+                "failureIndexes": [
+                  2
+                ]
+              },
+              {
+                "item": {
+                  "itemHash": 915115332,
+                  "bindStatus": 0,
+                  "isEquipped": false,
+                  "itemInstanceId": "0",
+                  "itemLevel": 30,
+                  "stackSize": 1,
+                  "qualityLevel": 0,
+                  "stats": [],
+                  "canEquip": false,
+                  "equipRequiredLevel": 30,
+                  "unlockFlagHashRequiredToEquip": 0,
+                  "cannotEquipReason": 0,
+                  "damageType": 0,
+                  "damageTypeHash": 0,
+                  "damageTypeNodeIndex": -1,
+                  "damageTypeStepIndex": -1,
+                  "talentGridHash": 0,
+                  "nodes": [],
+                  "useCustomDyes": false,
+                  "artRegions": {},
+                  "isEquipment": false,
+                  "isGridComplete": false,
+                  "perks": [],
+                  "location": 3,
+                  "transferStatus": 2,
+                  "locked": false,
+                  "lockable": false,
+                  "objectives": [],
+                  "state": 0
+                },
+                "vendorItemIndex": 416,
+                "itemStatus": 9,
+                "costs": [
+                  {
+                    "itemHash": 3159615086,
+                    "value": 2500
+                  }
+                ],
+                "requiredUnlockFlags": [
+                  1175191707
+                ],
+                "unlockStatuses": [
+                  {
+                    "unlockFlagHash": 1175191707,
+                    "isSet": false
+                  }
+                ],
+                "failureIndexes": [
+                  2
+                ]
+              },
+              {
+                "item": {
+                  "itemHash": 3743564359,
+                  "bindStatus": 0,
+                  "isEquipped": false,
+                  "itemInstanceId": "0",
+                  "itemLevel": 30,
+                  "stackSize": 1,
+                  "qualityLevel": 0,
+                  "stats": [],
+                  "canEquip": false,
+                  "equipRequiredLevel": 30,
+                  "unlockFlagHashRequiredToEquip": 0,
+                  "cannotEquipReason": 0,
+                  "damageType": 0,
+                  "damageTypeHash": 0,
+                  "damageTypeNodeIndex": -1,
+                  "damageTypeStepIndex": -1,
+                  "talentGridHash": 0,
+                  "nodes": [],
+                  "useCustomDyes": false,
+                  "artRegions": {},
+                  "isEquipment": false,
+                  "isGridComplete": false,
+                  "perks": [],
+                  "location": 3,
+                  "transferStatus": 2,
+                  "locked": false,
+                  "lockable": false,
+                  "objectives": [],
+                  "state": 0
+                },
+                "vendorItemIndex": 419,
+                "itemStatus": 9,
+                "costs": [
+                  {
+                    "itemHash": 3159615086,
+                    "value": 2500
+                  }
+                ],
+                "requiredUnlockFlags": [
+                  1175191707
+                ],
+                "unlockStatuses": [
+                  {
+                    "unlockFlagHash": 1175191707,
+                    "isSet": false
+                  }
+                ],
+                "failureIndexes": [
+                  2
+                ]
+              }
+            ],
+            "purchasedOrders": [],
+            "redemptions": {}
+          }
+        },
+        "weeklycrucible": {
+          "identifier": "weeklycrucible",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 1986932861,
+            "icon": "/img/destiny_content/advisors/pvp_Mayhem_Clash.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/weekly_crucible.jpg",
+            "flavor": "Weekly Crucible Playlist",
+            "advisorTypeCategory": "Weekly Crucible Playlist",
+            "activityHash": 3619606113,
+            "destinationHash": 2777041980,
+            "factionHash": 964120289,
+            "placeHash": 4088006058,
+            "about": "The Weekly Crucible Playlist is a single selection Crucible game type that provides a weekly offering of Legendary Marks. The available playlist changes weekly, and may be completed for Legendary Marks up to 3 times between Weekly Resets.",
+            "status": "",
+            "tips": [
+              "Make sure that you have room for Legendary Marks prior to participating in the Weekly Crucible Playlist. Marks not gained due to a full Legendary Mark inventory will be lost.",
+              "When Iron Banner is active, the Weekly Crucible Playlist can be found in the Director, under Crucible."
+            ],
+            "recruitmentIds": [
+              "PvP"
+            ]
+          },
+          "completion": {
+            "complete": false,
+            "success": false,
+            "completionCount": 0,
+            "maxCompletions": 3
+          },
+          "vendorHash": 3746647075,
+          "progressionHash": 1357277120,
+          "bountyHashes": [
+            4185750543,
+            938403532,
+            201897413,
+            465978360,
+            703250497,
+            2338781958,
+            636696262,
+            3018625105,
+            1128170519,
+            1097999011,
+            2000591599,
+            3221267318,
+            4152812467,
+            1964318441
+          ],
+          "activityTiers": [
+            {
+              "activityHash": 3619606113,
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 2807593482,
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3510203897,
+                      "value": 10
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 3619606113,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": true,
+                "difficultyTier": 2
+              }
+            }
+          ]
+        },
+        "wrathofthemachine": {
+          "identifier": "wrathofthemachine",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 3390383282,
+            "icon": "/common/destiny_content/icons/71be27b70f8627c144282b4a4335b63a.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/wrath_of_the_machine.jpg",
+            "advisorTypeCategory": "Wrath of the Machine",
+            "activityHash": 260765522,
+            "destinationHash": 2468353467,
+            "placeHash": 3747705955,
+            "about": "Wrath of the Machine is a new Raid activity which offers high-level rewards. This Raid is available to those who own Destiny: Rise of Iron.&nbsp;<div><br></div><div>Rewards may be earned once per week, per difficulty, per character. Once unlocked, this activity may be found in the Director, through the Earth location.<br><br>Wrath of the Machine also introduces SIVA Key Fragments. These may be earned multiple times upon specific checkpoint completions. For additional information, please see the <a href=\"https://www.bungie.net/7_Weekly-Lockouts-and-Progression-Resets/en/Help/Article/12287\" title=\"\" target=\"\">Weekly Lockouts and Progression Help Article</a>.<br></div>",
+            "status": "",
+            "tips": [
+              "Progress in the Wrath of the Machine Raid is saved, and may be resumed later. Checkpoints are wiped with each Weekly Reset.",
+              "SIVA Key Fragments may be combined to crease SIVA Cache Keys. These Keys may be used on Checkpoint Caches once per week, per difficulty.",
+              "SIVA Cache Keys may be broken down into Key Fragments at Shiro-4 at the Iron Temple."
+            ],
+            "recruitmentIds": [
+              "WrathOfTheMachine",
+              "WrathOfTheMachineHeroic"
+            ]
+          },
+          "activityTiers": [
+            {
+              "activityHash": 260765522,
+              "tierDisplayName": "Normal",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 260765522,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 370,
+                "difficultyTier": 2
+              }
+            },
+            {
+              "activityHash": 1387993552,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 1387993552,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 380,
+                "difficultyTier": 2
+              }
+            }
+          ]
+        },
+        "kingsfall": {
+          "identifier": "kingsfall",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 3390383282,
+            "icon": "/common/destiny_content/icons/71be27b70f8627c144282b4a4335b63a.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/kings_fall.jpg",
+            "advisorTypeCategory": "King's Fall",
+            "activityHash": 1733556769,
+            "destinationHash": 2897855902,
+            "placeHash": 596872852,
+            "about": "<div>King's Fall is a Year 2 raid activity which offers high-level rewards. These rewards may be earned once, per week, per difficulty, per character. Once unlocked, it can be found in the Director, on the Dreadnaught.</div><div><br></div><div>Every week, there is a King's Fall Challenge. Upon completing this challenge, players are offered bonus high-level rewards.</div>",
+            "status": "",
+            "tips": [
+              "Progress in the King's Fall raid is saved, and can be resumed later. Checkpoints are wiped with every Weekly Reset.",
+              "The King's Fall Challenge each week can be viewed after selecting the King's Fall activity in the Director.",
+              "All weapons from the King's Fall raid have the \"Cocoon\" perk. Once unlocked on a weapon, it will reload while it is stowed."
+            ],
+            "recruitmentIds": [
+              "KingsFall",
+              "KingsFallHeroic"
+            ]
+          },
+          "activityTiers": [
+            {
+              "activityHash": 1733556769,
+              "tierDisplayName": "Normal",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 1733556769,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": true,
+                "displayLevel": 42,
+                "recommendedLight": 290,
+                "difficultyTier": 2
+              }
+            },
+            {
+              "activityHash": 3534581229,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 3534581229,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": true,
+                "displayLevel": 42,
+                "recommendedLight": 310,
+                "difficultyTier": 2
+              }
+            },
+            {
+              "activityHash": 3978884648,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3747303650,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3974974481,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 3978884648,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 390,
+                "difficultyTier": 2
+              }
+            }
+          ]
+        },
+        "vaultofglass": {
+          "identifier": "vaultofglass",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 3390383282,
+            "icon": "/common/destiny_content/icons/71be27b70f8627c144282b4a4335b63a.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/raid_vault_of_glass.jpg",
+            "advisorTypeCategory": "Vault of Glass",
+            "activityHash": 2659248071,
+            "destinationHash": 518553403,
+            "placeHash": 3871070152,
+            "about": "The Vault of Glass is a Year 1 raid activity which offers Year 1 rewards. These rewards may be earned once, per week, per difficulty, per character. Once unlocked, this activitiy can be found in the Director, on Venus.",
+            "status": "",
+            "tips": [
+              "Progress in the Vault of Glass raid is saved, and can be resumed later. Checkpoints are wiped with every Weekly Reset.",
+              "Completing Vault of Glass on Hard Mode offers players the chance to receive the Vex Mythoclast Year 1 Fusion Rifle."
+            ],
+            "recruitmentIds": [
+              "VaultOfGlass",
+              "VaultOfGlassHeroic"
+            ]
+          },
+          "activityTiers": [
+            {
+              "activityHash": 2659248071,
+              "tierDisplayName": "Normal",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 1743040968,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 2659248071,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": true,
+                "displayLevel": 26,
+                "recommendedLight": 130,
+                "difficultyTier": 2
+              }
+            },
+            {
+              "activityHash": 2659248068,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 1743040968,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3747303650,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 2659248068,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": true,
+                "displayLevel": 30,
+                "recommendedLight": 150,
+                "difficultyTier": 2
+              }
+            },
+            {
+              "activityHash": 856898338,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3747303650,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3974974481,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 856898338,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 390,
+                "difficultyTier": 2
+              }
+            }
+          ]
+        },
+        "crota": {
+          "identifier": "crota",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 3390383282,
+            "icon": "/common/destiny_content/icons/71be27b70f8627c144282b4a4335b63a.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/raid_crotas_end.jpg",
+            "advisorTypeCategory": "Crota's End",
+            "activityHash": 1836893116,
+            "destinationHash": 4233735899,
+            "placeHash": 3128647858,
+            "about": "<div>Crota's End is a Year 1 raid activity which offers Year 1 rewards. These rewards may be earned once, per week, per difficulty, per character. Once unlocked, this activity can be found in the Director, on the Moon.</div>",
+            "status": "",
+            "tips": [
+              "Crota's End may be completed for rewards once per week, per difficulty, per character.",
+              "Progress in the Crota's End raid is saved, and can be resumed later. Checkpoints are wiped with every Weekly Reset.",
+              "Players may receive the Cryptographic Shader for completing Crota's End on Normal, and the Glowhoo Shader for completing it on Hard.",
+              "The Crux of Crota, which can drop from completing Crota's End on Hard, is needed to unlock the Necrochasm Year 1 Exotic Auto Rifle."
+            ],
+            "recruitmentIds": [
+              "Crota",
+              "CrotaHeroic"
+            ]
+          },
+          "activityTiers": [
+            {
+              "activityHash": 1836893116,
+              "tierDisplayName": "Normal",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3974960059,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 1836893116,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": true,
+                "displayLevel": 30,
+                "recommendedLight": 150,
+                "difficultyTier": 2
+              }
+            },
+            {
+              "activityHash": 1836893119,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3974960059,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3747303650,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 1836893119,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": true,
+                "displayLevel": 33,
+                "recommendedLight": 165,
+                "difficultyTier": 2
+              }
+            },
+            {
+              "activityHash": 4000873610,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3747303650,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3974974481,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 4000873610,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 390,
+                "difficultyTier": 2
+              }
+            }
+          ]
+        },
+        "nightfall": {
+          "identifier": "nightfall",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 1986932861,
+            "icon": "/img/theme/destiny/icons/node_strike_nightfall.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/BlightedChalice.jpg",
+            "advisorTypeCategory": "Nightfall Strike",
+            "activityHash": 3132533708,
+            "playlistHash": 2693077237,
+            "destinationHash": 4233735899,
+            "factionHash": 468098704,
+            "placeHash": 3128647858,
+            "about": "<div>The Weekly Nightfall Strike is a single selection Strike that features a unique combination of modifiers every week. The Weekly Nightfall Strike and modifiers change with every Weekly Reset.</div><div><br></div>",
+            "status": "",
+            "tips": [
+              "Bring a team! The Weekly Nightfall Strike does not match you with other players.",
+              "The modifiers for every Nightfall are displayed in the Director. Use these modifiers to your advantage.",
+              "Nightfall rewards may be earned once per week, per character."
+            ],
+            "recruitmentIds": [
+              "Nightfall"
+            ]
+          },
+          "completion": {
+            "complete": false,
+            "success": false
+          },
+          "vendorHash": 2668878854,
+          "progressionHash": 3233510749,
+          "bountyHashes": [
+            4085991206,
+            3763238214,
+            3763238215,
+            3763238212,
+            3763238223,
+            1652727541,
+            1652727543,
+            1209869508,
+            1209869511,
+            1209869517
+          ],
+          "activityTiers": [
+            {
+              "activityHash": 3132533708,
+              "tierDisplayName": "",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3747303650,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 614056762,
+                      "value": 1
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 3132533708,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 380,
+                "difficultyTier": 2
+              }
+            }
+          ],
+          "extended": {
+            "highestWinRank": 0,
+            "skullCategories": [
+              {
+                "title": "Modifiers",
+                "skulls": [
+                  {
+                    "displayName": "Epic",
+                    "description": "Heavily shielded and highly aggressive enemies appear in great numbers.",
+                    "icon": "/common/destiny_content/icons/e84586eccdabed94f9a38b90cea65a1e.png"
+                  },
+                  {
+                    "displayName": "Berserk",
+                    "description": "Minions of the Darkness won't flinch, even after massive damage.",
+                    "icon": "/common/destiny_content/icons/66b94800fa08ba234d95ca2c4e22bc19.png"
+                  },
+                  {
+                    "displayName": "Small Arms",
+                    "description": "Primary Weapon damage is favored.",
+                    "icon": "/common/destiny_content/icons/327a4f9722cc5283f73d971cbf41468f.png"
+                  },
+                  {
+                    "displayName": "Chaff",
+                    "description": "Player radar is disabled.",
+                    "icon": "/common/destiny_content/icons/1de2504778b22b54c91d58e768309551.png"
+                  },
+                  {
+                    "displayName": "Fresh Troops",
+                    "description": "Some enemy squads have been fortified with additional reinforcements.",
+                    "icon": "/common/destiny_content/icons/39a0c71a045d046582a636d23d92f790.png"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "heroicstrike": {
+          "identifier": "heroicstrike",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 1986932861,
+            "icon": "/common/destiny_content/icons/c0bc407d3dde3a6c392556df2c8367c1.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/weekly_heroic.jpg",
+            "advisorTypeCategory": "Weekly Heroic Strike",
+            "activityHash": 870614351,
+            "destinationHash": 2512542997,
+            "factionHash": 468098704,
+            "placeHash": 3605772915,
+            "about": "<div>The Heroic Strike Playlist is a rotating playlist of randomly selected Heroic Strikes. The first Heroic Strike completed in a given week offers a guaranteed Legendary Engram upon defeating the Strike boss. Furthermore, players may receive 3 allotments of Legendary Marks for completing Heroic Strikes every week.&nbsp;</div>",
+            "status": "",
+            "tips": [
+              "Completing multiple consecutive Heroic Strikes without leaving the playlist grants players the \"Vanguard Streak\" buff.",
+              "The \"Vanguard Streak\" buff increases the chance of receiving greater rewards from defeating Strike bosses.",
+              "Players may consume Three of Coins for a chance to receive Exotic Engrams from Ultra bosses. Omnigul and the Psion Flayer bosses do not consume Three of Coins."
+            ],
+            "recruitmentIds": [
+              "Strikes"
+            ]
+          },
+          "completion": {
+            "complete": false,
+            "success": true
+          },
+          "vendorHash": 2668878854,
+          "progressionHash": 3233510749,
+          "bountyHashes": [
+            4085991206,
+            3763238214,
+            3763238215,
+            3763238212,
+            3763238223,
+            1652727541,
+            1652727543,
+            1209869508,
+            1209869511,
+            1209869517
+          ],
+          "activityTiers": [
+            {
+              "activityHash": 870614351,
+              "tierDisplayName": "",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 2807593482,
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 949183486,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3510203897,
+                      "value": 10
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3653611614,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3006793116,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 870614351,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": true,
+                "displayLevel": 42,
+                "recommendedLight": 350,
+                "difficultyTier": 2
+              }
+            }
+          ],
+          "extended": {
+            "highestWinRank": 0,
+            "skullCategories": [
+              {
+                "title": "Modifiers",
+                "skulls": [
+                  {
+                    "displayName": "Heroic",
+                    "description": "Enemies appear in greater numbers and are more aggressive.",
+                    "icon": "/common/destiny_content/icons/4490832043dddaacf851d106b7661d6c.png"
+                  },
+                  {
+                    "displayName": "Specialist",
+                    "description": "Special Weapon damage is favored.",
+                    "icon": "/common/destiny_content/icons/08aa0857d09cda6d13f2e4748f7f10f1.png"
+                  },
+                  {
+                    "displayName": "Exposure",
+                    "description": "Guardian shields are increased but do not replenish.",
+                    "icon": "/common/destiny_content/icons/90f66ca8e81bd65d5b4ecb4a91dae56d.png"
+                  },
+                  {
+                    "displayName": "Airborne",
+                    "description": "Players deal more damage while in the air.",
+                    "icon": "/common/destiny_content/icons/992af8d07fffe08a64e3f94469fa45e8.png"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "weeklystory": {
+          "identifier": "weeklystory",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 1986932861,
+            "icon": "/common/destiny_content/icons/9306f1109ec86596a2569458e8a219aa.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/playlist_dark_below_house_of_wolves.jpg",
+            "advisorTypeCategory": "Weekly Story Playlist",
+            "activityHash": 389785553,
+            "destinationHash": 1568309094,
+            "factionHash": 468098704,
+            "placeHash": 3605772915,
+            "recruitmentIds": []
+          },
+          "completion": {
+            "complete": false,
+            "success": true
+          },
+          "vendorHash": 2668878854,
+          "progressionHash": 3233510749,
+          "bountyHashes": [
+            4085991206,
+            3763238214,
+            3763238215,
+            3763238212,
+            3763238223,
+            1652727541,
+            1652727543,
+            1209869508,
+            1209869511,
+            1209869517
+          ],
+          "activityTiers": [
+            {
+              "activityHash": 389785553,
+              "tierDisplayName": "",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 2807593482,
+                      "value": 1
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 949183486,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3510203897,
+                      "value": 20
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 2044579560,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3006793116,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 389785553,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": true,
+                "displayLevel": 42,
+                "recommendedLight": 380,
+                "difficultyTier": 2
+              }
+            }
+          ],
+          "extended": {
+            "highestWinRank": 0,
+            "skullCategories": [
+              {
+                "title": "Modifiers",
+                "skulls": [
+                  {
+                    "displayName": "Heroic",
+                    "description": "Enemies appear in greater numbers and are more aggressive.",
+                    "icon": "/common/destiny_content/icons/4490832043dddaacf851d106b7661d6c.png"
+                  },
+                  {
+                    "displayName": "Brawler",
+                    "description": "Guardian melee damage is greatly increased.",
+                    "icon": "/common/destiny_content/icons/77a1d30d8a127d4723a3409a0e37223b.png"
+                  },
+                  {
+                    "displayName": "Match Game",
+                    "description": "Enemy shields are resistant to all unmatched Elemental Damage.",
+                    "icon": "/common/destiny_content/icons/ce92b6bcbd2fa18b06d30ae35c32e820.png"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "weeklyfeaturedraid": {
+          "identifier": "weeklyfeaturedraid",
+          "status": {
+            "expirationDate": "2026-12-22T09:00:00Z",
+            "startDate": "2026-12-15T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 1986932861,
+            "icon": "/common/destiny_content/icons/71be27b70f8627c144282b4a4335b63a.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/placeholder.jpg",
+            "advisorTypeCategory": "Weekly Featured Raid",
+            "activityHash": 3356249023,
+            "destinationHash": 2468353467,
+            "placeHash": 3747705955,
+            "recruitmentIds": [
+              "WrathOfTheMachineHeroic"
+            ]
+          },
+          "activityTiers": [
+            {
+              "activityHash": 3356249023,
+              "tierDisplayName": "Hard",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "steps": [
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                },
+                {
+                  "complete": false
+                }
+              ],
+              "skullCategories": [
+                {
+                  "title": "Modifiers",
+                  "skulls": [
+                    {
+                      "displayName": "Heroic",
+                      "description": "Enemies appear in greater numbers and are more aggressive.",
+                      "icon": "/common/destiny_content/icons/4490832043dddaacf851d106b7661d6c.png"
+                    },
+                    {
+                      "displayName": "Vosik Challenge",
+                      "description": "You have been challenged...",
+                      "icon": "/common/destiny_content/icons/fe91165817f454043e18272abdf95885.png"
+                    },
+                    {
+                      "displayName": "Aksis Challenge",
+                      "description": "You have been challenged...",
+                      "icon": "/common/destiny_content/icons/2cfa7119da0c787525d531b7cbd5b11b.png"
+                    }
+                  ]
+                }
+              ],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 1772473720,
+                      "value": 0
+                    },
+                    {
+                      "itemHash": 3747303650,
+                      "value": 0
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3974974481,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 3356249023,
+                "isNew": false,
+                "canLead": false,
+                "canJoin": true,
+                "isCompleted": false,
+                "isVisible": false,
+                "displayLevel": 42,
+                "recommendedLight": 390,
+                "difficultyTier": 2
+              }
+            }
+          ]
+        },
+        "prisonofelders-playlist": {
+          "identifier": "prisonofelders-playlist",
+          "status": {
+            "expirationKnown": false,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 1025694749,
+            "icon": "/common/destiny_content/icons/2bb3700444d713e49762ee42169c5846.png",
+            "image": "/img/theme/destiny/bgs/pgcrs/prison_of_elders.jpg",
+            "flavor": "",
+            "advisorTypeCategory": "Legacy Activities",
+            "activityHash": 1404620600,
+            "playlistHash": 1404620600,
+            "destinationHash": 3393905939,
+            "factionHash": 3641985238,
+            "placeHash": 2512485647,
+            "about": "<div>The Prison of Elders is an arena-style activity located in the Reef where players may team up and face off against the prisoners of the House of Judgement.&nbsp;</div><div><br></div><div>After completing a Prison of Elders activity, players may then venture into a room below the airlock, which offers the riches of the Reef.</div><div><br></div><div>For more information, please see our <a href=\"https://www.bungie.net/en/Help/Article/13700\" title=\"\" target=\"\">PRISON OF ELDERS FAQ</a></div>",
+            "status": "",
+            "tips": [
+              "Completing Level 41 Prison of Elders once every week will reward a Sterling Treasure!",
+              "Level 41 Prison of Elders may be completed for Legendary Marks instead of Weekly Heroic Strikes."
+            ],
+            "recruitmentIds": []
+          },
+          "completion": {
+            "complete": false,
+            "success": false
+          },
+          "vendorHash": 1998812735,
+          "activityTiers": [
+            {
+              "activityHash": 1404620600,
+              "tierDisplayName": "",
+              "completion": {
+                "complete": false,
+                "success": false
+              },
+              "skullCategories": [],
+              "rewards": [
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3510203897,
+                      "value": 10
+                    }
+                  ]
+                },
+                {
+                  "rewardItems": [
+                    {
+                      "itemHash": 3653611614,
+                      "value": 0
+                    }
+                  ]
+                }
+              ],
+              "activityData": {
+                "activityHash": 1404620600,
+                "isNew": false,
+                "canLead": true,
+                "canJoin": true,
+                "isCompleted": true,
+                "isVisible": true,
+                "displayLevel": 41,
+                "recommendedLight": 260,
+                "difficultyTier": 2
+              }
+            }
+          ]
+        },
+        "ironbanner": {
+          "identifier": "ironbanner",
+          "status": {
+            "expirationKnown": false,
+            "active": false
+          },
+          "display": {
+            "categoryHash": 299173589,
+            "icon": "/img/destiny_content/events/ib_icon.png",
+            "image": "/img/theme/destiny/bgs/advisors/IronBanner.jpg",
+            "flavor": "LIMITED TIME EVENT",
+            "advisorTypeCategory": "Iron Banner",
+            "activityHash": 86749741,
+            "eventHash": 2,
+            "playlistHash": 86749741,
+            "factionHash": 2161005788,
+            "about": "<div>Iron Banner is a week-long event in which players can compete in a level advantages enabled Crucible playlist for Iron Banner themed Rewards.&nbsp;</div><div><br></div><div>Once the Iron Banner event is live, players have until the Weekly Reset to compete in the playlist and earn Iron Banner reputation and rewards.</div><div><br></div><div>For more information, please see our <a href=\"https://www.bungie.net/en/Help/Article/13674\" title=\"\" target=\"\">IRON BANNER FAQ</a></div>",
+            "status": "",
+            "tips": [
+              "Iron Banner ranks and reputation reset with the conclusion of each Iron Banner event.",
+              "Competing in Iron Banner with secondary characters will grant them bonus Iron Banner reputation until they have caught up to the reputation of the character with your highest Iron Banner rank.",
+              "When Iron Banner is active, the regular Weekly Crucible Playlist can be found in the Director, under Crucible."
+            ],
+            "recruitmentIds": [
+              "IronBanner"
+            ],
+            "activityModeHash": 230958942
+          },
+          "vendorHash": 2610555297,
+          "progressionHash": 2161005788,
+          "bountyHashes": [],
+          "questHashes": []
+        },
+        "xur": {
+          "identifier": "xur",
+          "status": {
+            "expirationDate": "2026-12-20T09:00:00Z",
+            "startDate": "2026-12-18T09:00:00Z",
+            "expirationKnown": true,
+            "active": true
+          },
+          "display": {
+            "categoryHash": 767430688,
+            "icon": "/img/destiny_content/events/xur_icon.png",
+            "image": "/img/theme/destiny/bgs/advisors/Xur.jpg",
+            "flavor": "Agent of the Nine",
+            "advisorTypeCategory": "Xûr",
+            "eventHash": 5,
+            "recruitmentIds": []
+          },
+          "vendorHash": 2796397637,
+          "bountyHashes": [],
+          "questHashes": []
+        }
+      },
+      "activityCategories": {
+        "299173589": {
+          "categoryHash": 299173589
+        },
+        "767430688": {
+          "categoryHash": 767430688
+        },
+        "1025694749": {
+          "categoryHash": 1025694749
+        },
+        "1986932861": {
+          "categoryHash": 1986932861
+        },
+        "2902063273": {
+          "categoryHash": 2902063273
+        },
+        "3390383282": {
+          "categoryHash": 3390383282
+        },
+        "3582600593": {
+          "categoryHash": 3582600593
+        }
+      },
+      "bounties": {
+        "201897413": {
+          "questHash": 201897413,
+          "stepHash": 201897413,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "465978360": {
+          "questHash": 465978360,
+          "stepHash": 465978360,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "636696262": {
+          "questHash": 636696262,
+          "stepHash": 636696262,
+          "stepObjectives": [
+            {
+              "objectiveHash": 1535395934,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 9,
+              "hasProgress": true,
+              "isComplete": false
+            },
+            {
+              "objectiveHash": 1333600317,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 0,
+              "hasProgress": true,
+              "isComplete": false
+            },
+            {
+              "objectiveHash": 3829755864,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 10,
+              "hasProgress": true,
+              "isComplete": true
+            },
+            {
+              "objectiveHash": 3593194561,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 10,
+              "hasProgress": true,
+              "isComplete": true
+            }
+          ],
+          "tracked": false,
+          "itemInstanceId": "6917529092660814280",
+          "completed": false,
+          "started": true
+        },
+        "703250497": {
+          "questHash": 703250497,
+          "stepHash": 703250497,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "938403532": {
+          "questHash": 938403532,
+          "stepHash": 938403532,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "1097999011": {
+          "questHash": 1097999011,
+          "stepHash": 1097999011,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 3658200622
+        },
+        "1128170519": {
+          "questHash": 1128170519,
+          "stepHash": 1128170519,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 3746647075
+        },
+        "1209869508": {
+          "questHash": 1209869508,
+          "stepHash": 1209869508,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "1209869511": {
+          "questHash": 1209869511,
+          "stepHash": 1209869511,
+          "stepObjectives": [
+            {
+              "objectiveHash": 3328171211,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 50,
+              "hasProgress": true,
+              "isComplete": true
+            }
+          ],
+          "tracked": false,
+          "itemInstanceId": "6917529121220997476",
+          "completed": false,
+          "started": true
+        },
+        "1209869517": {
+          "questHash": 1209869517,
+          "stepHash": 1209869517,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "1446426158": {
+          "questHash": 1446426158,
+          "stepHash": 1446426158,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1998812735
+        },
+        "1652727541": {
+          "questHash": 1652727541,
+          "stepHash": 1652727541,
+          "stepObjectives": [
+            {
+              "objectiveHash": 1948208951,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 8,
+              "hasProgress": true,
+              "isComplete": false
+            }
+          ],
+          "tracked": false,
+          "itemInstanceId": "6917529121220997933",
+          "completed": false,
+          "started": true
+        },
+        "1652727543": {
+          "questHash": 1652727543,
+          "stepHash": 1652727543,
+          "stepObjectives": [
+            {
+              "objectiveHash": 221270182,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 30,
+              "hasProgress": true,
+              "isComplete": true
+            }
+          ],
+          "tracked": false,
+          "itemInstanceId": "6917529121220994338",
+          "completed": false,
+          "started": true
+        },
+        "1964318441": {
+          "questHash": 1964318441,
+          "stepHash": 1964318441,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 3658200622
+        },
+        "2000591599": {
+          "questHash": 2000591599,
+          "stepHash": 2000591599,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 3658200622
+        },
+        "2338781958": {
+          "questHash": 2338781958,
+          "stepHash": 2338781958,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "2739554499": {
+          "questHash": 2739554499,
+          "stepHash": 2739554499,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1998812735
+        },
+        "3018625105": {
+          "questHash": 3018625105,
+          "stepHash": 3018625105,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 3746647075
+        },
+        "3221267318": {
+          "questHash": 3221267318,
+          "stepHash": 3221267318,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 3658200622
+        },
+        "3443550563": {
+          "questHash": 3443550563,
+          "stepHash": 3443550563,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1998812735
+        },
+        "3763238212": {
+          "questHash": 3763238212,
+          "stepHash": 3763238212,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "3763238214": {
+          "questHash": 3763238214,
+          "stepHash": 3763238214,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "3763238215": {
+          "questHash": 3763238215,
+          "stepHash": 3763238215,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "3763238223": {
+          "questHash": 3763238223,
+          "stepHash": 3763238223,
+          "stepObjectives": [
+            {
+              "objectiveHash": 2593822557,
+              "destinationHash": 0,
+              "activityHash": 0,
+              "progress": 17,
+              "hasProgress": true,
+              "isComplete": false
+            }
+          ],
+          "tracked": false,
+          "itemInstanceId": "6917529121214899924",
+          "completed": false,
+          "started": true
+        },
+        "4085991206": {
+          "questHash": 4085991206,
+          "stepHash": 4085991206,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        },
+        "4152812467": {
+          "questHash": 4152812467,
+          "stepHash": 4152812467,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 3658200622
+        },
+        "4185750543": {
+          "questHash": 4185750543,
+          "stepHash": 4185750543,
+          "stepObjectives": [],
+          "tracked": false,
+          "itemInstanceId": "0",
+          "completed": false,
+          "started": false,
+          "vendorHash": 1527174714
+        }
+      },
+      "quests": {},
+      "progressions": {
+        "1357277120": {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 24793,
+          "level": 10,
+          "step": 0,
+          "progressToNextLevel": 1293,
+          "nextLevelAt": 2500,
+          "progressionHash": 1357277120
+        },
+        "2161005788": {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 0,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 0,
+          "nextLevelAt": 100,
+          "progressionHash": 2161005788
+        },
+        "2335631936": {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 400,
+          "level": 0,
+          "step": 0,
+          "progressToNextLevel": 400,
+          "nextLevelAt": 1500,
+          "progressionHash": 2335631936
+        },
+        "3233510749": {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 14724,
+          "level": 6,
+          "step": 0,
+          "progressToNextLevel": 1224,
+          "nextLevelAt": 2500,
+          "progressionHash": 3233510749
+        },
+        "3641985238": {
+          "dailyProgress": 0,
+          "weeklyProgress": 0,
+          "currentProgress": 1550,
+          "level": 1,
+          "step": 0,
+          "progressToNextLevel": 550,
+          "nextLevelAt": 3000,
+          "progressionHash": 3641985238
+        }
+      },
+      "recordBooks": {
+        "243968262": {
+          "bookHash": 243968262,
+          "records": {
+            "322404552": {
+              "recordHash": 322404552,
+              "objectives": [
+                {
+                  "objectiveHash": 647959370,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 110,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "110"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "322404553": {
+              "recordHash": 322404553,
+              "objectives": [
+                {
+                  "objectiveHash": 647959371,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 12312,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "12312"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "322404554": {
+              "recordHash": 322404554,
+              "objectives": [
+                {
+                  "objectiveHash": 647959368,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 128,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "128"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "322404555": {
+              "recordHash": 322404555,
+              "objectives": [
+                {
+                  "objectiveHash": 647959369,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 118,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "118"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "322404556": {
+              "recordHash": 322404556,
+              "objectives": [
+                {
+                  "objectiveHash": 647959374,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 34,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "34"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "322404557": {
+              "recordHash": 322404557,
+              "objectives": [
+                {
+                  "objectiveHash": 647959375,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 75,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "75"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "322404558": {
+              "recordHash": 322404558,
+              "objectives": [
+                {
+                  "objectiveHash": 647959372,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 63,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "63"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "322404559": {
+              "recordHash": 322404559,
+              "objectives": [
+                {
+                  "objectiveHash": 647959373,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 17,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "17"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542984": {
+              "recordHash": 2023542984,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467318,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 618,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "618"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542985": {
+              "recordHash": 2023542985,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467319,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 211,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "211"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542986": {
+              "recordHash": 2023542986,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467316,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 74,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "74"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542987": {
+              "recordHash": 2023542987,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467317,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 39,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "39"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542988": {
+              "recordHash": 2023542988,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467314,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 342,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "342"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542989": {
+              "recordHash": 2023542989,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467315,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 677,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "677"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542990": {
+              "recordHash": 2023542990,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467312,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 311000,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "5:11.000"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2023542991": {
+              "recordHash": 2023542991,
+              "objectives": [
+                {
+                  "objectiveHash": 3853467313,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": true
+            },
+            "3320873840": {
+              "recordHash": 3320873840,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227838,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 14,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "14"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3320873841": {
+              "recordHash": 3320873841,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227839,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 4,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "4"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "3320873842": {
+              "recordHash": 3320873842,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227836,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 3,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "3"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "3320873843": {
+              "recordHash": 3320873843,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227837,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3320873844": {
+              "recordHash": 3320873844,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227834,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3320873845": {
+              "recordHash": 3320873845,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227835,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3320873846": {
+              "recordHash": 3320873846,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227832,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 8,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "8"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3320873847": {
+              "recordHash": 3320873847,
+              "objectives": [
+                {
+                  "objectiveHash": 2295227833,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 52,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "52"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385256": {
+              "recordHash": 4226385256,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939414,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 10,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "10"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385257": {
+              "recordHash": 4226385257,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939415,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385258": {
+              "recordHash": 4226385258,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939412,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 119,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "119"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385259": {
+              "recordHash": 4226385259,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939413,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 333,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "333"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385260": {
+              "recordHash": 4226385260,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939410,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 9,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "9"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385261": {
+              "recordHash": 4226385261,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939411,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385262": {
+              "recordHash": 4226385262,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939408,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 900,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "900.00"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4226385263": {
+              "recordHash": 4226385263,
+              "objectives": [
+                {
+                  "objectiveHash": 2893939409,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 6,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "6"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            }
+          },
+          "progression": {
+            "dailyProgress": 0,
+            "weeklyProgress": 0,
+            "currentProgress": 20851,
+            "level": 21,
+            "step": 0,
+            "progressToNextLevel": 851,
+            "nextLevelAt": 1000,
+            "progressionHash": 3433868304
+          },
+          "completedCount": 29,
+          "redeemedCount": 29,
+          "spotlights": [
+            {
+              "rewardItemHash": 2479679971,
+              "rewardedAtLevel": 2,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 105692437,
+              "rewardedAtLevel": 4,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 1807104308,
+              "rewardedAtLevel": 6,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 2672412973,
+              "rewardedAtLevel": 8,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 242408346,
+              "rewardedAtLevel": 10,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 509454270,
+              "rewardedAtLevel": 12,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 3924653080,
+              "rewardedAtLevel": 14,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 786324256,
+              "rewardedAtLevel": 16,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 4197595974,
+              "rewardedAtLevel": 18,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 691757822,
+              "rewardedAtLevel": 20,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 3345355735,
+              "rewardedAtLevel": 22,
+              "quantity": 1,
+              "status": 0
+            },
+            {
+              "rewardItemHash": 509454271,
+              "rewardedAtLevel": 24,
+              "quantity": 1,
+              "status": 0
+            }
+          ],
+          "startDate": "2016-09-20T09:00:00Z",
+          "expirationDate": "9999-12-31T23:59:59.999Z"
+        },
+        "840570351": {
+          "bookHash": 840570351,
+          "records": {
+            "151089592": {
+              "recordHash": 151089592,
+              "objectives": [
+                {
+                  "objectiveHash": 999449512,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 25,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "25"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "151089593": {
+              "recordHash": 151089593,
+              "objectives": [
+                {
+                  "objectiveHash": 999449513,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 2,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "2"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "151089594": {
+              "recordHash": 151089594,
+              "objectives": [
+                {
+                  "objectiveHash": 999449514,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 8,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "8"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "151089595": {
+              "recordHash": 151089595,
+              "objectives": [
+                {
+                  "objectiveHash": 999449515,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "No"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "151089596": {
+              "recordHash": 151089596,
+              "objectives": [
+                {
+                  "objectiveHash": 999449516,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "1"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "151089597": {
+              "recordHash": 151089597,
+              "objectives": [
+                {
+                  "objectiveHash": 999449517,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 11,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "11"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "151089598": {
+              "recordHash": 151089598,
+              "objectives": [
+                {
+                  "objectiveHash": 999449518,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "151089599": {
+              "recordHash": 151089599,
+              "objectives": [
+                {
+                  "objectiveHash": 999449519,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 12,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "12"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "562497696": {
+              "recordHash": 562497696,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898832,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 73,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "73"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "562497697": {
+              "recordHash": 562497697,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898833,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 37,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "37"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "562497698": {
+              "recordHash": 562497698,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898834,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 91,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "91"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "562497699": {
+              "recordHash": 562497699,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898835,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 131,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "131"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "562497700": {
+              "recordHash": 562497700,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898836,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 72,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "72"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "562497701": {
+              "recordHash": 562497701,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898837,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 72,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "72"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "562497702": {
+              "recordHash": 562497702,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898838,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5110,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "5110"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "562497703": {
+              "recordHash": 562497703,
+              "objectives": [
+                {
+                  "objectiveHash": 2693898839,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "623161888": {
+              "recordHash": 623161888,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411760,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 80,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "80"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "623161889": {
+              "recordHash": 623161889,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411761,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 11570,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "11570"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "623161890": {
+              "recordHash": 623161890,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411762,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 10801,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "10801"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "623161891": {
+              "recordHash": 623161891,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411763,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 6,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "6"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "623161892": {
+              "recordHash": 623161892,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411764,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 13,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "13"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "623161893": {
+              "recordHash": 623161893,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411765,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 24,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "24"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "623161894": {
+              "recordHash": 623161894,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411766,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 36,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "36"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "623161895": {
+              "recordHash": 623161895,
+              "objectives": [
+                {
+                  "objectiveHash": 2323411767,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "706022976": {
+              "recordHash": 706022976,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305520,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 2,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "706022977": {
+              "recordHash": 706022977,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305521,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "706022978": {
+              "recordHash": 706022978,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305522,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 7,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "7"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "706022979": {
+              "recordHash": 706022979,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305523,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "706022980": {
+              "recordHash": 706022980,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305524,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "706022981": {
+              "recordHash": 706022981,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305525,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "706022982": {
+              "recordHash": 706022982,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305526,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "706022983": {
+              "recordHash": 706022983,
+              "objectives": [
+                {
+                  "objectiveHash": 3657305527,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "729754904": {
+              "recordHash": 729754904,
+              "objectives": [
+                {
+                  "objectiveHash": 838192168,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 16,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "16"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "729754905": {
+              "recordHash": 729754905,
+              "objectives": [
+                {
+                  "objectiveHash": 838192169,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "729754906": {
+              "recordHash": 729754906,
+              "objectives": [
+                {
+                  "objectiveHash": 838192170,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 112,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "112"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "729754907": {
+              "recordHash": 729754907,
+              "objectives": [
+                {
+                  "objectiveHash": 838192171,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 50,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "50"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "729754908": {
+              "recordHash": 729754908,
+              "objectives": [
+                {
+                  "objectiveHash": 838192172,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "729754909": {
+              "recordHash": 729754909,
+              "objectives": [
+                {
+                  "objectiveHash": 838192173,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "729754910": {
+              "recordHash": 729754910,
+              "objectives": [
+                {
+                  "objectiveHash": 838192174,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 20,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "20"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "729754911": {
+              "recordHash": 729754911,
+              "objectives": [
+                {
+                  "objectiveHash": 838192175,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1741875240": {
+              "recordHash": 1741875240,
+              "objectives": [
+                {
+                  "objectiveHash": 342915544,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1741875241": {
+              "recordHash": 1741875241,
+              "objectives": [
+                {
+                  "objectiveHash": 342915545,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "1741875242": {
+              "recordHash": 1741875242,
+              "objectives": [
+                {
+                  "objectiveHash": 342915546,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "1741875243": {
+              "recordHash": 1741875243,
+              "objectives": [
+                {
+                  "objectiveHash": 342915547,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 2,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "2"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "1741875244": {
+              "recordHash": 1741875244,
+              "objectives": [
+                {
+                  "objectiveHash": 342915548,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "1741875245": {
+              "recordHash": 1741875245,
+              "objectives": [
+                {
+                  "objectiveHash": 342915549,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "1741875246": {
+              "recordHash": 1741875246,
+              "objectives": [
+                {
+                  "objectiveHash": 342915550,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "1"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "1741875247": {
+              "recordHash": 1741875247,
+              "objectives": [
+                {
+                  "objectiveHash": 342915551,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "1"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2107771632": {
+              "recordHash": 2107771632,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529280,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2107771633": {
+              "recordHash": 2107771633,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529281,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2107771634": {
+              "recordHash": 2107771634,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529282,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2107771635": {
+              "recordHash": 2107771635,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529283,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2107771636": {
+              "recordHash": 2107771636,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529284,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2107771637": {
+              "recordHash": 2107771637,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529285,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2107771638": {
+              "recordHash": 2107771638,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529286,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2107771639": {
+              "recordHash": 2107771639,
+              "objectives": [
+                {
+                  "objectiveHash": 3671529287,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2543960984": {
+              "recordHash": 2543960984,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680264,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2543960985": {
+              "recordHash": 2543960985,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680265,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2543960986": {
+              "recordHash": 2543960986,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680266,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "1"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2543960987": {
+              "recordHash": 2543960987,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680267,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2543960988": {
+              "recordHash": 2543960988,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680268,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2543960989": {
+              "recordHash": 2543960989,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680269,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2543960990": {
+              "recordHash": 2543960990,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680270,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2543960991": {
+              "recordHash": 2543960991,
+              "objectives": [
+                {
+                  "objectiveHash": 1295680271,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2571286512": {
+              "recordHash": 2571286512,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048128,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2571286513": {
+              "recordHash": 2571286513,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048129,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2571286514": {
+              "recordHash": 2571286514,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048130,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "No"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2571286515": {
+              "recordHash": 2571286515,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048131,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "No"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2571286516": {
+              "recordHash": 2571286516,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048132,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "2571286517": {
+              "recordHash": 2571286517,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048133,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2571286518": {
+              "recordHash": 2571286518,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048134,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "2571286519": {
+              "recordHash": 2571286519,
+              "objectives": [
+                {
+                  "objectiveHash": 2150048135,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3786833640": {
+              "recordHash": 3786833640,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187736,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 3,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3786833641": {
+              "recordHash": 3786833641,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187737,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "No"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "3786833642": {
+              "recordHash": 3786833642,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187738,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3786833643": {
+              "recordHash": 3786833643,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187739,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "No"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "3786833644": {
+              "recordHash": 3786833644,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187740,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3786833645": {
+              "recordHash": 3786833645,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187741,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 0,
+                  "hasProgress": false,
+                  "isComplete": false,
+                  "displayValue": "0:00.000"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "3786833646": {
+              "recordHash": 3786833646,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187742,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 5,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "5"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "3786833647": {
+              "recordHash": 3786833647,
+              "objectives": [
+                {
+                  "objectiveHash": 4267187743,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 3,
+                  "hasProgress": true,
+                  "isComplete": false,
+                  "displayValue": "3"
+                }
+              ],
+              "status": 0,
+              "scramble": false
+            },
+            "3895391336": {
+              "recordHash": 3895391336,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455384,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 7,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "7"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3895391337": {
+              "recordHash": 3895391337,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455385,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 12,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "12"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3895391338": {
+              "recordHash": 3895391338,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455386,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 265,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "265"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3895391339": {
+              "recordHash": 3895391339,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455387,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 766,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "766"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3895391340": {
+              "recordHash": 3895391340,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455388,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 74,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "7400%"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3895391341": {
+              "recordHash": 3895391341,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455389,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 806000,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "13:26.000"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3895391342": {
+              "recordHash": 3895391342,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455390,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 8,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "8"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3895391343": {
+              "recordHash": 3895391343,
+              "objectives": [
+                {
+                  "objectiveHash": 2541455391,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 20,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "20"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342632": {
+              "recordHash": 4286342632,
+              "objectives": [
+                {
+                  "objectiveHash": 606063960,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 439,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "439"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342633": {
+              "recordHash": 4286342633,
+              "objectives": [
+                {
+                  "objectiveHash": 606063961,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 531,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "531"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342634": {
+              "recordHash": 4286342634,
+              "objectives": [
+                {
+                  "objectiveHash": 606063962,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342635": {
+              "recordHash": 4286342635,
+              "objectives": [
+                {
+                  "objectiveHash": 606063963,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1908,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "1908"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342636": {
+              "recordHash": 4286342636,
+              "objectives": [
+                {
+                  "objectiveHash": 606063964,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 3,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "3"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342637": {
+              "recordHash": 4286342637,
+              "objectives": [
+                {
+                  "objectiveHash": 606063965,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 7,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "7"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342638": {
+              "recordHash": 4286342638,
+              "objectives": [
+                {
+                  "objectiveHash": 606063966,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 323,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "323"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "4286342639": {
+              "recordHash": 4286342639,
+              "objectives": [
+                {
+                  "objectiveHash": 606063967,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1224,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "1224"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            }
+          },
+          "progression": {
+            "dailyProgress": 0,
+            "weeklyProgress": 0,
+            "currentProgress": 9600,
+            "level": 6,
+            "step": 0,
+            "progressToNextLevel": 1100,
+            "nextLevelAt": 2000,
+            "progressionHash": 1469071803
+          },
+          "completedCount": 58,
+          "redeemedCount": 58,
+          "spotlights": [
+            {
+              "rewardItemHash": 1845137799,
+              "rewardedAtLevel": 2,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 1845137798,
+              "rewardedAtLevel": 3,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 1845137797,
+              "rewardedAtLevel": 4,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 1845137796,
+              "rewardedAtLevel": 5,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 1845137795,
+              "rewardedAtLevel": 6,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 2234667475,
+              "rewardedAtLevel": 7,
+              "quantity": 1,
+              "status": 0
+            }
+          ]
+        },
+        "2175864601": {
+          "bookHash": 2175864601,
+          "records": {
+            "1872531696": {
+              "recordHash": 1872531696,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531696,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1872531697": {
+              "recordHash": 1872531697,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531697,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1872531698": {
+              "recordHash": 1872531698,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531698,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1872531699": {
+              "recordHash": 1872531699,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531699,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1872531700": {
+              "recordHash": 1872531700,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531700,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1872531701": {
+              "recordHash": 1872531701,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531701,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1872531702": {
+              "recordHash": 1872531702,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531702,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1872531703": {
+              "recordHash": 1872531703,
+              "objectives": [
+                {
+                  "objectiveHash": 1872531703,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 1,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "Yes"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            }
+          },
+          "progression": {
+            "dailyProgress": 0,
+            "weeklyProgress": 0,
+            "currentProgress": 4000,
+            "level": 5,
+            "step": 0,
+            "progressToNextLevel": 0,
+            "nextLevelAt": 0,
+            "progressionHash": 2175864601
+          },
+          "completedCount": 8,
+          "redeemedCount": 8,
+          "spotlights": [
+            {
+              "rewardItemHash": 139252900,
+              "rewardedAtLevel": 2,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 2596665930,
+              "rewardedAtLevel": 3,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 139252901,
+              "rewardedAtLevel": 4,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 2596665931,
+              "rewardedAtLevel": 5,
+              "quantity": 1,
+              "status": 2
+            }
+          ]
+        },
+        "3471683641": {
+          "bookHash": 3471683641,
+          "records": {
+            "1211935760": {
+              "recordHash": 1211935760,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977662,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 35,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "35"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1211935761": {
+              "recordHash": 1211935761,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977663,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 80875,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "80875"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1211935762": {
+              "recordHash": 1211935762,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977660,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 809,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "809"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1211935763": {
+              "recordHash": 1211935763,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977661,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 80900,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "80900"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1211935764": {
+              "recordHash": 1211935764,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977658,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 66,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "66"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1211935765": {
+              "recordHash": 1211935765,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977659,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 3079900,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "3079900"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1211935766": {
+              "recordHash": 1211935766,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977656,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 195,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "195"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "1211935767": {
+              "recordHash": 1211935767,
+              "objectives": [
+                {
+                  "objectiveHash": 1212977657,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 25,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "25"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252456": {
+              "recordHash": 3785252456,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063574,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 273583,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "4:33.583"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252457": {
+              "recordHash": 3785252457,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063575,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 32,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "32"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252458": {
+              "recordHash": 3785252458,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063572,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 260855,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "4:20.855"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252459": {
+              "recordHash": 3785252459,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063573,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 2192,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "2192"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252460": {
+              "recordHash": 3785252460,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063570,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 276280,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "4:36.280"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252461": {
+              "recordHash": 3785252461,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063571,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 120,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "120"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252462": {
+              "recordHash": 3785252462,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063568,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 270581,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "4:30.581"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            },
+            "3785252463": {
+              "recordHash": 3785252463,
+              "objectives": [
+                {
+                  "objectiveHash": 2651063569,
+                  "destinationHash": 0,
+                  "activityHash": 0,
+                  "progress": 56,
+                  "hasProgress": true,
+                  "isComplete": true,
+                  "displayValue": "56"
+                }
+              ],
+              "status": 2,
+              "scramble": false
+            }
+          },
+          "progression": {
+            "dailyProgress": 0,
+            "weeklyProgress": 0,
+            "currentProgress": 10000,
+            "level": 11,
+            "step": 0,
+            "progressToNextLevel": 0,
+            "nextLevelAt": 0,
+            "progressionHash": 2225855327
+          },
+          "completedCount": 16,
+          "redeemedCount": 16,
+          "spotlights": [
+            {
+              "rewardItemHash": 1777175506,
+              "rewardedAtLevel": 2,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 2341358813,
+              "rewardedAtLevel": 3,
+              "quantity": 3,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 1814540603,
+              "rewardedAtLevel": 4,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 946160311,
+              "rewardedAtLevel": 5,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 462131381,
+              "rewardedAtLevel": 6,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 3077092747,
+              "rewardedAtLevel": 7,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 3703598456,
+              "rewardedAtLevel": 8,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 444371609,
+              "rewardedAtLevel": 9,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 1814540602,
+              "rewardedAtLevel": 10,
+              "quantity": 1,
+              "status": 2
+            },
+            {
+              "rewardItemHash": 2979651850,
+              "rewardedAtLevel": 11,
+              "quantity": 1,
+              "status": 2
+            }
+          ],
+          "startDate": "2016-12-13T17:00:00Z",
+          "expirationDate": "9999-12-31T23:59:59.999Z"
+        }
+      }
+    }
+  },
+  "ErrorCode": 1,
+  "ThrottleSeconds": 0,
+  "ErrorStatus": "Success",
+  "Message": "Ok",
+  "MessageData": {}
+}

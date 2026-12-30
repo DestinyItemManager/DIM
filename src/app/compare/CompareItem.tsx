@@ -67,13 +67,17 @@ export default memo(function CompareItem({
             <VendorItemWarning item={item} />
           ) : nonPullablePostmasterItem(item) ? (
             <PressTip elementType="span" tooltip={t('MovePopup.CantPullFromPostmaster')}>
-              <ActionButton onClick={noop} disabled>
-                <AppIcon icon={faExclamationTriangle} />
+              <ActionButton
+                onClick={noop}
+                disabled
+                ariaLabel={t('MovePopup.CantPullFromPostmaster')}
+              >
+                <AppIcon ariaHidden icon={faExclamationTriangle} />
               </ActionButton>
             </PressTip>
           ) : (
             <ActionButton title={t('Hotkey.Pull')} onClick={pullItem}>
-              <AppIcon icon={faArrowCircleDown} />
+              <AppIcon ariaHidden icon={faArrowCircleDown} />
             </ActionButton>
           )}
           {item.lockable ? <LockActionButton item={item} noHotkey /> : <div />}
@@ -129,20 +133,19 @@ export default memo(function CompareItem({
 function VendorItemWarning({ item }: { item: DimItem }) {
   const defs = useD2Definitions()!;
   const replacer = useDynamicStringReplacer(item.owner);
-  return item.vendor ? (
-    <PressTip
-      elementType="span"
-      tooltip={() => {
-        const vendorName =
-          replacer(defs.Vendor.get(item.vendor!.vendorHash)?.displayProperties?.name) || '--';
-        return <>{t('Compare.IsVendorItem', { vendorName })}</>;
-      }}
-    >
-      <ActionButton onClick={noop} disabled>
-        <AppIcon icon={shoppingCart} />
+  if (!item.vendor) {
+    return null;
+  }
+  const vendorName =
+    replacer(defs.Vendor.get(item.vendor.vendorHash)?.displayProperties?.name) || '--';
+  const message = t('Compare.IsVendorItem', { vendorName });
+  return (
+    <PressTip elementType="span" tooltip={message}>
+      <ActionButton onClick={noop} disabled ariaLabel={message}>
+        <AppIcon ariaHidden icon={shoppingCart} />
       </ActionButton>
     </PressTip>
-  ) : null;
+  );
 }
 
 /** The row headers that appear on the left of the compare window */
@@ -231,7 +234,10 @@ function CompareHeader({
       <div className={styles.headerContent}>
         {column.header}
         {columnSort && (
-          <AppIcon icon={columnSort.sort === SortDirection.ASC ? faAngleRight : faAngleLeft} />
+          <AppIcon
+            ariaHidden
+            icon={columnSort.sort === SortDirection.ASC ? faAngleRight : faAngleLeft}
+          />
         )}
       </div>
     </div>

@@ -2,11 +2,16 @@ import { t } from 'app/i18next-t';
 import { DimItem } from 'app/inventory/item-types';
 import { showNotification } from 'app/notifications/notifications';
 import { getSelectionTree } from 'app/organizer/ItemTypeSelector';
-import { quoteFilterString } from 'app/search/query-parser';
+import {
+  canonicalizeQuery,
+  parseQuery,
+  QueryAST,
+  quoteFilterString,
+} from 'app/search/query-parser';
 import { getSpecialtySocketMetadata, isD1Item } from 'app/utils/item-utils';
 import { getArmorArchetype } from 'app/utils/socket-utils';
 import { ItemCategoryHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
-import { ActionType, Reducer, getType } from 'typesafe-actions';
+import { ActionType, getType, Reducer } from 'typesafe-actions';
 import * as actions from './actions';
 import { compareNameQuery, stripAdept } from './compare-utils';
 
@@ -113,22 +118,23 @@ function addCompareItem(state: CompareState, item: DimItem): CompareState {
       return state;
     }
 
-    const itemQuery = `id:${item.id} or`;
-    const query = state.session?.query || '';
+    // The parser lowercases queries, so compare IDs in lowercase
+    const itemId = item.id.toLowerCase();
+    const parts = splitCompareQuery(state.session.query);
 
-    // Don't just keep adding them
-    if (query.includes(itemQuery)) {
+    let newQuery: string;
+    if (parts.excludedIds.includes(itemId)) {
+      // Undo an earlier removal
+      newQuery = buildCompareQuery({
+        ...parts,
+        excludedIds: parts.excludedIds.filter((id) => id !== itemId),
+      });
+    } else if (parts.includedIds.includes(itemId)) {
+      // Don't just keep adding them
       return state;
+    } else {
+      newQuery = buildCompareQuery({ ...parts, includedIds: [itemId, ...parts.includedIds] });
     }
-    const removeQuery = `-id:${item.id}`;
-
-    // Add `or` item filter to the left to avoid mixing it with
-    // `implicit_and` filters from item removal (see `removeCompareItem`).
-    const newQuery = (
-      query.includes(removeQuery)
-        ? query.replace(removeQuery, '')
-        : `${itemQuery} ${query}`.replace(/\s+/, ' ')
-    ).trim();
 
     return {
       ...state,
@@ -203,17 +209,15 @@ function removeCompareItem(state: CompareState, item: DimItem): CompareState {
     throw new Error("Programmer error: Can't remove item with no session");
   }
 
-  // Add `-id` filter to the right to avoid mixing it with
-  // `or` filters from item addition (see `addCompareItem`).
-  const addedQuery = `id:${item.id} or`;
-  const newQuery = (
-    state.session.query.includes(addedQuery)
-      ? state.session.query.replace(addedQuery, '')
-      : // Quote this string because vendor item IDs can contain complex characters
-        `${state.session.query} -id:"${item.id}"`
-  )
-    .replace(/\s+/, ' ')
-    .trim();
+  // The parser lowercases queries, so compare IDs in lowercase
+  const itemId = item.id.toLowerCase();
+  const parts = splitCompareQuery(state.session.query);
+  const newQuery = buildCompareQuery(
+    parts.includedIds.includes(itemId)
+      ? // Undo an earlier addition
+        { ...parts, includedIds: parts.includedIds.filter((id) => id !== itemId) }
+      : { ...parts, excludedIds: [...parts.excludedIds, itemId] },
+  );
 
   return {
     ...state,
@@ -300,3 +304,92 @@ function getItemCategoryHashesFromExampleItem(item: DimItem) {
 }
 
 // TODO: observe state and reflect in URL params?
+
+/** A compare session's query, split into the parts that adding and removing items edit. */
+interface CompareQueryParts {
+  /** Items added to the session with `id:` */
+  includedIds: string[];
+  /** Items removed from the session with `-id:` */
+  excludedIds: string[];
+  /** The rest of the query, as operands of an `or` */
+  rest: QueryAST[];
+  comment?: string;
+}
+
+/**
+ * Adding and removing items keeps a compare session's query in the shape
+ * `(id:A or id:B or <rest>) -id:C -id:D`: the items added to the session, the session's original
+ * query, and the items removed from it. Pull those apart so we can match item IDs exactly rather
+ * than as substrings of the query, then rebuild the query with buildCompareQuery.
+ *
+ * This only looks at those two levels: `-id:` terms directly in the top-level `and`, and `id:`
+ * terms directly in the `or` under it. Dropping one of those only changes whether that one item
+ * matches. An ID anywhere else, such as in a search the session started from (`exactname:foo id:12`),
+ * stays part of `rest`, because dropping it could change what the rest of the query matches.
+ */
+function splitCompareQuery(query: string): CompareQueryParts {
+  const ast = parseQuery(query);
+  const andOperands = ast.op === 'and' ? ast.operands : [ast];
+
+  const excludedIds: string[] = [];
+  const restOfAnd: QueryAST[] = [];
+  for (const operand of andOperands) {
+    const id = operand.op === 'not' ? idFilterValue(operand.operand) : undefined;
+    if (id !== undefined) {
+      excludedIds.push(id);
+    } else {
+      restOfAnd.push(operand);
+    }
+  }
+
+  const core: QueryAST | undefined =
+    restOfAnd.length > 1
+      ? { op: 'and', operands: restOfAnd, startIndex: 0, length: 0 }
+      : restOfAnd[0];
+  const orOperands = !core || core.op === 'noop' ? [] : core.op === 'or' ? core.operands : [core];
+
+  const includedIds: string[] = [];
+  const rest: QueryAST[] = [];
+  for (const operand of orOperands) {
+    const id = idFilterValue(operand);
+    if (id !== undefined) {
+      includedIds.push(id);
+    } else {
+      rest.push(operand);
+    }
+  }
+
+  return { includedIds, excludedIds, rest, comment: ast.comment };
+}
+
+/** Rebuild the query from the parts splitCompareQuery returned, in the same shape. */
+function buildCompareQuery({ includedIds, excludedIds, rest, comment }: CompareQueryParts) {
+  // Added items go in an `or` with the original query, and removed items are `and`ed onto that.
+  const orOperands = [...includedIds.map(idFilter), ...rest];
+  const andOperands: QueryAST[] = excludedIds.map((id) => ({
+    op: 'not',
+    operand: idFilter(id),
+    startIndex: 0,
+    length: 0,
+  }));
+  if (orOperands.length > 1) {
+    andOperands.unshift({ op: 'or', operands: orOperands, startIndex: 0, length: 0 });
+  } else if (orOperands.length === 1) {
+    andOperands.unshift(orOperands[0]);
+  }
+  const ast: QueryAST =
+    andOperands.length === 1
+      ? { ...andOperands[0] }
+      : { op: 'and', operands: andOperands, startIndex: 0, length: 0 };
+  ast.comment = comment;
+  return canonicalizeQuery(ast);
+}
+
+/** canonicalizeQuery quotes the ID if it needs it, since vendor item IDs can contain complex characters. */
+function idFilter(id: string): QueryAST {
+  return { op: 'filter', type: 'id', args: id, startIndex: 0, length: 0 };
+}
+
+function idFilterValue(ast: QueryAST) {
+  return ast.op === 'filter' && ast.type === 'id' ? ast.args : undefined;
+}

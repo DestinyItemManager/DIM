@@ -599,7 +599,7 @@
     "RemoveStack": "Eliminar una copia de este mod",
     "Scaled": "Escalado",
     "SearchAMod": "Buscar un mod o descripción",
-    "SearchASetBonus": "Busca por nombre de la bonificación del conjunto, nombre de la ventaja o descripción",
+    "SearchASetBonus": "Busca por nombre de la bonificación del conjunto, nombre de la perk o descripción",
     "SearchAnExotic": "Busca un excepcional o descripción",
     "SelectArtifactOptions": "Personalizar artefacto",
     "SelectExotic": "Seleccionar excepcional",
@@ -878,8 +878,8 @@
       "ModPlacement": "Colocación de Mods",
       "StackableMod": "Apilable",
       "UnassignedMods": "Mods Sin Asignar",
-      "UnassignedModsDesc_one": "1 modificador no encajó debido a energía insuficiente o ranuras para modificadores. Las mejoras de energía para la armadura seleccionada no arreglarán este problema.",
-      "UnassignedModsDesc_other": "{{count}} modificadores no encajaron debido a energía insuficiente o ranuras para modificadores. Las mejoras de energía para la armadura seleccionada no arreglarán este problema.",
+      "UnassignedModsDesc_one": "1 mod no encajó debido a energía insuficiente o ranuras para mods. Las mejoras de energía para la armadura seleccionada no arreglarán este problema.",
+      "UnassignedModsDesc_other": "{{count}} mods no encajaron debido a energía insuficiente o ranuras para modificadores. Las mejoras de energía para la armadura seleccionada no arreglarán este problema.",
       "UnstackableMod": "No Apilable",
       "UpgradeCosts": "Costos de Mejoras",
       "UpgradeCostsDesc": "Algunas armaduras necesitan mejoras de capacidad de energía para encajar los mods solicitados. En total, estas mejoras cuestan:"
@@ -1459,7 +1459,7 @@
     "UnlockAll": "Desbloquear objetos"
   },
   "Triage": {
-    "AccountsForArtifice": "Esto prueba si una pieza de armadura Artificio pudiera ser mejor, si un modificador de estadística +3 fuera usado.",
+    "AccountsForArtifice": "Esto prueba si una pieza de armadura Artificio pudiera ser mejor, si un mod de estadística +3 fuera usado.",
     "BetterArmor": "Estrictamente Mejor Armadura",
     "BetterArtificeArmor": "Mejor Armadura Artificio",
     "BetterStatArmor": "Armadura de Mejores Estadísticas",

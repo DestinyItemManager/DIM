@@ -58,7 +58,7 @@ export default function ImportExport({
     <>
       <span>{t('Storage.ImportExport')}</span>
       <button type="button" className="dim-button" onClick={exportData}>
-        <AppIcon icon={downloadIcon} /> {t('Storage.Export')}
+        <AppIcon ariaHidden icon={downloadIcon} /> {t('Storage.Export')}
       </button>
       <FileUpload
         onDrop={importData}

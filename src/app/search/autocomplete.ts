@@ -1,10 +1,10 @@
 import { Search } from '@destinyitemmanager/dim-api-types';
-import { compact, filterMap, uniqBy } from 'app/utils/collections';
+import { compact, uniqBy } from 'app/utils/collections';
 import { chainComparator, compareBy, reverseComparator } from 'app/utils/comparators';
 import { ArmoryEntry, getArmorySuggestions } from './armory-search';
 import { filterDescriptionText } from './filter-description';
 import { canonicalFilterFormats } from './filter-types';
-import { lexer, makeCommentString, parseQuery, QueryLexerError } from './query-parser';
+import { FilterToken, lexer, makeCommentString, parseQuery } from './query-parser';
 import { FiltersMap, SearchConfig, Suggestion } from './search-config';
 import { normalizeQuotes, plainString } from './text-utils';
 
@@ -61,26 +61,6 @@ export type SearchItem =
 
 /** matches a keyword that's probably a math comparison, but not with a value on the RHS */
 const mathCheck = /[\d<>=]$/;
-
-/** if one of these has been typed, stop guessing which filter and just offer this filter's values */
-// TODO: Generate this from the search config
-const filterNames = [
-  'is',
-  'not',
-  'tag',
-  'notes',
-  'stat',
-  'stack',
-  'count',
-  'source',
-  'perk',
-  'perkname',
-  'mod',
-  'modname',
-  'name',
-  'description',
-  'dupe',
-];
 
 /**
  * Produce a memoized autocompleter function that takes search text plus a list of recent/saved searches
@@ -245,33 +225,44 @@ export function filterSortRecentSearches(query: string, recentSearches: Search[]
 const caretEndRegex = /[\s)]|$/;
 
 /**
- * Find the position of the last "incomplete" filter segment of the query before the caretIndex.
+ * Find the positions of the "incomplete" filter segments of the query before the caretIndex.
  *
  * For example, given the query (with the caret at |):
  * name:foo bar| baz
- * This should return { term: "bar", index: 9 }
+ * This should return [{ keyword: "name", args: "foo bar", startIndex: 0 }, { keyword: "keyword", args: "bar", startIndex: 9 }]
  *
- * @returns the start indexes of various points that could be incomplete filters
+ * @returns the filters at various points that could be incomplete filters
  */
-function findLastFilter(queryUpToCaret: string): number[] | null {
+function findTerms<I, FilterCtx, SuggestionsCtx>(
+  queryUpToCaret: string,
+  searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
+): Pick<FilterToken, 'startIndex' | 'keyword' | 'args'>[] {
   // Find the indexes where any incomplete filter starts. For example if the query is:
   // name:"foo" bar baz
   // then the open keywords are "bar baz" and "baz"
-  let incompleteFilterIndices: number[] = [];
+  let firstTokens: FilterToken[] = [];
+  // Whether the last filter takes freeform text, so the next bare word could be part of it
+  let extendable = false;
   try {
     // We can use the query lexer for this to scan through tokens in the query without parsing the whole AST.
-    for (const token of lexer(queryUpToCaret)) {
+    // allowIncomplete keeps unmatched quotes as a token, because that's *definitely* something to autocomplete!
+    for (const token of lexer(queryUpToCaret, { allowIncomplete: true })) {
       switch (token.type) {
         // We're trying to complete any filter. Maybe it's actually complete, which is OK because we just won't return a suggestion
         case 'filter': {
-          if (
-            // Ignore complete quoted tokens, they're definitively finished.
-            !token.quoted
-          ) {
-            incompleteFilterIndices.push(token.startIndex);
-          } else {
-            incompleteFilterIndices = [];
+          // Ignore complete quoted tokens, they're definitively finished.
+          if (token.quoted && !token.incomplete) {
+            firstTokens = [];
+            extendable = false;
+            break;
           }
+          const bareWord = token.keyword === 'keyword' && !token.quoted;
+          firstTokens = bareWord && extendable ? [...firstTokens, token] : [token];
+          extendable =
+            !token.quoted &&
+            canonicalFilterFormats(
+              searchConfig.filtersMap.kvFilters[token.keyword]?.format,
+            ).includes('freeform');
           break;
         }
         case 'and':
@@ -281,18 +272,26 @@ function findLastFilter(queryUpToCaret: string): number[] | null {
           break;
         default:
           // reset, we saw something that's definitely not part of a filter
-          incompleteFilterIndices = [];
+          firstTokens = [];
+          extendable = false;
           break;
       }
     }
-  } catch (e) {
-    // If the lexer failed because of unmatched quotes, that's *definitely* something to autocomplete!
-    if (e instanceof QueryLexerError) {
-      incompleteFilterIndices = [e.startIndex];
-    }
+  } catch {
+    return [];
+  }
+  // After a space, only a freeform term can still be in progress
+  if (!extendable && /\s$/.test(queryUpToCaret)) {
+    return [];
   }
 
-  return incompleteFilterIndices;
+  // A multi-word term's value is its first token's value plus the rest of the text
+  const normalized = normalizeQuotes(queryUpToCaret.toLowerCase());
+  return firstTokens.map((token) => ({
+    startIndex: token.startIndex,
+    keyword: token.keyword,
+    args: token.args + normalized.slice(token.startIndex + token.length),
+  }));
 }
 
 /**
@@ -302,7 +301,7 @@ function findLastFilter(queryUpToCaret: string): number[] | null {
 export function autocompleteTermSuggestions<I, FilterCtx, SuggestionsCtx>(
   query: string,
   caretIndex: number,
-  filterComplete: (term: string) => string[],
+  filterComplete: (term: Pick<FilterToken, 'keyword' | 'args'>) => string[],
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ): SearchItem[] {
   if (!query) {
@@ -313,15 +312,10 @@ export function autocompleteTermSuggestions<I, FilterCtx, SuggestionsCtx>(
   caretIndex = (caretEndRegex.exec(query.slice(caretIndex))?.index || 0) + caretIndex;
 
   const queryUpToCaret = query.slice(0, caretIndex);
-  const lastFilters = findLastFilter(queryUpToCaret);
-  if (!lastFilters) {
-    return [];
-  }
-
   // Find the first index that gives us suggestions and return those suggestions
-  for (const index of lastFilters) {
+  for (const term of findTerms(queryUpToCaret, searchConfig)) {
+    const index = term.startIndex;
     const base = query.slice(0, index);
-    const term = queryUpToCaret.substring(index);
     const candidates = filterComplete(term);
 
     // new query is existing query minus match plus suggestion
@@ -363,100 +357,145 @@ function findFilter<I, FilterCtx, SuggestionsCtx>(
 }
 
 /**
+ * Lexed suggestions, by text. Lexing every suggestion up front is slow, and the
+ * suggestions barely change when the search config is rebuilt, so each is lexed
+ * only when first needed.
+ */
+const lexedSuggestions = new Map<string, Pick<FilterToken, 'keyword' | 'args'>>();
+
+/** Lex a suggestion like `name:"arctic haze"` into its filter name and value */
+function lexSuggestion(text: string): Pick<FilterToken, 'keyword' | 'args'> {
+  let lexed = lexedSuggestions.get(text);
+  if (!lexed) {
+    lexed = { keyword: 'keyword', args: text };
+    try {
+      const token = lexer(text, { allowIncomplete: true }).next().value;
+      if (token?.type === 'filter') {
+        lexed = { keyword: token.keyword, args: token.args };
+      }
+    } catch {
+      // Not a valid filter, just match it as text
+    }
+    lexedSuggestions.set(text, lexed);
+  }
+  return lexed;
+}
+
+/** Don't match `is:b` in the middle of `is:craftable`, but do match `is:gun` in `is:shotgun`. */
+const minMidValueMatchLength = 3;
+
+/**
+ * A suggestion that matched what the user typed, plus where it matched. The
+ * suggestion is what we offer; the rest is only used to sort candidates.
+ */
+interface Candidate {
+  suggestion: Suggestion;
+  /**
+   * Whether the typed text matched at a term start or segment start, e.g.
+   * "arm" in "is:armor" rather than in "is:sidearm". These sort first.
+   */
+  matchedStart: boolean;
+  /**
+   * Characters left to type after the match. For is/not, fewer sorts first, so
+   * "is:armor" comes before "is:armormod".
+   */
+  remaining: number;
+}
+
+/**
  * This builds a filter-complete function that uses the given search config's keywords to
  * offer autocomplete suggestions for a partially typed term.
  */
 export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
   searchConfig: SearchConfig<I, FilterCtx, SuggestionsCtx>,
 ) {
-  // these filters might include quotes, so we search for two text segments to ignore quotes & colon
-  // i.e. `name:test` can find `name:"test item"`
-  const freeformTerms: string[] = [];
   const multiqueryTermsLookup: NodeJS.Dict<string[]> = {};
   for (const filter of Object.values(searchConfig.filtersMap.kvFilters)) {
-    const formats = canonicalFilterFormats(filter.format);
-    if (formats.includes('freeform')) {
-      for (const k of filter.keywords) {
-        freeformTerms.push(`${k}:`);
-      }
-    }
-    if (formats.includes('multiquery')) {
+    if (canonicalFilterFormats(filter.format).includes('multiquery')) {
       for (const k of filter.keywords) {
         (multiqueryTermsLookup[k] ??= []).push(...(filter.suggestions ?? []));
       }
     }
   }
-
   // TODO: also search filter descriptions
-  return (typed: string): string[] => {
-    if (!typed) {
+  return (typedTerm: Pick<FilterToken, 'keyword' | 'args'>): string[] => {
+    const term = { ...typedTerm, args: plainString(typedTerm.args, searchConfig.language) };
+    const bareWord = term.keyword === 'keyword';
+    const typedPlain = bareWord ? term.args : `${term.keyword}:${term.args}`;
+    if (!typedPlain) {
       return [];
     }
-    const typedToLower = typed.toLowerCase();
-    let typedPlain = plainString(typedToLower, searchConfig.language);
-    const typedSegments = typedPlain.split(':');
-    const possibleKeyword = typedSegments[0];
 
     // because we are fighting against other elements for space in the suggestion dropdown,
     // we will entirely skip "not" and "<" and ">" and "<=" and ">=" suggestions,
     // unless the user seems to explicity be working toward them
     const hasNotModifier = typedPlain.startsWith('not');
     const includesAdvancedMath =
-      typedPlain.endsWith(':') || typedPlain.endsWith('<') || typedPlain.endsWith('<');
+      typedPlain.endsWith(':') || typedPlain.endsWith('<') || typedPlain.endsWith('>');
     const filterLowPrioritySuggestions = (s: Suggestion) =>
       (hasNotModifier || !s.plainText.startsWith('not:')) &&
       (includesAdvancedMath || !/[<>]=?$/.test(s.plainText));
 
-    let mustStartWith = '';
-    if (freeformTerms.some((t) => typedPlain.startsWith(t))) {
-      mustStartWith = typedSegments.shift()!;
-      typedPlain = typedSegments.join(':');
-      const openingQuote = normalizeQuotes(typedPlain.charAt(0));
-      if (openingQuote === '"' || openingQuote === "'") {
-        typedPlain = typedPlain.slice(1);
+    const candidates: Candidate[] = [];
+    for (const suggestion of searchConfig.suggestions) {
+      if (!filterLowPrioritySuggestions(suggestion)) {
+        continue;
+      }
+      // for most searches (non-string-based), if there's already a colon typed,
+      // we are on a path through known terms, not wildly guessing, so we only match
+      // from beginning of the typed string, instead of middle snippets from suggestions.
+
+      // this way, "stat:" matches "stat:" but not "basestat:"
+      // and "stat" matches "stat:" and "basestat:"
+      let haystack = suggestion.plainText;
+      if (!bareWord) {
+        // Checking the prefix first means we only lex this filter's suggestions
+        if (!haystack.startsWith(`${term.keyword}:`)) {
+          continue;
+        }
+        // these filters might include quotes, so we lex them into two text segments to ignore quotes & colon
+        // i.e. `name:test` can find `name:"test item"`
+        haystack = lexSuggestion(haystack).args;
+      }
+      const index = haystack.indexOf(term.args);
+      if (index === 0 || (index > 0 && (bareWord || term.args.length >= minMidValueMatchLength))) {
+        candidates.push({
+          suggestion,
+          matchedStart: index === 0 || (bareWord && index === haystack.indexOf(':') + 1),
+          remaining: haystack.length - index - term.args.length,
+        });
       }
     }
 
-    // for most searches (non-string-based), if there's already a colon typed,
-    // we are on a path through known terms, not wildly guessing, so we only match
-    // from beginning of the typed string, instead of middle snippets from suggestions.
-
-    // this way, "stat:" matches "stat:" but not "basestat:"
-    // and "stat" matches "stat:" and "basestat:"
-    const matchType = !mustStartWith && typedPlain.includes(':') ? 'startsWith' : 'includes';
-
-    let suggestions = searchConfig.suggestions
-      .filter(
-        (word) => word.plainText.startsWith(mustStartWith) && word.plainText[matchType](typedPlain),
-      )
-      .filter(filterLowPrioritySuggestions);
-
     // TODO: sort this first?? it depends on term in one place
 
-    if (multiqueryTermsLookup[possibleKeyword] && filterNames.includes(possibleKeyword)) {
+    const multiqueryTerms = multiqueryTermsLookup[term.keyword];
+    if (multiqueryTerms) {
       // For multiquery filters, if the user has typed a + (or hasn't typed
       // anything) they're looking to add another query term, so offer to append
       // one.
-      const existingTerms = new Set(
-        (typedSegments[1] || '')
-          .split('+')
-          .filter((t) => multiqueryTermsLookup[possibleKeyword]!.includes(t)),
-      );
-      const stem = `${typedSegments[0]}:${[...existingTerms].join('+')}${existingTerms.size ? '+' : ''}`;
-      suggestions.push(
-        ...filterMap(multiqueryTermsLookup[possibleKeyword], (t) => {
-          if (!existingTerms.has(t)) {
-            const newTerm = stem + t;
-            return {
-              rawText: newTerm,
-              plainText: newTerm,
-            };
-          }
-        }),
-      );
+      const segments = term.args.split('+');
+      let typing = segments.pop()!;
+      const existingTerms = segments.filter((t) => multiqueryTerms.includes(t));
+      if (multiqueryTerms.includes(typing)) {
+        existingTerms.push(typing);
+        typing = '';
+      }
+      const stem = `${term.keyword}:${existingTerms.map((t) => `${t}+`).join('')}`;
+      for (const t of multiqueryTerms) {
+        const index = t.indexOf(typing);
+        if (!existingTerms.includes(t) && index !== -1) {
+          const newTerm = stem + t;
+          candidates.push({
+            suggestion: { rawText: newTerm, plainText: newTerm },
+            matchedStart: index === 0,
+            remaining: t.length - index - typing.length,
+          });
+        }
+      }
     }
 
-    suggestions = suggestions.sort(
+    candidates.sort(
       chainComparator(
         // ---------------
         // assumptions based on user behavior. beyond the "contains" filter above, considerations like
@@ -468,11 +507,10 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
         // 'arm' -> 'is:armor' before 'is:sidearm'
         // but only for top level stuff (we want examples like 'basestat:' before 'stat:rpm:')
         compareBy(
-          (word) =>
-            colonCount(word.plainText) > 1
+          ({ suggestion, matchedStart }) =>
+            colonCount(suggestion.plainText) > 1
               ? 1 // last if it's a big one like 'stat:rpm:'
-              : word.plainText.startsWith(typedPlain) ||
-                  word.plainText.indexOf(typedPlain) === word.plainText.indexOf(':') + 1
+              : matchedStart
                 ? -1 // first if it's a term start or segment start
                 : 0, // mid otherwise
         ),
@@ -483,52 +521,44 @@ export function makeFilterComplete<I, FilterCtx, SuggestionsCtx>(
         // ---------------
 
         // tags are UGC and therefore important
-        compareBy((word) => !word.plainText.startsWith('tag:')),
+        compareBy(({ suggestion }) => !suggestion.plainText.startsWith('tag:')),
 
         // push "not" and "<=" and ">=" to the bottom if they are present
         // we discourage "not", and "<=" and ">=" are highly discoverable from "<" and ">"
         compareBy(
-          (word) =>
-            word.plainText.startsWith('not:') ||
-            word.plainText.includes(':<=') ||
-            word.plainText.includes(':>='),
+          ({ suggestion: { plainText } }) =>
+            plainText.startsWith('not:') || plainText.includes(':<=') || plainText.includes(':>='),
         ),
 
         // sort more-basic incomplete terms (fewer colons) to the front
         // i.e. suggest "stat:" before "stat:magazine:"
-        compareBy((word) => (word.plainText.startsWith('is:') ? 0 : colonCount(word.plainText))),
+        compareBy(({ suggestion: { plainText } }) =>
+          plainText.startsWith('is:') ? 0 : colonCount(plainText),
+        ),
 
         // for is/not, prioritize words with less left to type,
         // so "is:armor" comes before "is:armormod".
         // but only is/not, not other list-based suggestions,
         // otherwise it prioritizes "dawn" over "redwar" after you type "season:"
         // which i am not into.
-        compareBy((word) => {
-          if (word.plainText.startsWith('not:') || word.plainText.startsWith('is:')) {
-            return word.plainText.length - (typedPlain.length + word.plainText.indexOf(typedPlain));
-          } else {
-            return 0;
-          }
-        }),
+        compareBy(({ suggestion: { plainText }, remaining }) =>
+          plainText.startsWith('not:') || plainText.startsWith('is:') ? remaining : 0,
+        ),
 
         // sort incomplete terms (ending with ':') to the front
-        compareBy((word) => !word.plainText.endsWith(':')),
+        compareBy(({ suggestion }) => !suggestion.plainText.endsWith(':')),
 
         // (within the math operators that weren't shoved to the far bottom,)
         // push math operators to the front for things like "masterwork:"
-        compareBy((word) => !mathCheck.test(word.plainText)),
+        compareBy(({ suggestion }) => !mathCheck.test(suggestion.plainText)),
       ),
     );
-    if (suggestions.length) {
-      // we will always add in (later) a suggestion of "what you've already typed so far"
-      // so prevent "what's been typed" from appearing in the returned suggestions from this function
-      const deDuped = new Set(suggestions.map((suggestion) => suggestion.rawText));
-      deDuped.delete(typed);
-      deDuped.delete(typedToLower);
-      deDuped.delete(typedPlain);
-      return [...deDuped];
-    }
-    return [];
+
+    // we will always add in (later) a suggestion of "what you've already typed so far"
+    // so prevent "what's been typed" from appearing in the returned suggestions from this function
+    const deDuped = new Set(candidates.map(({ suggestion }) => suggestion.rawText));
+    deDuped.delete(typedPlain);
+    return [...deDuped];
   };
 }
 

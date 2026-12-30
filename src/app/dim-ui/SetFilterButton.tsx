@@ -14,7 +14,7 @@ export function SetFilterButton({ filter }: { filter: string }) {
       title={filter}
       className={styles.setFilterButton}
     >
-      <AppIcon icon={searchIcon} />
+      <AppIcon ariaHidden icon={searchIcon} />
     </a>
   );
 }

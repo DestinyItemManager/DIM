@@ -19,7 +19,7 @@ function MenuItem({ item, forClass }: { item: DropDownItem; forClass?: DestinyCl
   return (
     <div key={item.id} className={`check-button ${styles.checkButton}`} onClick={item.onItemSelect}>
       {item.checked !== undefined && (
-        <AppIcon icon={item.checked ? enabledIcon : unselectedCheckIcon} />
+        <AppIcon ariaHidden icon={item.checked ? enabledIcon : unselectedCheckIcon} />
       )}
       <label>
         {item.dropdownLabel ?? item.dropdownLabel}
@@ -59,8 +59,9 @@ function DropDown({
         className={`dim-button ${styles.button}`}
         disabled={buttonDisabled}
         onClick={() => setDropdownOpen(!dropdownOpen)}
+        aria-expanded={dropdownOpen}
       >
-        {buttonText} <AppIcon icon={expandDownIcon} />
+        {buttonText} <AppIcon ariaHidden icon={expandDownIcon} />
       </button>
       <div className={clsx(styles.menu, { [styles.right]: right })}>
         {dropdownOpen &&

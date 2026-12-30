@@ -20,6 +20,7 @@ export function emptySet<T>(): Set<T> {
 }
 
 const EMPTY_MAP = Object.freeze(new Map());
+/** @public */
 export function emptyMap<K, V>(): Map<K, V> {
   return EMPTY_MAP as Map<K, V>;
 }

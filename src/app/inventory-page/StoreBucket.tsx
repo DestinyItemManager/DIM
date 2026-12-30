@@ -128,7 +128,7 @@ const StoreBucketInner = memo(function StoreBucketInner({
                 store: storeName,
               })}
             >
-              <AppIcon icon={addIcon} />
+              <AppIcon ariaHidden icon={addIcon} />
             </a>
           )}
         </StoreBucketDropTarget>
@@ -240,7 +240,11 @@ const VaultBucketDividedByClass = memo(function SingleCharacterVaultBucket({
     >
       {classTypeOrder.map((classType) => (
         <div className={styles.vaultGroup} key={classType}>
-          <ClassIcon classType={classType} className={styles.armorClassIcon} />
+          <ClassIcon
+            title={itemsByClass.get(classType)![0].classTypeNameLocalized}
+            classType={classType}
+            className={styles.armorClassIcon}
+          />
           {sortItems(itemsByClass.get(classType)!).map((item) => (
             <StoreInventoryItem key={item.index} item={item} />
           ))}

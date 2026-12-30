@@ -52,6 +52,9 @@ function CraftedDataMedallion({ item }: { item: DimItem }) {
 
   return (
     <PressTip
+      label={
+        item.crafted === 'enhanced' ? t('MovePopup.EnhancedWeapon') : t('MovePopup.ShapedWeapon')
+      }
       tooltip={
         <>
           {shapedDateObjective && (
@@ -72,6 +75,7 @@ function CraftedDataMedallion({ item }: { item: DimItem }) {
       }
     >
       <AppIcon
+        ariaHidden
         className={styles.patternIcon}
         icon={item.crafted === 'enhanced' ? enhancedIcon : shapedIcon}
       />

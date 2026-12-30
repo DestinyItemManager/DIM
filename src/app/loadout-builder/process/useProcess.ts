@@ -213,7 +213,7 @@ export function useProcess({
 /**
  * Compute information about the mods LO could automatically assign.
  */
-export function useAutoMods(storeId: string) {
+function useAutoMods(storeId: string) {
   const defs = useD2Definitions()!;
   const unlockedPlugs = useSelector(unlockedPlugSetItemsSelector(storeId));
   return useMemo(() => getAutoMods(defs, unlockedPlugs), [defs, unlockedPlugs]);

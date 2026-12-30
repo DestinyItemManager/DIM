@@ -221,3 +221,14 @@ $fa-secondary-opacity: 0.4 !default;
     transform: rotate(360deg);
   }
 }
+
+// Custom SVG icons. :where keeps the specificity at zero so that any other class
+// can override these.
+/* stylelint-disable-next-line selector-class-pattern */
+:where(.svg-inline--fa) {
+  display: inline-block;
+  box-sizing: content-box;
+  height: 1em;
+  overflow: visible;
+  vertical-align: -0.125em;
+}

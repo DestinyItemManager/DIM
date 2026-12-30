@@ -65,6 +65,8 @@ export const shell: Reducer<ShellState, ShellAction> = (
             searchQueryVersion: updateVersion
               ? state.searchQueryVersion + 1
               : state.searchQueryVersion,
+            // On mobile, starting a new search automatically opens the results
+            // sheet. Clearing the query always closes it.
             searchResultsOpen:
               (query && state.searchResultsOpen) ||
               Boolean(state.isPhonePortrait && !state.searchQuery && query),
@@ -75,14 +77,19 @@ export const shell: Reducer<ShellState, ShellAction> = (
     case getType(actions.toggleSearchQueryComponent): {
       const existingQuery = state.searchQuery;
       const queryComponent = action.payload.trim();
-      const newQuery = existingQuery.includes(queryComponent)
-        ? existingQuery.replace(queryComponent, '')
-        : `${existingQuery} ${queryComponent}`;
+      const newQuery = (
+        existingQuery.includes(queryComponent)
+          ? existingQuery.replace(queryComponent, '')
+          : `${existingQuery} ${queryComponent}`
+      )
+        .replace(/\s+/, ' ')
+        .trim();
 
       return {
         ...state,
-        searchQuery: newQuery.replace(/\s+/, ' ').trim(),
+        searchQuery: newQuery,
         searchQueryVersion: state.searchQueryVersion + 1,
+        searchResultsOpen: Boolean(newQuery && state.searchResultsOpen),
       };
     }
 

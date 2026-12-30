@@ -59,7 +59,7 @@ const D1_FILTERED_NODE_HASHES = [
 
 /** Stat names are not localized in CSV. We use a map to preserve order. */
 export const csvStatNamesForDestinyVersion = (destinyVersion: DestinyVersion) =>
-  new Map<StatHashes | typeof TOTAL_STAT_HASH, string>([
+  new Map<StatHashes | D1_StatHashes | typeof TOTAL_STAT_HASH, string>([
     [StatHashes.RecoilDirection, 'Recoil'],
     [StatHashes.AimAssistance, 'AA'],
     [StatHashes.Impact, 'Impact'],
@@ -81,6 +81,7 @@ export const csvStatNamesForDestinyVersion = (destinyVersion: DestinyVersion) =>
     [StatHashes.GuardResistance, 'Guard Resistance'],
     [StatHashes.GuardEndurance, 'Guard Endurance'],
     [StatHashes.SwingSpeed, 'Swing Speed'],
+    [D1_StatHashes.Efficiency, 'Efficiency'],
     [StatHashes.ShieldDuration, 'Shield Duration'],
     [StatHashes.AirborneEffectiveness, 'Airborne Effectiveness'],
     [StatHashes.AmmoGeneration, 'Ammo Generation'],
@@ -172,6 +173,7 @@ export function generateCSVExportData(
     'masterworkStat',
     'masterworkTier',
     'location',
+    'percentComplete', // D1 only
     'locked',
     'Equipped',
     'featured',
@@ -179,6 +181,8 @@ export function generateCSVExportData(
     'year',
     'season',
     'event',
+    'quality', // D1 only
+    ...[...statNames.keys()].map((statHash) => `quality_${statHash}`), // D1 only
     ...[...statNames.keys()].map((statHash) => `stat${statHash}`),
     ...[...statNames.keys()].map((statHash) => `base${statHash}`),
     'crafted',

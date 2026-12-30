@@ -140,19 +140,13 @@ function VendorItemPlug({ item, storeId }: { item: DimItem; storeId: string }) {
   const replacer = useDynamicStringReplacer(item.owner);
   const vendorDef = defs.Vendor.get(item.vendor!.vendorHash);
   const showVendor = use(SingleVendorSheetContext)!;
+  const vendorName = replacer(vendorDef?.displayProperties?.name) || '--';
+  const message = `${t('Compare.IsVendorItem', { vendorName })} ${t('LoadoutBuilder.ExcludeVendors')}`;
   return (
-    <PressTip
-      elementType="span"
-      tooltip={() => {
-        const vendorName = replacer(vendorDef?.displayProperties?.name) || '--';
-        return (
-          <>
-            {t('Compare.IsVendorItem', { vendorName })} {t('LoadoutBuilder.ExcludeVendors')}
-          </>
-        );
-      }}
-    >
-      <div
+    <PressTip elementType="span" tooltip={message}>
+      <button
+        type="button"
+        aria-label={message}
         className={clsx('item', styles.vendorItem)}
         onClick={() =>
           showVendor?.({
@@ -161,8 +155,8 @@ function VendorItemPlug({ item, storeId }: { item: DimItem; storeId: string }) {
           })
         }
       >
-        <AppIcon icon={shoppingCart} />
-      </div>
+        <AppIcon ariaHidden icon={shoppingCart} />
+      </button>
     </PressTip>
   );
 }

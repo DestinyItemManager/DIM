@@ -1,5 +1,6 @@
 // This is a private copy of idb-keyval since https://github.com/jakearchibald/idb-keyval/pull/65 and https://github.com/jakearchibald/idb-keyval/pull/50 won't be merged
 
+/** @public */
 export class Store {
   private readonly _dbName: string;
   private readonly _storeName: string;
@@ -102,6 +103,7 @@ export function del(key: IDBValidKey, store = getDefaultStore()): Promise<void> 
   });
 }
 
+/** @public */
 export function clear(store = getDefaultStore()): Promise<void> {
   return store._withIDBStore('readwrite', (store) => {
     store.clear();
@@ -126,6 +128,7 @@ export function keys(store = getDefaultStore()): Promise<IDBValidKey[]> {
     .then(() => keys);
 }
 
+/** @public */
 export function close(store = getDefaultStore()): Promise<void> {
   return store._close();
 }

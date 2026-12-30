@@ -5,16 +5,17 @@ import * as styles from './Buttons.m.scss';
 interface AddButtonProps {
   /** An additional className to be passed to the component. */
   className?: string;
+  title: string;
   onClick: () => void;
 }
 
 /**
  * A button with a plus icon that is intended to sit next to items/mods.
  */
-export function AddButton({ className, onClick }: AddButtonProps) {
+export function AddButton({ className, title, onClick }: AddButtonProps) {
   return (
-    <a className={clsx(styles.add, className)} onClick={onClick}>
-      <AppIcon icon={addIcon} />
+    <a className={clsx(styles.add, className)} onClick={onClick} title={title}>
+      <AppIcon ariaHidden icon={addIcon} />
     </a>
   );
 }

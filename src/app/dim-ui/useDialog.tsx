@@ -5,6 +5,11 @@ import clsx from 'clsx';
 import { useCallback, useImperativeHandle, useRef, useState } from 'react';
 import ClickOutsideRoot from './ClickOutsideRoot';
 
+/**
+ * The promise from showDialog rejects with this when the dialog is canceled or
+ * replaced by another one, so callers can tell that apart from other errors.
+ * @public
+ */
 export class DialogError extends Error {
   constructor(reason: string) {
     super(reason);

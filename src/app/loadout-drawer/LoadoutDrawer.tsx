@@ -188,7 +188,7 @@ export default function LoadoutDrawer({
       <div className={styles.headerDetails}>
         {fromExternal && (
           <div className={styles.classType}>
-            <ClassIcon classType={loadout.classType} />
+            <ClassIcon ariaHidden classType={loadout.classType} />
             {t('Loadouts.ClassType', { className: store.className, context: store.genderName })}
           </div>
         )}
@@ -237,19 +237,19 @@ export default function LoadoutDrawer({
       >
         {$featureFlags.warnNoSync && !apiPermissionGranted && (
           <p>
-            <AlertIcon /> {t('Storage.DimSyncNotEnabled')}
+            <AlertIcon ariaHidden /> {t('Storage.DimSyncNotEnabled')}
           </p>
         )}
         <LoadoutEdit store={store} loadout={loadout} setLoadout={setLoadout} />
         <div className={styles.inputGroup}>
           <button type="button" className="dim-button" onClick={handleFillLoadoutFromEquipped}>
-            <AppIcon icon={addIcon} /> {t('Loadouts.FillFromEquipped')}
+            <AppIcon ariaHidden icon={addIcon} /> {t('Loadouts.FillFromEquipped')}
           </button>
           <button type="button" className="dim-button" onClick={handleFillLoadoutFromUnequipped}>
-            <AppIcon icon={addIcon} /> {t('Loadouts.FillFromInventory')}
+            <AppIcon ariaHidden icon={addIcon} /> {t('Loadouts.FillFromInventory')}
           </button>
           <button type="button" className="dim-button" onClick={handleRandomizeLoadout}>
-            <AppIcon icon={faRandom} />{' '}
+            <AppIcon ariaHidden icon={faRandom} />{' '}
             {searchFilter === stubTrue
               ? t('Loadouts.RandomizeButton')
               : t('Loadouts.RandomizeSearch')}

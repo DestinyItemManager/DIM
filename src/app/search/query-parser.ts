@@ -307,19 +307,30 @@ function isSameOp<T extends 'and' | 'or'>(binOp: T, op: QueryAST): op is AndOp |
 
 // Lexer token types
 type NoArgTokenType = '(' | ')' | 'not' | 'or' | 'and' | 'implicit_and';
-export type Token = { startIndex: number; length: number; quoted?: boolean } & (
+export type Token = {
+  startIndex: number;
+  length: number;
+  quoted?: boolean;
+  /** With `allowIncomplete`, the token was cut off by the end of the input */
+  incomplete?: boolean;
+} & (
   | { type: NoArgTokenType }
   | { type: 'filter'; keyword: string; args: string }
   | { type: 'comment'; content: string }
 );
 
+/** A filter token. Bare words (and quoted strings) have the keyword `keyword`. */
+export type FilterToken = Extract<Token, { type: 'filter' }>;
+
 // Parens: `(` can be followed by whitespace, while `)` can be preceded by it
 const parens = /(\(\s*|\s*\))/y;
 // A `-` followed by any amount of whitespace is the same as "not"
 const negation = /-\s*/y;
-// `not`, `or`, and `and` keywords. or and not can be preceded by whitespace, and any of them can be followed by whitespace.
+// `not`, `or`, and `and` keywords. or and and must be preceded by whitespace, and any of them can be followed by whitespace.
 // `not` can't be preceded by whitespace because that whitespace is an implicit `and`.
-const booleanKeywords = /(not|\s+or|\s+and)\s+/y;
+// `or` and `and` are also operators at the end of the query or of a group, so that a missing right-hand side
+// is an error rather than a search for the word "or".
+const booleanKeywords = /(not\s+|\s+(?:or|and)(?:\s+|(?=\)|$)))/y;
 // Filter names like is:, stat:, etc
 const filterName = /[a-z]+:/y;
 // Arguments to filters are pretty unconstrained
@@ -333,6 +344,7 @@ export function makeCommentString(text: string) {
   return `/* ${text} */`;
 }
 
+/** @public */
 export class QueryLexerError extends Error {
   // The index and length of the range within the query string where the error occurred
   startIndex: number;
@@ -346,7 +358,10 @@ export class QueryLexerError extends Error {
   }
 }
 
-/** A special version of QueryLexerError for when quotes aren't closed. */
+/**
+ * A special version of QueryLexerError for when quotes aren't closed.
+ * @public
+ */
 export class QueryLexerOpenQuotesError extends QueryLexerError {
   constructor(message: string, startIndex: number, length: number) {
     super(message, startIndex, length);
@@ -360,8 +375,14 @@ export class QueryLexerOpenQuotesError extends QueryLexerError {
  *
  * Example: "is:blue -is:maxpower" turns into:
  * ["filter", "is", "blue"], ["implicit_and"], ["not"], ["filter", "is", "maxpower"]
+ *
+ * With `allowIncomplete`, a filter still being typed at the end of the input
+ * (`name:"arctic ha`, `memento:`) is yielded as `incomplete` instead of throwing.
  */
-export function* lexer(query: string): Generator<Token> {
+export function* lexer(
+  query: string,
+  { allowIncomplete = false }: { allowIncomplete?: boolean } = {},
+): Generator<Token, void, undefined> {
   query = query.toLowerCase();
   query = normalizeQuotes(query);
 
@@ -401,6 +422,8 @@ export function* lexer(query: string): Generator<Token> {
     return undefined;
   };
 
+  let unterminated = false;
+
   /**
    * Consume and return the contents of a quoted string.
    */
@@ -437,6 +460,10 @@ export function* lexer(query: string): Generator<Token> {
       }
     }
 
+    if (allowIncomplete) {
+      unterminated = true;
+      return str;
+    }
     throw new QueryLexerOpenQuotesError(
       `Unterminated quotes: |${query.slice(initial)}| ${initial}`,
       initial,
@@ -461,6 +488,7 @@ export function* lexer(query: string): Generator<Token> {
         keyword: 'keyword',
         args: quotedString,
         quoted: true,
+        incomplete: unterminated || undefined,
       };
     } else if (extract(negation) !== undefined) {
       // minus sign is the same as "not"
@@ -497,6 +525,9 @@ export function* lexer(query: string): Generator<Token> {
         }
       } else if ((match = extract(filterArgs)) !== undefined) {
         args = match;
+      } else if (allowIncomplete && i === query.length) {
+        args = '';
+        unterminated = true;
       } else {
         throw new QueryLexerError(
           `missing keyword arguments for ${keyword}`,
@@ -512,6 +543,7 @@ export function* lexer(query: string): Generator<Token> {
         keyword,
         args,
         quoted,
+        incomplete: unterminated || undefined,
       };
     } else if ((match = extract(bareWords)) !== undefined) {
       // bare words that aren't keywords are effectively "keyword" type filters

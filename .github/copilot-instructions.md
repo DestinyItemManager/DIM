@@ -1,27 +1,9 @@
-# General DIM Code Style
+# DIM instructions
 
-Always follow the [Contributing Guide](../docs/CONTRIBUTING.md).
+All of DIM's instructions for coding agents, including code style, testing and the changelog, are in [AGENTS.md](../AGENTS.md). Follow them. The key style rules are repeated here for code review:
 
-## JS
-
-- Pure JavaScript files should be named in lowercase kebab-case, with a .ts extension. These should not use a default export.
-- Files with JSX should be named in PascalCase with a .tsx extension. In general we should have a separate file for each component. The component should be that module's default export, and the file should have the same name as the component.
-- Prefer using "function" to declare functions over const arrow functions.
-
-## CSS
-
-- All CSS should be put in CSS modules. The CSS module file should have the same name as the file it is used from but with the extension .m.scss. The classes from the module should be imported as `styles` and referenced in JSX.
-- Do not use inline styles.
-- Do not use string classNames, only use CSS modules.
-- Use the clsx helper to combine classNames or conditionally include classes.
-
-## Tests
-
-- For unit tests, prefer defining a table of inputs and expected outputs, and then looping through that to create tests. This is also called "table-style testing".
-- Run `pnpm test -- -u` to update snapshots. This is especially necessary when adding new search terms.
-- Run `pnpm build:beta` to make sure the code builds.
-- Run `pnpm test` to run all tests.
-
-## Localization
-
-- Only ever add strings to `config/i18n.json`. Then run `pnpm i18n` and commit the updated `src/locale/en.json` file.
+- Plain `.ts` files are named in kebab-case and have no default export. Components go one per PascalCase `.tsx` file, as its default export.
+- Declare functions with `function` rather than `const` arrow functions.
+- Style components with CSS modules (`Component.m.scss`, imported as `styles`). No inline styles or string class names. Combine classes with `clsx`.
+- Show users text only through `t()`. Add strings to `config/i18n.json` only, then run `pnpm i18n`.
+- Never edit `docs/CHANGELOG.md` directly. Changelog entries are `Changelog: ...` lines in the PR description.

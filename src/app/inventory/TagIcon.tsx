@@ -1,6 +1,6 @@
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { t } from 'app/i18next-t';
 import { AppIcon } from 'app/shell/icons';
+import { IconDefinition } from 'app/shell/icons/custom/utils';
 import { itemTagList, tagConfig, TagValue } from './dim-item-info';
 
 const tagIcons: { [tag: string]: string | IconDefinition | undefined } = {};

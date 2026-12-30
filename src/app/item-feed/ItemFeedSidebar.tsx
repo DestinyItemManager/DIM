@@ -23,8 +23,14 @@ export default function ItemFeedSidebar() {
 
   return (
     <div className={clsx(styles.trayContainer, { [styles.expanded]: expanded })}>
-      <button className={styles.trayButton} type="button" onClick={handleToggle}>
-        {t('ItemFeed.Description')} <AppIcon icon={expanded ? collapseIcon : faCaretUp} />
+      <button
+        className={styles.trayButton}
+        type="button"
+        onClick={handleToggle}
+        aria-expanded={expanded}
+      >
+        {t('ItemFeed.Description')}{' '}
+        <AppIcon ariaHidden icon={expanded ? collapseIcon : faCaretUp} />
       </button>
       {expanded && (
         <div className={styles.sideTray}>

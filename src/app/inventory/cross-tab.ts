@@ -2,8 +2,7 @@ import { infoLog } from 'app/utils/log';
 import { BucketHashes } from 'data/d2/generated-enums';
 import { useEffect } from 'react';
 
-export const crossTabChannel =
-  'BroadcastChannel' in globalThis ? new BroadcastChannel('dim') : undefined;
+const crossTabChannel = 'BroadcastChannel' in globalThis ? new BroadcastChannel('dim') : undefined;
 
 export interface StoreUpdatedMessage {
   type: 'stores-updated';

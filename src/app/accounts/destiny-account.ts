@@ -1,8 +1,8 @@
 import { DestinyVersion } from '@destinyitemmanager/dim-api-types';
-import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { D1Character } from 'app/destiny1/d1-manifest-types';
 import { t } from 'app/i18next-t';
 import { epicIcon, faPlayStation, faSteam, faXbox } from 'app/shell/icons';
+import { IconDefinition } from 'app/shell/icons/custom/utils';
 import { ThunkResult } from 'app/store/types';
 import { compact } from 'app/utils/collections';
 import { DimError } from 'app/utils/dim-error';

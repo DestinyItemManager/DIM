@@ -151,7 +151,11 @@ export default function Select<T>({
         {children ?? (
           <>
             {selectedItem.content}{' '}
-            <AppIcon icon={isOpen ? expandUpIcon : expandDownIcon} className={styles.arrow} />
+            <AppIcon
+              ariaHidden
+              icon={isOpen ? expandUpIcon : expandDownIcon}
+              className={styles.arrow}
+            />
           </>
         )}
       </button>

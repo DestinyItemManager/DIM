@@ -79,39 +79,6 @@ async function fetchAssociatedPRsFromGraphQL(owner, repo, sha, token) {
   return commit.associatedPullRequests.edges.map((edge) => edge.node).filter((pr) => pr.merged); // Only return merged PRs
 }
 
-function extractChangelogEntries(commits) {
-  const entries = [];
-
-  if (!Array.isArray(commits)) {
-    console.error('Commits is not an array:', typeof commits);
-    return entries;
-  }
-
-  for (const commit of commits) {
-    if (!commit || typeof commit.commit?.message !== 'string') {
-      console.error('Invalid commit object:', commit);
-      continue;
-    }
-
-    // Use the full commit message from the API response
-    const message = commit.commit.message;
-    const lines = message.split('\n');
-
-    for (const line of lines) {
-      const trimmedLine = line.trim();
-      if (trimmedLine.toLowerCase().startsWith('changelog:')) {
-        // Extract text after "Changelog:" and trim whitespace
-        const changelogText = trimmedLine.substring(10).trim();
-        if (changelogText) {
-          entries.push(changelogText);
-        }
-      }
-    }
-  }
-
-  return entries;
-}
-
 function extractChangelogEntriesFromText(text, source = 'unknown') {
   const entries = [];
 
@@ -127,7 +94,8 @@ function extractChangelogEntriesFromText(text, source = 'unknown') {
     if (trimmedLine.toLowerCase().startsWith('changelog:')) {
       // Extract text after "Changelog:" and trim whitespace
       const changelogText = trimmedLine.substring(10).trim();
-      if (changelogText) {
+      // Skip placeholder entries like "Changelog: none" or "Changelog: N/A (tooling)"
+      if (changelogText && !/^(none|n\/a)\b/i.test(changelogText)) {
         console.error(`Found changelog entry from ${source}: ${changelogText}`);
         entries.push(changelogText);
       }
@@ -258,38 +226,53 @@ async function main() {
 
     console.error(`Successfully fetched ${commits.length} commits`);
 
-    // Extract changelog entries from commit messages
-    let changelogEntries = extractChangelogEntries(commits);
-
-    // For each commit, check for associated PRs using GraphQL
+    // Squash merges copy the PR description into the commit message, so the
+    // same "Changelog:" lines often appear in both. Use one source per commit:
+    // the PR body if it has entries (it's where authors are told to put them,
+    // and may have been edited after merge), otherwise the commit message.
+    const changelogEntries = [];
     const processedPRs = new Set(); // Avoid duplicate PR processing
+    const prsWithEntries = new Set();
 
-    for (const sha of commitShas) {
-      if (sha.trim()) {
-        try {
-          console.error(`Checking for associated PRs for commit ${sha.substring(0, 7)}...`);
-          const associatedPRs = await fetchAssociatedPRsFromGraphQL(
-            owner,
-            repo,
-            sha.trim(),
-            githubToken,
-          );
+    for (const commit of commits) {
+      const sha = commit.sha;
+      let commitHasPREntries = false;
+      try {
+        console.error(`Checking for associated PRs for commit ${sha.substring(0, 7)}...`);
+        const associatedPRs = await fetchAssociatedPRsFromGraphQL(owner, repo, sha, githubToken);
 
-          for (const pr of associatedPRs) {
-            // Only process each PR once
-            if (!processedPRs.has(pr.number)) {
-              processedPRs.add(pr.number);
-              console.error(`Found associated PR #${pr.number}: ${pr.title}`);
+        for (const pr of associatedPRs) {
+          // Only process each PR once
+          if (!processedPRs.has(pr.number)) {
+            processedPRs.add(pr.number);
+            console.error(`Found associated PR #${pr.number}: ${pr.title}`);
 
-              const prEntries = extractChangelogEntriesFromText(pr.body || '', `PR #${pr.number}`);
-              changelogEntries = changelogEntries.concat(prEntries);
+            const prEntries = extractChangelogEntriesFromText(pr.body || '', `PR #${pr.number}`);
+            if (prEntries.length > 0) {
+              prsWithEntries.add(pr.number);
+              changelogEntries.push(...prEntries);
             }
           }
-        } catch (error) {
-          console.error(`Failed to fetch associated PRs for commit ${sha}: ${error.message}`);
+          if (prsWithEntries.has(pr.number)) {
+            commitHasPREntries = true;
+          }
         }
+      } catch (error) {
+        console.error(`Failed to fetch associated PRs for commit ${sha}: ${error.message}`);
+      }
+
+      if (!commitHasPREntries) {
+        changelogEntries.push(
+          ...extractChangelogEntriesFromText(
+            commit.commit?.message ?? '',
+            `commit ${sha.substring(0, 7)}`,
+          ),
+        );
       }
     }
+
+    // Drop exact duplicates (e.g. the same entry in two PRs or commits)
+    const uniqueEntries = [...new Set(changelogEntries)];
 
     console.error(`Processed ${processedPRs.size} unique associated PRs`);
 
@@ -298,15 +281,15 @@ async function main() {
     let changelog = readFileSync(changelogPath, 'utf8');
 
     // Update the changelog content
-    if (changelogEntries.length > 0) {
-      changelog = updateChangelog(changelogEntries, changelog);
+    if (uniqueEntries.length > 0) {
+      changelog = updateChangelog(uniqueEntries, changelog);
     }
 
     // Output the updated changelog to stdout
     process.stdout.write(changelog);
 
-    console.error(`Successfully processed ${changelogEntries.length} changelog entries:`);
-    changelogEntries.forEach((entry) => console.error(`  * ${entry}`));
+    console.error(`Successfully processed ${uniqueEntries.length} changelog entries:`);
+    uniqueEntries.forEach((entry) => console.error(`  * ${entry}`));
   } catch (error) {
     console.error('Error processing commits:', error.message);
     process.exit(1);

@@ -68,10 +68,11 @@ export default function DesktopItemActions({
           type="button"
           className={styles.collapseButton}
           onClick={toggleSidecar}
+          aria-expanded={!sidecarCollapsed}
           title={`${t('MovePopup.ToggleSidecar')} [K]`}
           aria-keyshortcuts="k"
         >
-          <AppIcon icon={sidecarCollapsed ? maximizeIcon : minimizeIcon} />
+          <AppIcon ariaHidden icon={sidecarCollapsed ? maximizeIcon : minimizeIcon} />
         </button>
       )}
 

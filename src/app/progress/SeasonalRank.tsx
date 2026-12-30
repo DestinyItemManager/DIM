@@ -160,7 +160,7 @@ export default function SeasonalRank({
   );
 }
 
-export function SeasonPrestigeRank({
+function SeasonPrestigeRank({
   seasonPass,
   seasonPassStartEnd,
   progress,
@@ -212,13 +212,7 @@ export function SeasonPrestigeRank({
   );
 }
 
-export function ReputationRankIcon({
-  progress,
-  icon,
-}: {
-  progress: DestinyProgression;
-  icon: string;
-}) {
+function ReputationRankIcon({ progress, icon }: { progress: DestinyProgression; icon: string }) {
   const circumference = 2 * 22 * Math.PI;
 
   return (

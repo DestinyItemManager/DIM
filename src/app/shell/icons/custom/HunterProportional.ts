@@ -1,6 +1,6 @@
 import { makeCustomIcon } from './utils';
 
-export const dimHunterProportionalIcon = makeCustomIcon(
+const dimHunterProportionalIcon = makeCustomIcon(
   'HunterProportional',
   32,
   22,

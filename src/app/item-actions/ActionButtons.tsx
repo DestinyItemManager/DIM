@@ -41,7 +41,7 @@ export function CompareActionButton({ item, label }: ActionButtonProps) {
 
   return (
     <ActionButton onClick={openCompare} hotkey="c" hotkeyDescription={t('Compare.ButtonHelp')}>
-      <AppIcon icon={compareIcon} />
+      <AppIcon ariaHidden icon={compareIcon} />
       {label && <span className={styles.label}>{t('Compare.Button')}</span>}
     </ActionButton>
   );
@@ -192,7 +192,7 @@ export function LoadoutActionButton({
 
   return (
     <ActionButton onClick={addToLoadout} title={t('MovePopup.AddToLoadoutTitle')}>
-      <AppIcon icon={addIcon} />
+      <AppIcon ariaHidden icon={addIcon} />
       {label && <span className={styles.label}>{t('MovePopup.AddToLoadout')}</span>}
     </ActionButton>
   );

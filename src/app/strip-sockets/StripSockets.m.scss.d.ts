@@ -7,6 +7,7 @@ interface CssExports {
   'iconList': string;
   'insertButton': string;
   'itemTypeIcon': string;
+  'locateButton': string;
   'noSocketsMessage': string;
   'ok': string;
   'plug': string;

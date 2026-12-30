@@ -103,7 +103,12 @@ export default function ItemMoveLocations({
 
 function VaultButton({ store, handleMove }: { store: DimStore; handleMove: () => void }) {
   return (
-    <button type="button" className={clsx(styles.move, styles.vaultButton)} onClick={handleMove}>
+    <button
+      type="button"
+      className={clsx(styles.move, styles.vaultButton)}
+      onClick={handleMove}
+      title={t('MovePopup.SendToVault')}
+    >
       <StoreIcon store={store} />
     </button>
   );
@@ -207,6 +212,7 @@ function PullButtons({
             type="button"
             className={styles.move}
             onClick={() => submitMoveTo(itemOwner, false, 1)}
+            title={t('MovePopup.StoreWithName', { character: itemOwner.name })}
           >
             <StoreIcon store={itemOwner} useBackground={true} label="1" />
           </button>
@@ -217,6 +223,7 @@ function PullButtons({
               type="button"
               className={styles.move}
               onClick={() => submitMoveTo(itemOwner, false, actionsModel.maximumMoveAmount)}
+              title={t('MovePopup.StoreWithName', { character: itemOwner.name })}
             >
               <StoreIcon store={itemOwner} useBackground={true} label={moveMaxLabel} />
             </button>
@@ -226,6 +233,7 @@ function PullButtons({
             type="button"
             className={styles.move}
             onClick={() => submitMoveTo(itemOwner, false, item.amount)}
+            title={t('MovePopup.StoreWithName', { character: itemOwner.name })}
           >
             <StoreIcon store={itemOwner} useBackground={true} label={moveAllLabel} />
           </button>
@@ -236,6 +244,7 @@ function PullButtons({
             type="button"
             className={styles.move}
             onClick={() => submitMoveTo(vault!, false, item.amount)}
+            title={t('MovePopup.StoreWithName', { character: vault!.name })}
           >
             <StoreIcon store={vault!} label={moveAllLabel} />
           </button>

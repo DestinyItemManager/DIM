@@ -1,11 +1,30 @@
+import { getBuckets as getD1Buckets } from 'app/destiny1/d1-buckets';
+import { buildD1DefinitionsFromManifest } from 'app/destiny1/d1-definitions';
+import {
+  AllD1DestinyManifestComponents,
+  D1GetAccountResponse,
+  D1GetAdvisorsResponse,
+  D1GetInventoryResponse,
+  D1GetProgressionResponse,
+  D1GetVaultInventoryResponse,
+  D1StoresData,
+} from 'app/destiny1/d1-manifest-types';
 import { getBuckets } from 'app/destiny2/d2-buckets';
 import { allTables, buildDefinitionsFromManifest } from 'app/destiny2/d2-definitions';
+import { buildD1Stores } from 'app/inventory/store/d1-store-factory';
 import { buildStores } from 'app/inventory/store/d2-store-factory';
+import { mergeManifest } from 'app/manifest/d1-manifest-merge';
 import { downloadManifestComponents } from 'app/manifest/manifest-service-json';
 import { percent } from 'app/shell/formatters';
 import { humanBytes } from 'app/storage/human-bytes';
 import { delay } from 'app/utils/promises';
-import { AllDestinyManifestComponents, DestinyManifest } from 'bungie-api-ts/destiny2';
+import {
+  AllDestinyManifestComponents,
+  DestinyManifest,
+  DestinyProfileResponse,
+  DestinyVendorsResponse,
+  ServerResponse,
+} from 'bungie-api-ts/destiny2';
 import { F_OK } from 'constants';
 import { maxBy, once } from 'es-toolkit';
 import i18next from 'i18next';
@@ -23,11 +42,35 @@ import ptBR from 'locale/ptBR.json' with { type: 'json' };
 import ru from 'locale/ru.json' with { type: 'json' };
 import zhCHS from 'locale/zhCHS.json' with { type: 'json' };
 import zhCHT from 'locale/zhCHT.json' with { type: 'json' };
+import { readdirSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import profile from 'testing/data/profile-2026-06-09.json' with { type: 'json' };
-import vendors from 'testing/data/vendors-2026-06-29.json' with { type: 'json' };
 import { getManifest as d2GetManifest } from '../app/bungie-api/destiny2-api';
+
+declare global {
+  /** Provided by jest-environment.cjs: parses a JSON file once per Jest worker, and shares it between test files. */
+  var __loadSharedJson: ((filename: string) => unknown) | undefined;
+}
+
+/**
+ * Read a big JSON file of test data. This is shared between test files when
+ * running under our Jest environment, so tests must not modify the result.
+ */
+async function readTestJson<T>(filename: string): Promise<T> {
+  if (globalThis.__loadSharedJson) {
+    return globalThis.__loadSharedJson(filename) as T;
+  }
+  return JSON.parse(await fs.readFile(filename, 'utf-8')) as T;
+}
+
+function readTestJsonSync<T>(filename: string): T {
+  if (globalThis.__loadSharedJson) {
+    return globalThis.__loadSharedJson(filename) as T;
+  }
+  return JSON.parse(readFileSync(filename, 'utf-8')) as T;
+}
+
+const testDataDir = path.resolve(process.cwd(), 'src/testing/data');
 
 /**
  * Get the current manifest as JSON. Downloads the manifest if not cached.
@@ -75,10 +118,7 @@ export async function getTestManifestJson() {
       .catch(() => false);
 
     if (fileExists) {
-      return [
-        JSON.parse(await fs.readFile(filename, 'utf-8')) as AllDestinyManifestComponents,
-        filename,
-      ] as const;
+      return [await readTestJson<AllDestinyManifestComponents>(filename), filename] as const;
     }
 
     await fs.mkdir(cacheDir, { recursive: true });
@@ -106,10 +146,7 @@ async function getLocalManifest(cacheDir: string) {
     );
 
     const filename = path.resolve(cacheDir, maxBy(mtimes, (f) => f.mtime)!.filename);
-    return [
-      JSON.parse(await fs.readFile(filename, 'utf-8')) as AllDestinyManifestComponents,
-      filename,
-    ] as const;
+    return [await readTestJson<AllDestinyManifestComponents>(filename), filename] as const;
   }
 }
 
@@ -128,9 +165,20 @@ export const testAccount = {
   lastPlayed: '2021-05-08T03:34:26.000Z',
 };
 
-export const getTestProfile = () => profile.Response;
-export const fetchTestProfile = async () => profile.Response;
-export const getTestVendors = () => vendors.Response;
+const getProfileResponse = once(() =>
+  readTestJsonSync<ServerResponse<DestinyProfileResponse>>(
+    path.join(testDataDir, 'profile-2026-12-19.json'),
+  ),
+);
+const getVendorsResponse = once(() =>
+  readTestJsonSync<ServerResponse<DestinyVendorsResponse>>(
+    path.join(testDataDir, 'vendors-2026-12-19.json'),
+  ),
+);
+
+export const getTestProfile = () => getProfileResponse().Response;
+export const fetchTestProfile = async () => getProfileResponse().Response;
+export const getTestVendors = () => getVendorsResponse().Response;
 
 export const getTestStores = once(async () => {
   const manifest = await getTestDefinitions();
@@ -142,6 +190,66 @@ export const getTestStores = once(async () => {
     customStats: [],
   });
   return stores;
+});
+
+const d1TestDataDir = path.join(testDataDir, 'd1');
+const d1ManifestDir = path.resolve(process.cwd(), 'src/data/d1/manifests');
+
+/**
+ * Read a saved D1 API response. Its file is named with the date it was saved
+ * (by build/update-test-data.ts), so find it by the rest of its name.
+ */
+function readD1TestResponse<T>(prefix: string, optional?: false): T;
+function readD1TestResponse<T>(prefix: string, optional: true): T | undefined;
+function readD1TestResponse<T>(prefix: string, optional = false): T | undefined {
+  const fileRegex = new RegExp(`^${prefix}-\\d{4}-\\d{2}-\\d{2}\\.json$`);
+  const files = readdirSync(d1TestDataDir).filter((f) => fileRegex.test(f));
+  if (files.length > 1) {
+    throw new Error(`More than one D1 test data file for ${prefix}: ${files.join(', ')}`);
+  }
+  if (!files.length) {
+    if (optional) {
+      return undefined;
+    }
+    throw new Error(`No D1 test data file for ${prefix}`);
+  }
+  return readTestJsonSync<ServerResponse<T>>(path.join(d1TestDataDir, files[0])).Response;
+}
+
+/** The D1 account, characters, and vault, as getStores in destiny1-api.ts returns them. */
+export const getD1TestStoresData = once((): D1StoresData => {
+  const { characters, inventory: profileInventory } =
+    readD1TestResponse<D1GetAccountResponse>('d1profiles').data;
+  return {
+    characters: characters.map((character) => {
+      const prefix = `character-${character.characterBase.characterId}`;
+      return {
+        id: character.characterBase.characterId,
+        character,
+        inventory: readD1TestResponse<D1GetInventoryResponse>(`${prefix}-inventory`).data,
+        progression: readD1TestResponse<D1GetProgressionResponse>(`${prefix}-progression`).data,
+        // The advisors endpoint can fail, and DIM carries on without them
+        advisors: readD1TestResponse<D1GetAdvisorsResponse>(`${prefix}-advisors`, true)?.data,
+      };
+    }),
+    profileInventory,
+    vaultInventory: readD1TestResponse<D1GetVaultInventoryResponse>('vault').data,
+  };
+});
+
+/** D1 definitions, from the English D1 manifest checked in to src/data. */
+export const getD1TestDefinitions = once(() => {
+  const base = readTestJsonSync(path.join(d1ManifestDir, 'd1-manifest-base.json'));
+  const strings = readTestJsonSync(path.join(d1ManifestDir, 'd1-manifest-strings-en.json'));
+  return buildD1DefinitionsFromManifest(
+    mergeManifest(base, strings) as AllD1DestinyManifestComponents,
+  );
+});
+
+/** The D1 stores (characters and vault) and currencies for the saved D1 account. */
+export const getD1TestStores = once(() => {
+  const defs = getD1TestDefinitions();
+  return buildD1Stores(defs, getD1Buckets(defs), getD1TestStoresData());
 });
 
 /**

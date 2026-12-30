@@ -343,7 +343,7 @@ function filterSocketCategories(
  * This shows empty catalyst sockets when the weapon has a catalyst
  * because it is useful info...
  */
-export function isSocketEmpty(socket: DimSocket) {
+function isSocketEmpty(socket: DimSocket) {
   return (
     socket.plugged &&
     (socket.plugged.plugDef.hash === socket.emptyPlugItemHash ||
