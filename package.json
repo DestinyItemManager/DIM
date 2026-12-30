@@ -4,8 +4,8 @@
   "description": "An item manager for Destiny.",
   "private": true,
   "engines": {
-    "node": ">=18",
-    "pnpm": ">=8"
+    "node": ">=26",
+    "pnpm": ">=12"
   },
   "type": "module",
   "scripts": {
@@ -37,7 +37,7 @@
     "devserver": "nodemon --delay 2 --watch config/webpack.ts --watch config/feature-flags.ts --watch config/content-security-policy.ts --watch pnpm-lock.yaml -e ts,js,json,lock --exec \"pnpm install --frozen-lockfile --prefer-offline && rspack serve --config ./config/webpack.ts --env=dev || pnpm touch\"",
     "touch": "node -e \"require('fs').utimes('config/webpack.ts', new Date(), new Date(), () => {})\"",
     "watch:i18n": "nodemon --watch config/i18n.json --exec \"pnpm i18n\"",
-    "syntax": "find dist -name \"*.js\" | xargs -n 1 node --check",
+    "syntax": "node build/check-syntax.ts",
     "install": "git submodule update --init --recursive",
     "dead-code": "ts-unused-exports tsconfig.json --allowUnusedTypes --allowUnusedEnums --showLineNumber | grep -v cssExports",
     "bcu": "node src/build-browsercheck-utils.js && prettier --write src/browsercheck-utils.js",
@@ -46,7 +46,7 @@
     "eslint-inspect": "pnpm dlx @eslint/config-inspector",
     "deps:stale": "pnpm outdated --long",
     "deps:update": "pnpm up -i --latest",
-    "deps:pnpm": "corepack use 'pnpm@*'"
+    "deps:pnpm": "pnpm self-update"
   },
   "jest-junit": {
     "outputName": "junit.xml",
@@ -109,7 +109,7 @@
     "@types/dom-screen-wake-lock": "^1.0.3",
     "@types/generate-json-webpack-plugin": "^0.3.8",
     "@types/jest": "^30.0.0",
-    "@types/node": "24.13.2",
+    "@types/node": "26.6.12",
     "@types/papaparse": "^5.5.3",
     "@types/react": "19.3.4",
     "@types/react-dom": "^19.3.0",
@@ -234,30 +234,5 @@
     "*.{css,scss}": "stylelint --fix",
     "*.{js,jsx,ts,tsx,cjs,mjs,cts,mts,css,scss,md}": "prettier --write"
   },
-  "packageManager": "pnpm@10.28.2+sha512.41872f037ad22f7348e3b1debbaf7e867cfd448f2726d9cf74c08f19507c31d2c8e7a11525b983febc2df640b5438dee6023ebb1f84ed43cc2d654d2bc326264",
-  "pnpm": {
-    "peerDependencyRules": {
-      "allowedVersions": {
-        "@typescript-eslint/parser": "^6.2.0",
-        "stylelint": "^16.0.2"
-      }
-    },
-    "updateConfig": {
-      "ignoreDependencies": [
-        "@fortawesome/fontawesome-free",
-        "eslint-plugin-sonarjs",
-        "ua-parser-js"
-      ]
-    },
-    "onlyBuiltDependencies": [
-      "@parcel/watcher",
-      "unrs-resolver"
-    ],
-    "ignoredBuiltDependencies": [
-      "@fortawesome/fontawesome-free",
-      "@parcel/watcher",
-      "core-js",
-      "unrs-resolver"
-    ]
-  }
+  "packageManager": "pnpm@12.31.0"
 }

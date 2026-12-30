@@ -1,11 +1,6 @@
 ## Next
 
-* Added missing labels to icons and icon buttons for screen readers.
-* Tooltips now open when you move keyboard focus to them.
-* Screen readers now say why the loadout Save buttons and the wish list Add button are disabled.
-* In-game loadout tiles, vendor items in loadouts and Strip Sockets plugs can now be used with a keyboard and have names for screen readers.
-* Screen readers now say where move and pull buttons send items, and name tuned and Artifice stats.
-* More icons now have names for screen readers.
+* Improved screen reader accessibility.
 * Fixed items removed from Compare not coming back when added again.
 
 ## 8.156.0 <span class="changelog-date">(2026-12-27)</span>
