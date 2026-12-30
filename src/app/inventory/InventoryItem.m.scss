@@ -109,33 +109,28 @@
   filter: drop-shadow(0 0 2px rgb(0, 0, 0, 0.8));
 }
 
-$top-right-size: calc(#{dim-item-px(13)});
-
 .topRight,
-.tuner img {
-  display: block;
-  width: $top-right-size;
-  height: $top-right-size;
-  pointer-events: none;
-  background: no-repeat center;
-  background-size: contain;
-}
-
-.topRight {
+.statIcons {
   position: absolute;
   top: $item-border-width;
   right: $item-border-width;
 }
 
-.statFocus,
-.tuner svg {
+.topRight,
+.statIcons img {
+  display: block;
+  width: calc(#{dim-item-px(13)});
+  height: calc(#{dim-item-px(13)});
+  pointer-events: none;
+  background: no-repeat center;
+  background-size: contain;
+}
+
+.statFocus {
   filter: drop-shadow(0 0 1px rgb(0, 0, 0, 1)) drop-shadow(0 0 0.5px rgb(0, 0, 0, 1));
 }
 
-.tuner {
-  position: absolute;
-  top: calc($item-border-width + $top-right-size);
-  right: $item-border-width;
+.statIcons {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -165,8 +160,8 @@ $top-right-size: calc(#{dim-item-px(13)});
 .ergoSum {
   top: $item-border-width;
   right: $item-border-width;
-  width: $top-right-size;
-  height: $top-right-size;
+  width: calc(#{dim-item-px(13)});
+  height: calc(#{dim-item-px(13)});
   background-color: #555;
   border-radius: 50%;
   filter: none;

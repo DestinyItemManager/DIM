@@ -7,11 +7,11 @@ interface CssExports {
   'icons': string;
   'searchHidden': string;
   'statFocus': string;
+  'statIcons': string;
   'subclass': string;
   'subclassBase': string;
   'subclassSuperIcon': string;
   'topRight': string;
-  'tuner': string;
   'warningIcon': string;
   'weaponFrame': string;
   'xpBar': string;

@@ -142,10 +142,10 @@ export default function InventoryItem({
           </div>
         )}
         {statFocusHash !== undefined ? (
-          <>
-            <StatFocus statHash={statFocusHash} />
-            <ArmorTuner item={item} />
-          </>
+          <StatFocus
+            statHash={statFocusHash}
+            tuningStatHash={item.tier === 5 ? getArmor3TuningStat(item) : undefined}
+          />
         ) : hasInterestingModSlots ? (
           <SpecialtyModSlotIcon className={clsx(styles.topRight, styles.statFocus)} item={item} />
         ) : (
@@ -183,42 +183,23 @@ export default function InventoryItem({
   );
 }
 
-function StatFocus({ statHash }: { statHash: number }) {
+function StatFocus({ statHash, tuningStatHash }: { statHash: number; tuningStatHash?: number }) {
   const defs = useD2Definitions()!;
   const icon = defs.Stat.get(statHash).displayProperties.icon;
+  const tuning =
+    tuningStatHash !== undefined ? defs.Stat.get(tuningStatHash).displayProperties : undefined;
   return (
-    defs && (
-      <BungieImage
-        className={clsx(styles.topRight, styles.statFocus)}
-        src={icon}
-        style={bungieBackgroundStyle(icon)}
-        alt=""
-      />
-    )
-  );
-}
-
-export function ArmorTuner({ item }: { item: DimItem }) {
-  if (item.tier !== 5) {
-    return null;
-  }
-
-  const hash = getArmor3TuningStat(item);
-  const stat = item.stats?.find((s) => s.statHash === hash)?.displayProperties;
-  if (!stat?.icon) {
-    return null;
-  }
-
-  const label = t('Item.CanTune', { stat: stat.name });
-  return (
-    <span className={styles.tuner} title={label}>
-      <AppIcon icon={tunedStatIcon} ariaHidden />
-      <BungieImage
-        className={styles.statFocus}
-        src={stat.icon}
-        style={bungieBackgroundStyle(stat.icon)}
-        alt={label}
-      />
+    <span
+      className={clsx(styles.statIcons, styles.statFocus)}
+      title={tuning?.icon ? t('Item.CanTune', { stat: tuning.name }) : undefined}
+    >
+      <BungieImage src={icon} style={bungieBackgroundStyle(icon)} alt="" />
+      {tuning?.icon && (
+        <>
+          <AppIcon icon={tunedStatIcon} ariaHidden />
+          <BungieImage src={tuning.icon} style={bungieBackgroundStyle(tuning.icon)} alt="" />
+        </>
+      )}
     </span>
   );
 }
