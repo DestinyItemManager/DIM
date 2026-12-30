@@ -114,7 +114,7 @@ export function PowerFormula({ storeId }: { storeId: string }) {
  * This is used for both loadouts and characters - anything that has a character
  * stats list. This is only used for D2.
  */
-export function CharacterStats({
+function CharacterStats({
   stats,
   showTotal,
   equippedHashes,

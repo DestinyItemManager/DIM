@@ -45,7 +45,7 @@ const rarityMap: NodeJS.Dict<ItemRarityName> = {
   exotic: 'Exotic',
 };
 
-export const d2AmmoTypes = {
+const d2AmmoTypes = {
   primary: DestinyAmmunitionType.Primary,
   special: DestinyAmmunitionType.Special,
   heavy: DestinyAmmunitionType.Heavy,

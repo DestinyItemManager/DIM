@@ -1,6 +1,9 @@
 /** Generic TypeScript type utilities */
 
-/** Extracts the type of elements of an array */
+/**
+ * Extracts the type of elements of an array
+ * @public
+ */
 export type ArrayElement<ArrayType extends readonly unknown[]> =
   ArrayType extends readonly (infer ElementType)[] ? ElementType : never;
 

@@ -1,6 +1,6 @@
 import { makeCustomIcon } from './utils';
 
-export const dimWarlockProportionalIcon = makeCustomIcon(
+const dimWarlockProportionalIcon = makeCustomIcon(
   'WarlockProportional',
   32,
   22,

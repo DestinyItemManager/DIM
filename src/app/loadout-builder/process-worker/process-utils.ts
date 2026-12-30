@@ -610,7 +610,7 @@ export function greedyPickStatMods(
 }
 
 // only exported for testing purposes
-export function generateProcessModPermutations(mods: (ProcessMod | null)[]) {
+function generateProcessModPermutations(mods: (ProcessMod | null)[]) {
   // Creates a string from the mod permutation containing the unique properties
   // that we care about, so we can reduce to the minimum number of permutations.
   // If two different mods that fit in the same socket have the same cost, they

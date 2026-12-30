@@ -250,12 +250,6 @@ export function consolidateSecondaryPerks(initialRolls: Roll[]) {
   return newClusteredRolls.map((c) => c.map((r) => r.perks));
 }
 
-interface PerkMeta {
-  hash: number;
-  type: 'curated' | 'both' | 'rolled';
-}
-export type PerkColumnsMeta = PerkMeta[][];
-
 function getBaseEnhancedPerkPair(perkHash: number) {
   let base = unenhancedVersion(perkHash);
   let enhanced = enhancedVersion(perkHash);

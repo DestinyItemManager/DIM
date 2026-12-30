@@ -7,7 +7,6 @@ import { D2Categories } from 'app/destiny2/d2-bucket-categories';
 import { DimCharacterStat } from 'app/inventory/store-types';
 import { BucketHashes, PlugCategoryHashes, StatHashes } from 'data/d2/generated-enums';
 import { DimItem, PluggableInventoryItemDefinition } from '../inventory/item-types';
-import { ProcessItem } from './process-worker/types';
 
 export interface MinMaxStat {
   minStat: number; // 0 to 200
@@ -79,16 +78,6 @@ export interface AutoModDefs {
   artificeMods: { [key in ArmorStatHashes]?: PluggableInventoryItemDefinition };
 }
 
-/**
- * An item group mapping to the same process item. All items in this group
- * must be interchangeable subject to the armor energy rules, always, for any
- * given mod assignment.
- */
-export type ItemGroup = Readonly<{
-  canonicalProcessItem: ProcessItem;
-  items: DimItem[];
-}>;
-
 /** A restricted set of bucket hashes for armor. */
 export type ArmorBucketHash =
   | BucketHashes.Helmet
@@ -149,11 +138,6 @@ export const minorStatBoost = 5;
  * is fairly engrained in some of the algorithms, so it wouldn't be quite trivial to change this.
  */
 export const majorStatBoost = 10;
-
-/** Bonus/sacrifice made to a stat when using a tuning mod. */
-export const tuningStatBoost = 5;
-/** Bonus to the three lowest stats when using "Balanced Tuning" */
-export const balancedTuningStatBoost = 1;
 
 /**
  * Special value for lockedExoticHash indicating the user would not like any exotics included in their loadouts.
