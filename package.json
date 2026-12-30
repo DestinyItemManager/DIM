@@ -220,7 +220,7 @@
     "redux-thunk": "^3.1.0",
     "reselect": "^5.4.0",
     "typesafe-actions": "^5.1.0",
-    "ua-parser-js": "^1.0.39",
+    "ua-parser-js": "^1.0.42",
     "use-subscription": "^1.13.0",
     "workbox-cacheable-response": "^7.4.1",
     "workbox-core": "^7.4.1",
