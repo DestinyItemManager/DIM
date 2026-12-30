@@ -23,8 +23,8 @@ Here are some tips to make sure your Pull Request (PR) can be merged smoothly:
 
 **Note:** It's often easier to use a package manager like [Homebrew](https://brew.sh/) for Mac, or [Chocolatey](https://docs.chocolatey.org/en-us/choco/setup) for Windows, and install the prerequisites through them.
 
-* Homebrew: `brew install git nodejs corepack visual-studio-code`
-* Chocolatey: `choco install git nodejs-lts corepack vscode`
+* Homebrew: `brew install git nodejs pnpm visual-studio-code`
+* Chocolatey: `choco install git nodejs-lts pnpm vscode`
 
 #### Manual Install
 
@@ -34,11 +34,11 @@ Here are some tips to make sure your Pull Request (PR) can be merged smoothly:
 * It is highly recommended to use [VSCode](https://code.visualstudio.com/) to work on DIM. When you open DIM in VSCode, accept the recommended plugins it suggests (find them manually by searching "@recommended" in the Extensions window).
 * On Windows, restart your system after installing everything.
 
-### Enable Corepack
+### Install pnpm
 
-Corepack manages the version of pnpm, the package manager used by DIM. It comes with NodeJS and will automatically get the right version of pnpm for you.
+DIM uses the pnpm package manager. Install any recent version of it, and it will switch itself to the version DIM pins in `package.json`.
 
-* [`corepack enable`](https://github.com/nodejs/corepack#how-to-install)
+* `npm install -g pnpm`, or [another install method](https://pnpm.io/installation)
 
 ### Clone the repo
 
@@ -65,8 +65,7 @@ More detailed information on these steps is [here](https://docs.github.com/en/ge
 Once you have cloned the repository or a fork of the repository to your local machine, in the root directory:
 
 * Run `pnpm install`
-  * If `pnpm` isn't installed, run `corepack enable` and try again, or [install it manually](https://pnpm.io/installation).
-    * If `corepack enable` fails, try running it with Administrator privileges.
+  * If `pnpm` isn't installed, run `npm install -g pnpm` and try again, or [install it another way](https://pnpm.io/installation).
     * If you're using PowerShell on Windows, you may need to run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy Unrestricted` to allow pnpm to run.
   * Linux-based developers will need to install `build-essential` (`sudo apt-get install -y build-essential`) prior to running `pnpm install`.
 * Run `pnpm start`
