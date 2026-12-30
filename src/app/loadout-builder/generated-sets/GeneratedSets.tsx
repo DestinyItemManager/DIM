@@ -21,7 +21,6 @@ import GeneratedSet, { containerClass } from './GeneratedSet';
  */
 export default function GeneratedSets({
   lockedMods,
-  replaceableFonts,
   pinnedItems,
   selectedStore,
   sets,
@@ -29,7 +28,6 @@ export default function GeneratedSets({
   desiredStatRanges,
   referenceStatConstraints,
   modStatChanges,
-  includeRuntimeStatBenefits,
   loadouts,
   lbDispatch,
   armorEnergyRules,
@@ -40,12 +38,10 @@ export default function GeneratedSets({
   sets: readonly ArmorSet[];
   equippedHashes: Set<number>;
   lockedMods: PluggableInventoryItemDefinition[];
-  replaceableFonts: PluggableInventoryItemDefinition[];
   pinnedItems: PinnedItems;
   desiredStatRanges: DesiredStatRange[];
   referenceStatConstraints?: ResolvedStatConstraint[];
   modStatChanges: ModStatChanges;
-  includeRuntimeStatBenefits: boolean;
   loadouts: Loadout[];
   lbDispatch: Dispatch<LoadoutBuilderAction>;
   armorEnergyRules: ArmorEnergyRules;
@@ -65,13 +61,11 @@ export default function GeneratedSets({
             set={sets[index]}
             selectedStore={selectedStore}
             lockedMods={lockedMods}
-            replaceableFonts={replaceableFonts}
             pinnedItems={pinnedItems}
             lbDispatch={lbDispatch}
             desiredStatRanges={desiredStatRanges}
             referenceStatConstraints={referenceStatConstraints}
             modStatChanges={modStatChanges}
-            includeRuntimeStatBenefits={includeRuntimeStatBenefits}
             loadouts={loadouts}
             armorEnergyRules={armorEnergyRules}
             originalLoadout={loadout}

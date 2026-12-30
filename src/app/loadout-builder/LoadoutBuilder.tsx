@@ -43,7 +43,7 @@ import { DestinyClass } from 'bungie-api-ts/destiny2';
 import clsx from 'clsx';
 import { PlugCategoryHashes } from 'data/d2/generated-enums';
 import { deepEqual } from 'fast-equals';
-import { Dispatch, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dispatch, memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import {
   allItemsSelector,
@@ -72,7 +72,7 @@ import { filterItems } from './item-filter';
 import { LoadoutBuilderAction, useLbState } from './loadout-builder-reducer';
 import { useLoVendorItems } from './loadout-builder-vendors';
 import { ProcessArmorSet } from './process-worker/types';
-import { getFontOptionsByBucket, splitFontMods } from './process/font-mod-options';
+import { getFontOptionsByBucket } from './process/font-mod-options';
 import { useProcess } from './process/useProcess';
 import {
   ArmorBucketHashes,
@@ -117,6 +117,7 @@ export default memo(function LoadoutBuilder({
   const [
     {
       loadout,
+      autoFontMods,
       resolvedStatConstraints,
       strictUpgradesStatConstraints,
       pinnedItems,
@@ -139,10 +140,7 @@ export default memo(function LoadoutBuilder({
   const lockedExoticHash = loadoutParameters.exoticArmorHash;
   const statConstraints = loadoutParameters.statConstraints!;
   const autoStatMods = Boolean(loadoutParameters.autoStatMods);
-  const [autoFontMods, setAutoFontMods] = useState(false);
-  const [replaceFontMods, setReplaceFontMods] = useState(false);
-  const includeRuntimeStatBenefits =
-    autoFontMods || (loadoutParameters.includeRuntimeStatBenefits ?? true);
+  const includeRuntimeStatBenefits = loadoutParameters.includeRuntimeStatBenefits ?? true;
   const assumeArmorMasterwork = loadoutParameters.assumeArmorMasterwork;
   const setBonuses = loadoutParameters.setBonuses ?? emptyObject<SetBonusCounts>();
   const classType = loadout.classType;
@@ -172,22 +170,17 @@ export default memo(function LoadoutBuilder({
   );
 
   // The list of mod items that need to be assigned to armor items
-  const { required: modsToAssign, replaceable: replaceableFonts } = useMemo(
+  const modsToAssign = useMemo(
     () =>
-      splitFontMods(
-        resolvedMods
-          .filter(
-            (mod) =>
-              // If auto stat mods are enabled, ignore any saved stat mods
-              !(
-                autoStatMods &&
-                mod.resolvedMod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General
-              ),
-          )
-          .map((mod) => mod.resolvedMod),
-        autoFontMods && replaceFontMods,
-      ),
-    [resolvedMods, autoStatMods, autoFontMods, replaceFontMods],
+      resolvedMods
+        .map(({ resolvedMod }) => resolvedMod)
+        .filter(
+          (mod) =>
+            !(
+              autoStatMods && mod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General
+            ) && !(autoFontMods && getFontStat(mod.hash) !== undefined),
+        ),
+    [resolvedMods, autoStatMods, autoFontMods],
   );
 
   const { vendorItems } = useLoVendorItems(selectedStoreId);
@@ -296,8 +289,6 @@ export default memo(function LoadoutBuilder({
   // Run the actual loadout generation process in a web worker
   const { result, processing, totalCombos, completedCombos, startTime } = useProcess({
     selectedStore,
-    loadout,
-    replaceableFonts,
     filteredItems,
     setBonuses,
     perks: loadoutParameters.perks ?? emptyArray(),
@@ -308,12 +299,10 @@ export default memo(function LoadoutBuilder({
     anyExotic: lockedExoticHash === LOCKED_EXOTIC_ANY_EXOTIC,
     autoStatMods,
     fontOptions,
-    includeRuntimeStatBenefits,
     strictUpgrades: Boolean(strictUpgradesStatConstraints && !mergedConstraintsImplyStrictUpgrade),
   });
 
   const resultSets = result?.sets;
-  const resultStatRanges = result?.desiredStatRanges;
 
   const sortedSets = useMemo(() => {
     const itemsById = new Map<string, DimItem>();
@@ -338,7 +327,6 @@ export default memo(function LoadoutBuilder({
     }
     return (
       resultSets &&
-      resultStatRanges &&
       sortGeneratedSets(
         filterMap(resultSets, (s) => {
           try {
@@ -348,10 +336,10 @@ export default memo(function LoadoutBuilder({
             return undefined;
           }
         }),
-        resultStatRanges,
+        desiredStatRanges,
       )
     );
-  }, [resultStatRanges, resultSets, armorItems]);
+  }, [desiredStatRanges, resultSets, armorItems]);
 
   useEffect(() => hideItemPicker(), [hideItemPicker, selectedStore.classType]);
 
@@ -443,13 +431,8 @@ export default memo(function LoadoutBuilder({
         className={styles.loadoutEditSection}
         onAutoStatModsChanged={handleAutoStatModsChanged}
         autoFontMods={autoFontMods}
-        onAutoFontModsChanged={setAutoFontMods}
-        replaceFontMods={replaceFontMods}
-        onReplaceFontModsChanged={
-          autoFontMods &&
-          resolvedMods.some(({ resolvedMod }) => getFontStat(resolvedMod.hash) !== undefined)
-            ? setReplaceFontMods
-            : undefined
+        onAutoFontModsChanged={(autoFontMods) =>
+          lbDispatch({ type: 'autoFontModsChanged', autoFontMods })
         }
       />
       <LoadoutEditSubclassSection
@@ -588,20 +571,18 @@ export default memo(function LoadoutBuilder({
         )}
         {result && sortedSets?.length ? (
           <GeneratedSets
-            loadout={result.loadout}
+            loadout={loadout}
             sets={sortedSets}
             lockedMods={result.mods}
-            replaceableFonts={result.replaceableFonts}
             pinnedItems={pinnedItems}
             selectedStore={selectedStore}
             lbDispatch={lbDispatch}
-            desiredStatRanges={result.desiredStatRanges}
+            desiredStatRanges={desiredStatRanges}
             referenceStatConstraints={strictUpgradesStatConstraints}
             modStatChanges={result.modStatChanges}
-            includeRuntimeStatBenefits={result.includeRuntimeStatBenefits}
             loadouts={loadouts}
             armorEnergyRules={result.armorEnergyRules}
-            autoStatMods={Boolean(result.loadout.parameters?.autoStatMods)}
+            autoStatMods={autoStatMods}
             equippedHashes={equippedHashes}
           />
         ) : (
@@ -646,7 +627,9 @@ export default memo(function LoadoutBuilder({
           <CompareLoadoutsDrawer
             compareSet={compareSet}
             selectedStore={selectedStore}
+            loadout={loadout}
             loadouts={loadouts}
+            lockedMods={modsToAssign}
             onClose={() => lbDispatch({ type: 'closeCompareDrawer' })}
           />
         )}

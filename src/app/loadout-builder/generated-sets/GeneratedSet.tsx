@@ -6,7 +6,7 @@ import { getSetBonusStatus } from 'app/item-popup/SetBonus';
 import { calculateAssumedMasterworkStats } from 'app/loadout-drawer/loadout-utils';
 import { Loadout } from 'app/loadout/loadout-types';
 import { fitMostMods } from 'app/loadout/mod-assignment-utils';
-import { getFontStatChanges, getTotalModStatChanges } from 'app/loadout/stats';
+import { getFontMods, getTotalModStatChanges } from 'app/loadout/stats';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { armorStats } from 'app/search/d2-known-values';
 import { mapValues } from 'app/utils/collections';
@@ -42,12 +42,10 @@ export default memo(function GeneratedSet({
   set,
   selectedStore,
   lockedMods,
-  replaceableFonts,
   pinnedItems,
   desiredStatRanges,
   referenceStatConstraints,
   modStatChanges,
-  includeRuntimeStatBenefits,
   loadouts,
   lbDispatch,
   armorEnergyRules,
@@ -58,12 +56,10 @@ export default memo(function GeneratedSet({
   set: ArmorSet;
   selectedStore: DimStore;
   lockedMods: PluggableInventoryItemDefinition[];
-  replaceableFonts: PluggableInventoryItemDefinition[];
   pinnedItems: PinnedItems;
   desiredStatRanges: DesiredStatRange[];
   referenceStatConstraints?: ResolvedStatConstraint[];
   modStatChanges: ModStatChanges;
-  includeRuntimeStatBenefits: boolean;
   loadouts: Loadout[];
   lbDispatch: Dispatch<LoadoutBuilderAction>;
   armorEnergyRules: ArmorEnergyRules;
@@ -94,25 +90,22 @@ export default memo(function GeneratedSet({
     }
   }
 
-  // Automatically added stat/artifice mods
+  // Automatically added stat, artifice, tuning and Font mods
   const autoMods = useMemo(
     () => set.statMods.map((d) => defs.InventoryItem.get(d) as PluggableInventoryItemDefinition),
     [defs.InventoryItem, set.statMods],
   );
-  const fontStatChanges = useMemo(
-    () => getFontStatChanges([...lockedMods, ...autoMods]),
-    [lockedMods, autoMods],
-  );
-  const originalFonts = useMemo(() => getFontStatChanges(replaceableFonts), [replaceableFonts]);
-  const fontModDifferences = replaceableFonts.length
-    ? armorStats.flatMap((hash) => {
-        const before = originalFonts[hash];
-        const after = fontStatChanges[hash];
-        const difference = (after?.count ?? 0) - (before?.count ?? 0);
-        const name = after?.name ?? before?.name;
-        return difference && name ? [{ hash, name, difference }] : [];
-      })
-    : [];
+
+  // The solver picks Fonts with Armor Charge active. Let users preview the same
+  // set without the bonus, without removing mods or starting a different search.
+  const autoFonts = useMemo(() => getFontMods(autoMods), [autoMods]);
+  const includeFonts = originalLoadout.parameters?.includeRuntimeStatBenefits ?? true;
+  const displayedStats = includeFonts
+    ? set.stats
+    : mapValues(
+        set.stats,
+        (value, hash) => value - (autoFonts[Number(hash) as ArmorStatHashes]?.value ?? 0),
+      );
 
   // Assign the chosen mods to items so we can display them as if they were slotted
   const [itemModAssignments, unassignedMods, resultingItemEnergies] = useMemo(() => {
@@ -147,13 +140,25 @@ export default memo(function GeneratedSet({
     getStatsBreakdown(
       defs,
       selectedStore.classType,
-      set,
+      { ...set, stats: displayedStats },
+      includeFonts && Object.keys(autoFonts).length > 0,
       modStatChanges,
-      includeRuntimeStatBenefits ? fontStatChanges : {},
       armorEnergyRules,
       itemModAssignments,
       unassignedMods,
     ),
+  );
+
+  const boostedStats = useMemo(
+    () =>
+      new Set(
+        armorStats.filter(
+          (hash) =>
+            (includeFonts && autoFonts[hash]) ||
+            modStatChanges[hash].breakdown?.some((change) => change.source === 'runtimeEffect'),
+        ),
+      ),
+    [modStatChanges, includeFonts, autoFonts],
   );
 
   // Distribute our automatically picked mods across the items so that item components
@@ -177,29 +182,17 @@ export default memo(function GeneratedSet({
   return (
     <>
       <TierlessSetStats
-        stats={set.stats}
+        stats={displayedStats}
         getStatsBreakdown={getStatsBreakdownOnce}
         maxPower={getPower(displayedItems)}
         desiredStatRanges={desiredStatRanges}
         referenceStatConstraints={referenceStatConstraints}
-        fontStatChanges={fontStatChanges}
-        includeRuntimeStatBenefits={includeRuntimeStatBenefits}
+        boostedStats={boostedStats}
         existingLoadoutName={overlappingLoadout?.name}
         equippedHashes={equippedHashes}
         setBonusStatus={setBonusStatus}
         setBonusModWarning={set.armor.some((i) => getSetBonusModSocket(i))}
       />
-      {fontModDifferences.length > 0 && (
-        <div>
-          {fontModDifferences.map(({ hash, name, difference }) => (
-            <div key={hash}>
-              {difference > 0
-                ? t('LoadoutBuilder.FontModsAdded', { copies: difference, name })
-                : t('LoadoutBuilder.FontModsRemoved', { copies: -difference, name })}
-            </div>
-          ))}
-        </div>
-      )}
       <div className={styles.build}>
         <div className={styles.items}>
           {displayedItems.map((item) => (
@@ -246,8 +239,8 @@ function getStatsBreakdown(
   defs: D2ManifestDefinitions,
   classType: DestinyClass,
   set: ArmorSet,
+  includeAutoFonts: boolean,
   modStatChanges: ModStatChanges,
-  activeFontStatChanges: ReturnType<typeof getFontStatChanges>,
   armorEnergyRules: ArmorEnergyRules,
   itemModAssignments: {
     [itemInstanceId: string]: PluggableInventoryItemDefinition[];
@@ -268,7 +261,7 @@ function getStatsBreakdown(
     unassignedMods,
     /* subclass */ undefined, // doesn't matter, modStatChanges already includes subclass stats
     classType,
-    /* includeRuntimeStatBenefits */ false, // all Font stacks are counted together below
+    includeAutoFonts, // Manual Fonts are already included in modStatChanges.
     itemModAssignments,
     set.armor,
   );
@@ -329,21 +322,8 @@ function getStatsBreakdown(
       value: stats[hash],
     });
 
-    const lockedChanges = modStatChanges[hash];
-    const lockedFont = lockedChanges.breakdown?.find((part) => part.source === 'runtimeEffect');
-    mergeContributions(
-      {
-        value: lockedChanges.value - (lockedFont?.value ?? 0),
-        breakdown: lockedChanges.breakdown?.filter((part) => part.source !== 'runtimeEffect'),
-      },
-      hash,
-    );
+    mergeContributions(modStatChanges[hash], hash);
     mergeContributions(autoModStats[hash], hash);
-    const activeFont = activeFontStatChanges[hash];
-    if (activeFont) {
-      totals[hash].value += activeFont.value;
-      totals[hash].breakdown!.push(activeFont);
-    }
 
     // Similarly to the above, a good place to check for errors -- if the worker thinks a set has
     // certain stats, and we calculate different stats, then that's a bug somewhere.

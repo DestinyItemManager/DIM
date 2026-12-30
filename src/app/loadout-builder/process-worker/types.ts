@@ -1,5 +1,18 @@
 import { ArmorBucketHash, ArmorStatHashes, ArmorStats, StatRanges } from '../types';
 
+/** A set of Fonts that fits a particular armor piece alongside locked mods. */
+export interface ProcessFontOption {
+  cost: number;
+  stacks: {
+    hash: number;
+    statIndex: number;
+    count: number;
+    value: number;
+    /** Bonus with one fewer copy, used to skip unnecessary stacks. */
+    previousValue: number;
+  }[];
+}
+
 export interface ProcessResult {
   /** A small number of the best sets, depending on operation mode. */
   sets: ProcessArmorSet[];
@@ -27,6 +40,8 @@ export interface ProcessItem {
    * and assigning slot-specific mods. This can be spent on stat mods.
    */
   remainingEnergyCapacity: number;
+  /** Legal alternatives for this piece. Leaving the sockets free is always allowed. */
+  fontOptions?: ProcessFontOption[];
   power: number;
   stats: { [statHash: number]: number };
   /** The activity (raid) mod type that can be slotted on this item, if any. */
@@ -44,13 +59,6 @@ export interface ProcessItem {
    * to the ArmorSet.statMods list.
    */
   includedTuningMod?: number;
-  /** Optional slot-specific Fonts and their stat gain beyond the user-selected Fonts. */
-  fonts?: {
-    modHashes: number[];
-    statBonuses: Partial<ArmorStats>;
-    /** Stat points lost by removing the last automatically added Font for each stat. */
-    lastStackBonuses: Partial<ArmorStats>;
-  };
   /**
    * For exotics with a tuning socket: the candidate tuning mods and the item's
    * stats with each one plugged. A valid set has at most one exotic, so the

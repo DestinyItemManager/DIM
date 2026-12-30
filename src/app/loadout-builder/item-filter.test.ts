@@ -128,7 +128,7 @@ describe('loadout-builder item-filter', () => {
     expectItemCount(filterInfo, items.length);
   });
 
-  it.each([0, 2])('preserves room for a third Font with %i pinned copies', (pinnedCopies) => {
+  it('keeps armor with a third Font socket even when an older item has better stats', () => {
     const meleeFont = defs.InventoryItem.get(633101315);
     if (!isPluggableItem(meleeFont)) {
       throw new Error('Missing Melee Font in test manifest');
@@ -173,10 +173,7 @@ describe('loadout-builder item-filter', () => {
       twoSockets,
       threeSockets,
     ];
-    const { modMap, unassignedMods } = categorizeArmorMods(
-      threeFonts.slice(0, pinnedCopies),
-      testItems,
-    );
+    const { modMap, unassignedMods } = categorizeArmorMods([], testItems);
     const args = {
       ...defaultArgs,
       defs,

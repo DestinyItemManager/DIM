@@ -16,6 +16,7 @@ import {
   ModsPick,
   packStatNeeds,
 } from './auto-stat-mod-utils';
+import { createFontPickers, FontPicker, FontPickers } from './font-picker';
 import { AutoModData, ModAssignmentStatistics, ProcessItem, ProcessMod } from './types';
 
 /**
@@ -23,6 +24,7 @@ import { AutoModData, ModAssignmentStatistics, ProcessItem, ProcessMod } from '.
  */
 export interface LoSessionInfo {
   autoModOptions: AutoModsCache;
+  fonts?: FontPickers;
   hasActivityMods: boolean;
   /** The total cost of all user-picked general and activity mods. */
   totalModEnergyCost: number;
@@ -53,11 +55,12 @@ export function precalculateStructures(
   activityMods: ProcessMod[],
   autoStatMods: boolean,
   statOrder: ArmorStatHashes[],
+  buckets?: ProcessItem[][],
 ): LoSessionInfo {
   const generalModCosts = generalMods.map((m) => m.energyCost).sort((a, b) => b - a);
   const numAvailableGeneralMods = autoStatMods ? 5 - generalModCosts.length : 0;
 
-  return {
+  const info: LoSessionInfo = {
     autoModOptions: buildAutoModsMap(autoModOptions, numAvailableGeneralMods, statOrder),
     hasActivityMods: activityMods.length > 0,
     generalModCosts,
@@ -75,6 +78,17 @@ export function precalculateStructures(
     autoModsMemo: new Map(),
     maxBoostMemo: new Map(),
   };
+  if (buckets) {
+    info.fonts = createFontPickers(
+      buckets,
+      info,
+      (items) =>
+        getRemainingEnergiesPerAssignment(info.activityModPermutations, items, false)
+          .remainingEnergiesPerAssignment,
+      greedyPickStatMods,
+    );
+  }
+  return info;
 }
 
 /**
@@ -85,12 +99,13 @@ export function precalculateStructures(
 function getRemainingEnergiesPerAssignment(
   activityModPermutations: (ProcessMod | null)[][],
   items: readonly ProcessItem[],
+  sort = true,
 ): {
   /** Total remaining energy capacity across the set */
   setEnergy: number;
   /**
    * For each valid permutation, how much energy is left on per item? Each list
-   * is sorted descending; consumers treat them as multisets.
+   * is sorted descending unless we need the original slots to assign Fonts.
    */
   remainingEnergiesPerAssignment: number[][];
 } {
@@ -126,7 +141,9 @@ function getRemainingEnergiesPerAssignment(
     }
     // Sort once at construction so key packing and fit checks can rely on the
     // order instead of re-sorting per call.
-    remainingEnergyCapacities.sort((a, b) => b - a);
+    if (sort) {
+      remainingEnergyCapacities.sort((a, b) => b - a);
+    }
     remainingEnergiesPerAssignment.push(remainingEnergyCapacities);
   }
 
@@ -211,7 +228,7 @@ export function updateMaxStats(
     }
   }
 
-  if (info.numAvailableGeneralMods === 0 && numArtificeMods === 0) {
+  if (!info.fonts && info.numAvailableGeneralMods === 0 && numArtificeMods === 0) {
     // If there are no general mods or artifice mods available, we can't improve
     // stats any further.
     return foundAnyImprovement;
@@ -219,10 +236,12 @@ export function updateMaxStats(
 
   // Cheap upper bound on what auto mods can add to one stat (ignoring energy and
   // slot limits), used to skip the search for sets that can't raise the max.
-  const maxSingleStatBonus =
+  const maxRegularBonus =
     info.numAvailableGeneralMods * majorStatBoost + numArtificeMods * artificeStatBoost;
 
-  let remainingEnergyResult: ReturnType<typeof getRemainingEnergiesPerAssignment> | undefined;
+  let remainingEnergiesPerAssignment: number[][];
+  let energyBudget: number;
+  let fontPicker: FontPicker | undefined;
   let boostMemo: Map<number, number> | undefined;
 
   // You wouldn't believe it, but Firefox is actually slow loading constants
@@ -242,19 +261,22 @@ export function updateMaxStats(
 
     // If even the best-case mod bonus can't beat the running max, the search
     // below would just fail, so skip it (and its energy precompute).
+    const maxSingleStatBonus = maxRegularBonus + (info.fonts?.maxByStat[statIndex] ?? 0);
     if (value + maxSingleStatBonus <= statRange.maxStat) {
       continue;
     }
-
-    remainingEnergyResult ??= computeRemainingEnergies(info, armor, energyCache);
-    const { remainingEnergiesPerAssignment, setEnergy } = remainingEnergyResult;
-    const energyBudget = setEnergy - info.totalModEnergyCost;
 
     // The largest boost this stat can get (holding the other stats at their
     // minimums) doesn't depend on the stat's current value or on the running
     // max, so it can be memoized across sets that share the same energy
     // profile and minimums.
-    if (boostMemo === undefined) {
+    if (info.fonts) {
+      fontPicker ??= info.fonts.forSet(armor, numArtificeMods);
+      boostMemo = fontPicker.maxBoostMemo;
+    } else if (boostMemo === undefined) {
+      const energies = computeRemainingEnergies(info, armor, energyCache);
+      remainingEnergiesPerAssignment = energies.remainingEnergiesPerAssignment;
+      energyBudget = energies.setEnergy - info.totalModEnergyCost;
       const contextKey = buildContextKey(
         remainingEnergiesPerAssignment,
         numArtificeMods,
@@ -280,13 +302,15 @@ export function updateMaxStats(
         const mid = (good + high + 1) >> 1;
         requiredMinimumExtraStats[statIndex] = mid;
         if (
-          chooseAutoMods(
-            info,
-            requiredMinimumExtraStats,
-            numArtificeMods,
-            remainingEnergiesPerAssignment,
-            energyBudget,
-          )
+          fontPicker
+            ? fontPicker.canFit(requiredMinimumExtraStats)
+            : chooseAutoMods(
+                info,
+                requiredMinimumExtraStats,
+                numArtificeMods,
+                remainingEnergiesPerAssignment!,
+                energyBudget!,
+              )
         ) {
           good = mid;
         } else {
@@ -365,6 +389,15 @@ export function pickAndAssignSlotIndependentMods(
         return undefined;
       }
     }
+  }
+
+  if (info.fonts && neededStats) {
+    modStatistics.finalAssignment.modAssignmentAttempted++;
+    const result = info.fonts.forSet(items, numArtifice).canFit(neededStats);
+    if (!result) {
+      modStatistics.finalAssignment.autoModsAssignmentFailed++;
+    }
+    return result ? [] : undefined;
   }
 
   let assignedModsAtLeastOnce = false;
@@ -448,16 +481,6 @@ export function pickOptimalStatMods(
   /** Optional per-set cache shared with updateMaxStats. */
   energyCache?: SetEnergyCache,
 ): { mods: number[]; bonusStats: number[] } | undefined {
-  const { remainingEnergiesPerAssignment, setEnergy } = computeRemainingEnergies(
-    info,
-    items,
-    energyCache,
-  );
-  if (remainingEnergiesPerAssignment.length === 0) {
-    // No valid activity mod assignments
-    return undefined;
-  }
-
   // The amount of additional stat points after which stats don't give us a benefit anymore.
   const maxAddedStats = [0, 0, 0, 0, 0, 0];
   // The amount of additional stat points we need to add to each stat to hit the minimums.
@@ -478,6 +501,20 @@ export function pickOptimalStatMods(
   }
 
   numArtificeMods ??= count(items, (i) => i.isArtifice);
+  if (info.fonts) {
+    return info.fonts.forSet(items, numArtificeMods).best(explorationStats, maxAddedStats);
+  }
+
+  const { remainingEnergiesPerAssignment, setEnergy } = computeRemainingEnergies(
+    info,
+    items,
+    energyCache,
+  );
+  if (remainingEnergiesPerAssignment.length === 0) {
+    // No valid activity mod assignments
+    return undefined;
+  }
+
   const picks = greedyPickStatMods(
     info,
     explorationStats,

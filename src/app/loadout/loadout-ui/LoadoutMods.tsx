@@ -9,6 +9,7 @@ import { unlockedPlugSetItemsSelector } from 'app/inventory/selectors';
 import { hashesToPluggableItems } from 'app/inventory/store/sockets';
 import { autoAssignmentPCHs } from 'app/loadout-builder/types';
 import { Loadout, ResolvedLoadoutItem, ResolvedLoadoutMod } from 'app/loadout/loadout-types';
+import { getFontStat } from 'app/loadout/stats';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { DEFAULT_ORNAMENTS, DEFAULT_SHADER } from 'app/search/d2-known-values';
 import { AppIcon, addIcon } from 'app/shell/icons';
@@ -30,6 +31,7 @@ const LoadoutMod = memo(function LoadoutMod({
   className,
   classType,
   autoStatMods,
+  autoFontMods,
   onRemoveMod,
 }: {
   mod: ResolvedLoadoutMod;
@@ -37,6 +39,7 @@ const LoadoutMod = memo(function LoadoutMod({
   classType: DestinyClass;
   /** Are stat mods being chosen automatically by LO? */
   autoStatMods?: boolean;
+  autoFontMods?: boolean;
   onRemoveMod?: (mod: ResolvedLoadoutMod) => void;
 }) {
   // We need this to be undefined if `onRemoveMod` is not present as the presence of the onClose
@@ -50,8 +53,9 @@ const LoadoutMod = memo(function LoadoutMod({
       forClassType={classType}
       onClose={onClose}
       disabledByAutoStatMods={
-        autoStatMods &&
-        mod.resolvedMod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General
+        (autoStatMods &&
+          mod.resolvedMod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General) ||
+        (autoFontMods && getFontStat(mod.resolvedMod.hash) !== undefined)
       }
     />
   );
@@ -75,8 +79,6 @@ export const LoadoutMods = memo(function LoadoutMods({
   onAutoStatModsChanged,
   autoFontMods,
   onAutoFontModsChanged,
-  replaceFontMods,
-  onReplaceFontModsChanged,
   onIncludeRuntimeStatsChanged,
 }: {
   loadout: Loadout;
@@ -95,8 +97,6 @@ export const LoadoutMods = memo(function LoadoutMods({
   onAutoStatModsChanged?: (checked: boolean) => void;
   autoFontMods?: boolean;
   onAutoFontModsChanged?: (checked: boolean) => void;
-  replaceFontMods?: boolean;
-  onReplaceFontModsChanged?: (checked: boolean) => void;
   onIncludeRuntimeStatsChanged?: (checked: boolean) => void;
 }) {
   const isPhonePortrait = useIsPhonePortrait();
@@ -155,6 +155,7 @@ export const LoadoutMods = memo(function LoadoutMods({
             classType={loadout.classType}
             onRemoveMod={onRemoveMod}
             autoStatMods={Boolean(autoStatMods)}
+            autoFontMods={autoFontMods}
           />
         ))}
         {onUpdateMods && (
@@ -193,7 +194,13 @@ export const LoadoutMods = memo(function LoadoutMods({
             )}
 
             {onIncludeRuntimeStatsChanged && (
-              <PressTip tooltip={t('Loadouts.IncludeRuntimeStatBenefitsDesc')}>
+              <PressTip
+                tooltip={
+                  autoFontMods
+                    ? t('LoadoutBuilder.PreviewFontStats')
+                    : t('Loadouts.IncludeRuntimeStatBenefitsDesc')
+                }
+              >
                 <CheckButton
                   name="includeRuntimeStats"
                   checked={includeRuntimeStats ?? true}
@@ -224,17 +231,6 @@ export const LoadoutMods = memo(function LoadoutMods({
                   onChange={onAutoFontModsChanged}
                 >
                   {t('LoadoutBuilder.AutoFontMods')}
-                </CheckButton>
-              </PressTip>
-            )}
-            {onReplaceFontModsChanged && (
-              <PressTip tooltip={t('LoadoutBuilder.ReplaceFontModsDescription')}>
-                <CheckButton
-                  name="replaceFontMods"
-                  checked={Boolean(replaceFontMods)}
-                  onChange={onReplaceFontModsChanged}
-                >
-                  {t('LoadoutBuilder.ReplaceFontMods')}
                 </CheckButton>
               </PressTip>
             )}

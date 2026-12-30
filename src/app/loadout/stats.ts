@@ -61,7 +61,7 @@ type FontModStatBoosts = {
   };
 };
 
-function getFontMods(mods: PluggableInventoryItemDefinition[]) {
+export function getFontMods(mods: PluggableInventoryItemDefinition[]): FontModStatBoosts {
   const boosts: FontModStatBoosts = {};
   for (const mod of mods) {
     const statHash = getFontStat(mod.hash);
@@ -73,17 +73,6 @@ function getFontMods(mods: PluggableInventoryItemDefinition[]) {
   return mapValues(boosts, (boost) => ({
     ...boost,
     value: getFontBoost(boost.count),
-  }));
-}
-
-export function getFontStatChanges(mods: PluggableInventoryItemDefinition[]) {
-  return mapValues(getFontMods(mods), (fonts) => ({
-    name: fonts.plugDef.displayProperties.name,
-    icon: bungieNetPath(fonts.plugDef.displayProperties.icon),
-    hash: fonts.plugDef.hash,
-    count: fonts.count,
-    source: 'runtimeEffect' as const,
-    value: fonts.value,
   }));
 }
 
@@ -206,12 +195,20 @@ export function getTotalModStatChanges(
   processPlugs(lockedModAssignments, 'armorPlug');
 
   if (includeRuntimeStatBenefits) {
-    const fontChanges = getFontStatChanges(lockedModAssignments.map(([m]) => m));
+    const lockedMods = lockedModAssignments.map(([m]) => m);
+    const fontCounts = getFontMods(lockedMods);
     for (const statHash of armorStats) {
-      const fontChange = fontChanges[statHash];
-      if (fontChange) {
-        totals[statHash].value += fontChange.value;
-        totals[statHash].breakdown!.push(fontChange);
+      const fonts = fontCounts[statHash];
+      if (fonts) {
+        totals[statHash].value += fonts.value;
+        totals[statHash].breakdown!.push({
+          name: fonts.plugDef.displayProperties.name,
+          icon: bungieNetPath(fonts.plugDef.displayProperties.icon),
+          hash: fonts.plugDef.hash,
+          count: fonts.count,
+          source: 'runtimeEffect',
+          value: fonts.value,
+        });
       }
     }
   }

@@ -51,23 +51,24 @@ import {
   autoAssignmentPCHs,
 } from './types';
 
-/** Everything Compare needs from the result the user clicked. */
-export interface CompareSet {
-  set: ArmorSet;
-  items: DimItem[];
-  loadout: Loadout;
-  lockedMods: PluggableInventoryItemDefinition[];
-}
-
 interface LoadoutBuilderUI {
   modPicker: {
     open: boolean;
     plugCategoryHashWhitelist?: number[];
   };
-  compareSet?: CompareSet;
+  compareSet?: {
+    set: ArmorSet;
+    /**
+     * The items selected from the armor set's options to use. This isn't
+     * always just the first option for each bucket.
+     */
+    items: DimItem[];
+  };
 }
 
 interface LoadoutBuilderConfiguration {
+  /** Choose Fonts for this search. Only the chosen mods are saved to a loadout. */
+  autoFontMods: boolean;
   /**
    * The store we're operating on. We do this instead of just a class because
    * different characters of the same class may have different mods or vendor
@@ -222,6 +223,7 @@ const lbConfigInit = ({
 
   return {
     loadout,
+    autoFontMods: false,
     resolvedStatConstraints: resolveStatConstraints(loadoutParameters.statConstraints!),
     strictUpgradesStatConstraints,
     pinnedItems,
@@ -271,6 +273,7 @@ type LoadoutBuilderConfigAction =
   | { type: 'setSetBonuses'; setBonuses: SetBonusCounts }
   | { type: 'removeSetBonuses' }
   | { type: 'autoStatModsChanged'; autoStatMods: boolean }
+  | { type: 'autoFontModsChanged'; autoFontMods: boolean }
   | { type: 'lockedModsChanged'; lockedMods: number[] }
   | { type: 'removeLockedMod'; mod: ResolvedLoadoutMod }
   /** For adding "half tier mods" */
@@ -285,7 +288,7 @@ type LoadoutBuilderConfigAction =
 type LoadoutBuilderUIAction =
   | { type: 'openModPicker'; plugCategoryHashWhitelist?: number[] }
   | { type: 'closeModPicker' }
-  | { type: 'openCompareDrawer'; compareSet: CompareSet }
+  | { type: 'openCompareDrawer'; set: ArmorSet; items: DimItem[] }
   | { type: 'closeCompareDrawer' };
 
 export type LoadoutBuilderAction =
@@ -294,7 +297,7 @@ export type LoadoutBuilderAction =
 function lbUIReducer(state: LoadoutBuilderUI, action: LoadoutBuilderUIAction): LoadoutBuilderUI {
   switch (action.type) {
     case 'openCompareDrawer':
-      return { ...state, compareSet: action.compareSet };
+      return { ...state, compareSet: { set: action.set, items: action.items } };
     case 'openModPicker':
       return {
         ...state,
@@ -569,6 +572,15 @@ function lbConfigReducer(defs: D2ManifestDefinitions) {
           return setLoadoutPerks({ removed, added: [perkHash] })(loadout);
         });
       }
+      case 'autoFontModsChanged':
+        return {
+          ...state,
+          autoFontMods: action.autoFontMods,
+          loadout:
+            action.autoFontMods && state.loadout.parameters?.includeRuntimeStatBenefits === false
+              ? setLoadoutParameters({ includeRuntimeStatBenefits: true })(state.loadout)
+              : state.loadout,
+        };
       case 'autoStatModsChanged':
         return updateLoadout(state, setLoadoutParameters({ autoStatMods: action.autoStatMods }));
       case 'dismissComparisonStats':

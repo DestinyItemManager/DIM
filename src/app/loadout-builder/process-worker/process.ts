@@ -106,9 +106,7 @@ export async function process(
 
   // Precompute stat arrays for each item in stat order
   const statsCache = new Map<ProcessItem, number[]>();
-  let hasAutoFonts = false;
   for (const item of ArmorBucketHashes.flatMap((h) => filteredItems[h])) {
-    hasAutoFonts ||= item.fonts !== undefined;
     statsCache.set(
       item,
       statOrder.map((statHash) => item.stats[statHash]),
@@ -216,6 +214,7 @@ export async function process(
     activityMods,
     autoStatMods,
     statOrder,
+    buckets,
   );
   const hasMods = Boolean(activityMods.length || generalMods.length);
 
@@ -308,7 +307,10 @@ export async function process(
 
   const { maxTuningDelta, minTuningDelta, maxTuningNetGain } = computeTuningDeltaBounds(soas);
 
-  const generalModsBonus = precalculatedInfo.numAvailableGeneralMods * majorStatBoost;
+  const fonts = precalculatedInfo.fonts;
+  const maxGeneral = precalculatedInfo.numAvailableGeneralMods * majorStatBoost;
+  const generalModsBonus = fonts?.maxTotal ?? maxGeneral;
+  const maxPerStat = fonts?.maxByStat.map((bonus) => bonus + maxGeneral);
   const maxStatValue = MAX_STAT;
   // Scratch for canPruneSubtree's per-stat reserved-mod amounts (avoids a
   // per-call allocation in this frequently-called prune).
@@ -358,7 +360,9 @@ export async function process(
       if (filter.maxStat > 0 && filter.minStat > 0) {
         const best = Math.min(maxStatValue, partialStats[j] + suffixMax[j] + maxTuningDelta[j]);
         if (filter.minStat > best) {
-          r = filter.minStat - best;
+          // Only the part a slot-specific Font cannot cover must be
+          // reserved from the pool shared by all stats.
+          r = Math.max(0, filter.minStat - best - (fonts?.maxByStat[j] ?? 0));
         }
       }
       reservedScratch[j] = r;
@@ -370,7 +374,15 @@ export async function process(
       // bump maxStat to the filter minimum, or to an achievable value above the
       // observed max. Mods reserved for the other minimums can't boost stat i.
       const reservedForOthers = totalReserved - reservedScratch[i];
-      const modBudget = bonusBound > reservedForOthers ? bonusBound - reservedForOthers : 0;
+      let modBudget = bonusBound > reservedForOthers ? bonusBound - reservedForOthers : 0;
+      if (maxPerStat) {
+        modBudget = Math.max(
+          0,
+          maxPerStat[i] +
+            (partialArtifice + suffixArtifice) * artificeStatBoost -
+            reservedForOthers,
+        );
+      }
       if (
         statRange.maxStat < desiredStatRanges[i].minStat ||
         Math.min(maxStatValue, partialStats[i] + suffixMax[i] + maxTuningDelta[i] + modBudget) >
@@ -901,7 +913,12 @@ export async function process(
                 if (
                   maxSeen < filter.minStat ||
                   bestValue > maxSeen ||
-                  (maxSeen < MAX_STAT && bestValue + maxModBonus > maxSeen)
+                  (maxSeen < MAX_STAT &&
+                    bestValue +
+                      (maxPerStat
+                        ? maxPerStat[index] + numArtifice * artificeStatBoost
+                        : maxModBonus) >
+                      maxSeen)
                 ) {
                   mayMatter = true;
                 }
@@ -950,6 +967,7 @@ export async function process(
               neededStats[4] = 0;
               neededStats[5] = 0;
               let totalNeededStats = 0;
+              let regularNeeded = 0;
 
               // Check which stats we're under the stat minimums on.
               let totalStats = 0;
@@ -968,6 +986,9 @@ export async function process(
                     if (neededValue > 0) {
                       totalNeededStats += neededValue;
                       neededStats[index] = neededValue;
+                      if (fonts && neededValue > fonts.maxByStat[index]) {
+                        regularNeeded += neededValue - fonts.maxByStat[index];
+                      }
                     }
                   }
                 }
@@ -977,8 +998,40 @@ export async function process(
               // stat total with the best case mod bonuses. If totalNeededStats is
               // 0 this passes trivially.
               lowerBoundsChecked++;
-              if (totalNeededStats > maxModBonus) {
+              const regularBudget = maxGeneral + numArtifice * artificeStatBoost;
+              if (totalNeededStats > maxModBonus || regularNeeded > regularBudget) {
                 lowerBoundsFailed++;
+                continue;
+              }
+
+              // Update the max stat ranges. We need to do this before we short
+              // circuit anything so that the stat ranges are accurate.
+              //
+              // updateMaxStats only ever raises the running maxes, so once they
+              // have converged (the common steady state in large searches) we can
+              // skip the call for sets that provably can't raise any of them.
+              // These conditions mirror its internal update conditions exactly.
+              let mayImproveMax = false;
+              for (let index = 0; index < 6; index++) {
+                const maxSeen = statRanges[index].maxStat;
+                if (
+                  maxSeen < desiredStatRanges[index].minStat ||
+                  stats[index] > maxSeen ||
+                  (maxSeen < MAX_STAT &&
+                    stats[index] +
+                      (fonts
+                        ? regularBudget -
+                          regularNeeded +
+                          Math.max(neededStats[index], fonts.maxByStat[index])
+                        : maxModBonus) >
+                      maxSeen)
+                ) {
+                  mayImproveMax = true;
+                  break;
+                }
+              }
+              if (fonts && !mayImproveMax && !setTracker.couldInsert(totalStats + maxModBonus)) {
+                skipLowTier++;
                 continue;
               }
 
@@ -1004,26 +1057,6 @@ export async function process(
                 continue;
               }
 
-              // At this point we know this set satisfies all constraints.
-              // Update the max stat ranges. We need to do this before we short
-              // circuit anything so that the stat ranges are accurate.
-              //
-              // updateMaxStats only ever raises the running maxes, so once they
-              // have converged (the common steady state in large searches) we can
-              // skip the call for sets that provably can't raise any of them.
-              // These conditions mirror its internal update conditions exactly.
-              let mayImproveMax = false;
-              for (let index = 0; index < 6; index++) {
-                const maxSeen = statRanges[index].maxStat;
-                if (
-                  maxSeen < desiredStatRanges[index].minStat ||
-                  stats[index] > maxSeen ||
-                  (maxSeen < MAX_STAT && stats[index] + maxModBonus > maxSeen)
-                ) {
-                  mayImproveMax = true;
-                  break;
-                }
-              }
               const foundAnyImprovement =
                 mayImproveMax &&
                 updateMaxStats(
@@ -1045,6 +1078,14 @@ export async function process(
                 continue;
               }
 
+              if (
+                fonts &&
+                !setTracker.couldInsert(totalStats + fonts.forSet(armor, numArtifice).maxTotal)
+              ) {
+                skipLowTier++;
+                continue;
+              }
+
               const optimalResult = pickOptimalStatMods(
                 precalculatedInfo,
                 armor,
@@ -1062,25 +1103,6 @@ export async function process(
               }
 
               const { bonusStats, mods } = optimalResult;
-              // An equivalent candidate with a free slot exists whenever an
-              // automatic Font can be dropped without falling below its cap.
-              if (
-                hasAutoFonts &&
-                armor.some(
-                  ({ fonts }) =>
-                    fonts &&
-                    statOrder.some((hash, index) => {
-                      const lastStack = fonts.lastStackBonuses[hash];
-                      return (
-                        lastStack !== undefined &&
-                        stats[index] + bonusStats[index] - lastStack >= maxStatConstraints[index]
-                      );
-                    }),
-                )
-              ) {
-                skipLowTier++;
-                continue;
-              }
               const finalStats = [
                 effectiveStats[0] + bonusStats[0],
                 effectiveStats[1] + bonusStats[1],
@@ -1089,6 +1111,13 @@ export async function process(
                 effectiveStats[4] + bonusStats[4],
                 effectiveStats[5] + bonusStats[5],
               ];
+              if (fonts) {
+                // A +20 Font might only add a few useful points near the cap.
+                // Rank by effective stats, keeping the actual bonuses for display.
+                for (let i = 0; i < 6; i++) {
+                  finalStats[i] = Math.min(finalStats[i], maxStatConstraints[i]);
+                }
+              }
               const finalTotalStats =
                 finalStats[0] +
                 finalStats[1] +
@@ -1127,11 +1156,6 @@ export async function process(
                 tuningMods[tuningSlot] = tuningVariants[variantIdx].modHash;
               }
               mods.push(...compact(tuningMods));
-              for (const item of armor) {
-                if (item.fonts) {
-                  mods.push(...item.fonts.modHashes);
-                }
-              }
 
               processStatistics.numValidSets++;
               // And now insert our set using the predicted total tier and numeric stat mix.
@@ -1216,11 +1240,6 @@ export async function process(
         legStats[i] +
         classItemStats[i] +
         (tuningDeltas !== undefined ? tuningDeltas[i] : 0);
-      if (hasAutoFonts) {
-        for (const item of armor) {
-          armorOnlyStats[statHash] -= item.fonts?.statBonuses[statHash] ?? 0;
-        }
-      }
     }
 
     if (strictUpgrades && !hasStrictUpgrade) {
@@ -1720,7 +1739,8 @@ function seedExactStatRanges(
   hasMods: boolean,
   modsStatistics: ModAssignmentStatistics,
 ): void {
-  const generalModsBonus = precalculatedInfo.numAvailableGeneralMods * majorStatBoost;
+  const generalModsBonus =
+    precalculatedInfo.fonts?.maxTotal ?? precalculatedInfo.numAvailableGeneralMods * majorStatBoost;
   for (let i = 0; i < 6; i++) {
     if (maxStatConstraints[i] > 0) {
       let floor = modStatsInStatOrder[i];

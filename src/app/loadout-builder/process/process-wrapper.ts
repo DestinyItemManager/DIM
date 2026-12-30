@@ -26,7 +26,7 @@ import {
   ModStatChanges,
   StatRanges,
 } from '../types';
-import { addFontVariants, FontOptionsByBucket } from './font-mod-options';
+import { FontOptionsByBucket, withFontOptions } from './font-mod-options';
 import { mapArmor2ModToProcessMod, mapAutoMods, mapDimItemToProcessItems } from './mappers';
 
 function createWorker() {
@@ -149,7 +149,7 @@ export function runProcess({
         autoStatMods,
       });
       return options?.length
-        ? addFontVariants(dimItem, variants, options, modsForSlot, armorEnergyRules)
+        ? withFontOptions(dimItem, variants, options, modsForSlot, armorEnergyRules)
         : variants;
     });
   }

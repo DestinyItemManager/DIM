@@ -4,7 +4,6 @@ interface CssExports {
   'boostedValue': string;
   'container': string;
   'existingLoadout': string;
-  'fontTotals': string;
   'improvedValue': string;
   'light': string;
   'loadoutName': string;
