@@ -1,0 +1,14 @@
+# Use a shell emulator that works the same on macOS, linux, and Windows
+shellEmulator: true
+
+update:
+  ignoreDeps:
+    - '@fortawesome/fontawesome-free'
+    - eslint-plugin-sonarjs
+    - ua-parser-js
+
+allowBuilds:
+  '@fortawesome/fontawesome-free': false
+  '@parcel/watcher': true
+  core-js: false
+  unrs-resolver: true

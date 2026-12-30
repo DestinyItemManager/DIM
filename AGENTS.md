@@ -14,7 +14,7 @@ DIM's maintainers have AI tools too, and can make AI-written changes just as eas
 
 ## Node version
 
-The project's Node version is pinned in `.nvmrc`, and CI uses it. Your machine's default Node may be different, so before running pnpm or node commands, check that `node -v` matches `.nvmrc`. If it doesn't, run `nvm use` from the repo root (or `nvm install` if that version is missing). If each shell command starts a fresh shell, put `nvm use` in the same command, e.g. `nvm use >/dev/null && pnpm test`. pnpm itself comes from corepack (`corepack enable`), pinned by `packageManager` in `package.json`.
+The project's Node version is pinned in `.nvmrc`, and CI uses it. Your machine's default Node may be different, so before running pnpm or node commands, check that `node -v` matches `.nvmrc`. If it doesn't, run `nvm use` from the repo root (or `nvm install` if that version is missing). If each shell command starts a fresh shell, put `nvm use` in the same command, e.g. `nvm use >/dev/null && pnpm test`. Node no longer includes corepack, so install pnpm globally (`npm install -g pnpm`). Whatever version you install switches itself to the one pinned by `packageManager` in `package.json`.
 
 ## Commands
 
