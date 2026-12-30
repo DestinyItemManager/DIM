@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 const { execSync } = require('child_process');
-const rimraf = require('rimraf');
 const fs = require('fs');
 const splash = require('./splash.json');
 
@@ -10,7 +9,7 @@ const CACHEBREAKER = '6-2018';
 // Generate all our icon images from SVG. Requires a mac (or a system w/ a shell and rsvg-convert installed).
 execSync('which rsvg-convert || brew install librsvg');
 for (const VERSION of ['release', 'beta', 'dev', 'pr']) {
-  rimraf.sync(`./${VERSION}`);
+  fs.rmSync(`./${VERSION}`, { recursive: true, force: true });
   fs.mkdirSync(VERSION);
 
   for (const size of [16, 32, 96, 48]) {
@@ -44,10 +43,10 @@ for (const VERSION of ['release', 'beta', 'dev', 'pr']) {
   execSync(
     `convert ${VERSION}/favicon-48x48.png -define icon:auto-resize=48,32,16 ${VERSION}/favicon.ico`,
   );
-  rimraf.sync(`${VERSION}/favicon-48x48.png`);
+  fs.rmSync(`${VERSION}/favicon-48x48.png`, { force: true });
 }
 
-rimraf.sync('splash');
+fs.rmSync('splash', { recursive: true, force: true });
 fs.mkdirSync('splash');
 
 // Generate all splash screens

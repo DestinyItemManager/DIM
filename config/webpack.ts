@@ -2,7 +2,6 @@ import { InjectManifest } from '@aaroon/workbox-rspack-plugin';
 import filterWebpackStats from '@bundle-stats/plugin-webpack-filter';
 import { type Configuration, rspack } from '@rspack/core';
 import { ReactRefreshRspackPlugin as ReactRefreshPlugin } from '@rspack/plugin-react-refresh';
-import { CleanWebpackPlugin } from 'clean-webpack-plugin';
 import CompressionPlugin from 'compression-webpack-plugin';
 import GenerateJsonPlugin from 'generate-json-webpack-plugin';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
@@ -644,10 +643,6 @@ export default (env: Env) => {
             toType: 'file',
           },
         ],
-      }),
-
-      new CleanWebpackPlugin({
-        cleanOnceBeforeBuildPatterns: ['node_modules/.cache'],
       }),
 
       // Tell React we're in Production mode

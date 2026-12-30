@@ -27,7 +27,6 @@ import { characterSortImportanceSelector, characterSortSelector } from '../setti
 import { ItemInfos, getNotes, getTag } from './dim-item-info';
 import { DimItem } from './item-types';
 import { collectHashtagsFromInfos } from './note-hashtags';
-import { AccountCurrency } from './store-types';
 import { ItemCreationContext } from './store/d2-item-factory';
 import { getCurrentStore, getVault } from './stores-helpers';
 
@@ -141,23 +140,6 @@ export const upgradeCurrenciesSelector = createSelector(
   (currencies) => currencies.filter((c) => upgradeCurrencies.includes(c.itemHash)),
 );
 
-/** Vendor engrams you can decrypt at a vendor or use for item focusing */
-export const vendorCurrencyEngramsSelector = createSelector(
-  d2ManifestSelector,
-  (state: RootState) => state.inventory.currencies,
-  (defs, currencies) => {
-    if (!defs) {
-      return emptyArray<AccountCurrency>();
-    }
-    // silver has no stackUniqueLabel
-    return currencies.filter((curr) =>
-      defs.InventoryItem.get(curr.itemHash).inventory!.stackUniqueLabel?.match(
-        /virtual_engram|\.virtual$/,
-      ),
-    );
-  },
-);
-
 const materialsWithMissingICH = [
   3702027555, // InventoryItem "Spoils of Conquest"
 ];
@@ -247,7 +229,7 @@ export interface OwnedItemsInfo {
  * view of individual characters. Excludes plugs, see
  * ownedUncollectiblePlugsSelector for those.
  */
-export const ownedItemsSelector = createSelector(allItemsSelector, (allItems) => {
+export const ownedItemsSelector = createSelector(allItemsSelector, (allItems): OwnedItemsInfo => {
   const accountWideOwned = new Set<number>();
   const storeSpecificOwned: { [owner: string]: Set<number> } = {};
   for (const item of allItems) {

@@ -137,7 +137,7 @@ export function SetBonusesStatus({
 }
 
 /** A single perk display from an armor set bonus */
-export function SetPerk({
+function SetPerk({
   perkDef,
   setBonus,
   requiredSetCount,

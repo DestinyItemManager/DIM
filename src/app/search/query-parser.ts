@@ -344,6 +344,7 @@ export function makeCommentString(text: string) {
   return `/* ${text} */`;
 }
 
+/** @public */
 export class QueryLexerError extends Error {
   // The index and length of the range within the query string where the error occurred
   startIndex: number;
@@ -357,7 +358,10 @@ export class QueryLexerError extends Error {
   }
 }
 
-/** A special version of QueryLexerError for when quotes aren't closed. */
+/**
+ * A special version of QueryLexerError for when quotes aren't closed.
+ * @public
+ */
 export class QueryLexerOpenQuotesError extends QueryLexerError {
   constructor(message: string, startIndex: number, length: number) {
     super(message, startIndex, length);

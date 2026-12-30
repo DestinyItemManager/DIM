@@ -1,6 +1,6 @@
 import { makeCustomIcon } from './utils';
 
-export const dimTitanProportionalIcon = makeCustomIcon(
+const dimTitanProportionalIcon = makeCustomIcon(
   'TitanProportional',
   32,
   22,

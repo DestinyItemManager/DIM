@@ -173,7 +173,7 @@ function findSetBonuses(
   );
 }
 
-export function SetBonusPicker({
+function SetBonusPicker({
   initialSetBonuses,
   classType,
   vendorItems,

@@ -385,7 +385,7 @@ export async function downloadManifestComponents(
   return manifest as AllDestinyManifestComponents;
 }
 
-export async function deleteManifestCache() {
+async function deleteManifestCache() {
   localStorage.removeItem(localStorageKey);
   await Promise.all(
     (await keys()).map(async (key) => {

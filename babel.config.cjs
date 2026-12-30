@@ -55,8 +55,6 @@ module.exports = function (api) {
       // Optimize React components at the cost of some memory by automatically
       // factoring out constant/inline JSX fragments
       '@babel/plugin-transform-react-constant-elements',
-      // This transform is not compatible with React 19
-      // '@babel/plugin-transform-react-inline-elements',
     );
   } else {
     if (!isTest) {

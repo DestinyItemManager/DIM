@@ -74,7 +74,7 @@ const downloadButtonSettings = [
   { categoryId: ['ghosts'], csvType: 'ghost' as const, label: tl('Bucket.Ghost') },
 ];
 
-export const MemoRow = memo(TableRow);
+const MemoRow = memo(TableRow);
 
 const EXPAND_INCREMENT = 20;
 

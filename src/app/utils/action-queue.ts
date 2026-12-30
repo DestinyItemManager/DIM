@@ -40,11 +40,3 @@ export function queueAction<K>(fn: () => Promise<K>): Promise<K> {
 
   return wrappedPromise;
 }
-
-// Wrap a function to produce a function that will be queued when invoked
-export function queuedAction<T extends unknown[], K>(
-  fn: (...args: T) => Promise<K>,
-  context?: unknown,
-): (...args: T) => Promise<K> {
-  return (...args: T) => queueAction(() => fn.apply(context, args));
-}

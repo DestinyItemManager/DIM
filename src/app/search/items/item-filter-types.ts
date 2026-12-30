@@ -7,7 +7,7 @@ import { DimStore } from 'app/inventory/store-types';
 import { Loadout } from 'app/loadout/loadout-types';
 import { LoadoutsByItem } from 'app/loadout/selectors';
 import { FilterDefinition } from 'app/search/filter-types';
-import { FiltersMap, SearchConfig } from 'app/search/search-config';
+import { SearchConfig } from 'app/search/search-config';
 import { Settings } from 'app/settings/initial-settings';
 import { WishListRoll } from 'app/wishlists/types';
 import { InventoryWishListRoll } from 'app/wishlists/wishlists';
@@ -47,7 +47,5 @@ export interface SuggestionsContext {
 }
 
 export type ItemFilterDefinition = FilterDefinition<DimItem, FilterContext, SuggestionsContext>;
-
-export type ItemFilterMap = FiltersMap<DimItem, FilterContext, SuggestionsContext>;
 
 export type ItemSearchConfig = SearchConfig<DimItem, FilterContext, SuggestionsContext>;
