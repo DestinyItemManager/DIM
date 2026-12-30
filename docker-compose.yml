@@ -3,12 +3,12 @@ version: '3'
 services:
   webpack:
     container_name: dim-webpack
-    image: node:24
+    image: node:26
     ports:
       - 8080:8080
     working_dir: /usr/src/app
     command: >
-      bash -c "git config --global --add safe.directory /usr/src/app && corepack enable && pnpm install --frozen-lockfile --prefer-offline && pnpm start"
+      bash -c "git config --global --add safe.directory /usr/src/app && npm install -g pnpm && pnpm install --frozen-lockfile --prefer-offline && pnpm start"
     environment:
       - NODE_ENV=development
       - DOCKER=true

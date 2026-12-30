@@ -65,7 +65,11 @@ export default function SearchHistory() {
   const headers: [string, React.ReactNode, SortDirection][] = [
     ['last_used', t('SearchHistory.Date'), SortDirection.DESC],
     ['times_used', t('SearchHistory.UsageCount'), SortDirection.DESC],
-    ['starred', <AppIcon key="star" icon={starIcon} />, SortDirection.DESC],
+    [
+      'starred',
+      <AppIcon title={t('Header.SaveSearch')} key="star" icon={starIcon} />,
+      SortDirection.DESC,
+    ],
     ['query', t('SearchHistory.Query'), SortDirection.ASC],
   ];
 
@@ -127,7 +131,7 @@ export default function SearchHistory() {
                     title={t('Header.DeleteSearch')}
                     className={styles.iconButton}
                   >
-                    <AppIcon icon={closeIcon} />
+                    <AppIcon ariaHidden icon={closeIcon} />
                   </button>
                 </td>
                 <td className={styles.date}>{new Date(search.lastUsage).toLocaleString()}</td>
@@ -137,9 +141,10 @@ export default function SearchHistory() {
                     type="button"
                     className={styles.iconButton}
                     onClick={() => toggleSaved(search)}
+                    aria-pressed={search.saved}
                     title={t('Header.SaveSearch')}
                   >
-                    <AppIcon icon={search.saved ? starIcon : starOutlineIcon} />
+                    <AppIcon ariaHidden icon={search.saved ? starIcon : starOutlineIcon} />
                   </button>
                 </td>
                 <td>{search.query}</td>
@@ -173,6 +178,7 @@ function ColumnHeader({
       {children}
       {sort && (
         <AppIcon
+          ariaHidden
           className={styles.sorter}
           icon={sort.sort === SortDirection.DESC ? faCaretDown : faCaretUp}
         />

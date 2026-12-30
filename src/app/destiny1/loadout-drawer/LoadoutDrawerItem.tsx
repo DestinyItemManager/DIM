@@ -26,7 +26,11 @@ export default function LoadoutDrawerItem({
     <ClosableContainer onClose={onClose}>
       <ConnectedInventoryItem item={item} onClick={(e) => equip(resolvedLoadoutItem, e)} />
       {item.bucket.hash === BucketHashes.Subclass && (
-        <ClassIcon classType={item.classType} className={styles.classIcon} />
+        <ClassIcon
+          title={item.classTypeNameLocalized}
+          classType={item.classType}
+          className={styles.classIcon}
+        />
       )}
     </ClosableContainer>
   );

@@ -13,6 +13,7 @@ import { filterMap } from 'app/utils/collections';
 import { isD1Item } from 'app/utils/item-utils';
 import { DestinyInventoryItemDefinition, TierType } from 'bungie-api-ts/destiny2';
 import { ItemCategoryHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
+import { memoize } from 'es-toolkit';
 import memoizeOne from 'memoize-one';
 import { ItemFilterDefinition } from '../item-filter-types';
 
@@ -108,7 +109,7 @@ const freeformFilters: ItemFilterDefinition[] = [
     format: 'freeform',
     filter: ({ filterValue, language, d2Definitions }) => {
       const startWord = startWordRegexp(plainString(filterValue, language), language);
-      const test = (s: string) => startWord.test(plainString(s, language));
+      const test = memoize((s: string) => startWord.test(plainString(s, language)));
       return (item) =>
         (isD1Item(item) &&
           item.talentGrid &&
@@ -160,7 +161,7 @@ const freeformFilters: ItemFilterDefinition[] = [
       }
     },
     filter: ({ lhs, filterValue, language, d2Definitions }) => {
-      const test = matchText(filterValue, language, /* exact */ lhs === 'exactperk');
+      const test = memoize(matchText(filterValue, language, /* exact */ lhs === 'exactperk'));
       return (item) =>
         (isD1Item(item) &&
           testStringsFromDisplayPropertiesMap(test, item.talentGrid?.nodes, false)) ||
@@ -174,7 +175,7 @@ const freeformFilters: ItemFilterDefinition[] = [
     format: 'freeform',
     filter: ({ filterValue, getNotes, language, d2Definitions }) => {
       filterValue = plainString(filterValue, language);
-      const test = (s: string) => plainString(s, language).includes(filterValue);
+      const test = memoize((s: string) => plainString(s, language).includes(filterValue));
       return (item) => {
         const notes = getNotes(item);
         return (

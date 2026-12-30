@@ -9,7 +9,7 @@ declare global {
 
 window.dataLayer ||= [];
 
-export function ga(..._args: any[]) {
+function ga(..._args: any[]) {
   // Google Analytics actually requires that we push arguments here, not _args!
   // eslint-disable-next-line prefer-rest-params
   window.dataLayer.push(arguments);

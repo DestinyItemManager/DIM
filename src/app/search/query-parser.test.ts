@@ -166,6 +166,42 @@ test.each(cases)('parse |%s|', (query) => {
   expect(ast).toMatchSnapshot('ast');
 });
 
+test.each(['is:weapon) -is:locked', '(is:weapon or is:armor))', 'is:weapon -is:locked)'])(
+  'rejects %s instead of returning the part before the unmatched parenthesis',
+  (query) => {
+    const ast = parseQuery(query);
+    expect(ast.op).toBe('noop');
+    expect(ast.error).toBeInstanceOf(Error);
+  },
+);
+
+test.each([
+  'is:weapon or',
+  'is:weapon and',
+  'is:weapon or ',
+  'is:weapon and ',
+  '(is:weapon or) is:armor',
+  '(is:weapon and) is:armor',
+])('rejects |%s| with a missing operand', (query) => {
+  expect(findError(parseQuery(query))).toBeInstanceOf(Error);
+});
+
+/** Return the first parse error anywhere in the AST */
+function findError(ast: QueryAST): Error | undefined {
+  if (ast.error) {
+    return ast.error;
+  }
+  switch (ast.op) {
+    case 'and':
+    case 'or':
+      return ast.operands.map(findError).find(Boolean);
+    case 'not':
+      return findError(ast.operand);
+    default:
+      return undefined;
+  }
+}
+
 test.each(equivalentSearches)('|%s| is equivalent to |%s|', (firstQuery, secondQuery) => {
   const firstAST = parseQuery(firstQuery);
   const secondAST = parseQuery(secondQuery);
@@ -201,6 +237,18 @@ test.each(canonicalize)('|%s| is canonically |%s|', (query, expectedCanonical) =
   expect(canonicalized).toEqual(expectedCanonical);
 });
 
+test.each([
+  'is:weapon "-4fr"',
+  'is:weapon -"is:locked"',
+  '"not" is:weapon',
+  '"/*text*/" is:weapon',
+  'is:weapon ""',
+])('canonicalizing %s keeps literal search terms intact', (query) => {
+  const original = parseQuery(query);
+  const recalled = parseQuery(canonicalizeQuery(original));
+  expect(stripIndexes(recalled)).toEqual(stripIndexes(original));
+});
+
 test.each(quotes)('|%s| quoting roundtrip', (str) => {
   const quoted = quoteFilterString(str);
   const ast = parseQuery(`name:${quoted}`);
@@ -208,5 +256,34 @@ test.each(quotes)('|%s| quoting roundtrip', (str) => {
     expect(ast.args).toEqual(str.toLowerCase());
   } else {
     throw new Error(`Failed: ${quoted}`);
+  }
+});
+
+// With allowIncomplete, a filter cut off by the end of the input is returned as
+// an incomplete token rather than throwing.
+const incompleteCases: [query: string, lastToken: Partial<Token> | 'throws'][] = [
+  ['name:"arctic ha', { keyword: 'name', args: 'arctic ha', quoted: true, incomplete: true }],
+  ['"arctic ha', { keyword: 'keyword', args: 'arctic ha', quoted: true, incomplete: true }],
+  ['memento:', { keyword: 'memento', args: '', incomplete: true }],
+  ['is:bow name:', { keyword: 'name', args: '', incomplete: true }],
+  [
+    'name:"arctic haze"',
+    { keyword: 'name', args: 'arctic haze', quoted: true, incomplete: undefined },
+  ],
+  ['is:bow', { keyword: 'is', args: 'bow', incomplete: undefined }],
+  // Only the end of the input can be incomplete
+  ['name: foo', 'throws'],
+];
+
+test.each(incompleteCases)('lex incomplete |%s|', (query, lastToken) => {
+  const lex = () => [...lexer(query, { allowIncomplete: true })];
+  if (lastToken === 'throws') {
+    expect(lex).toThrow();
+    return;
+  }
+  expect(lex().at(-1)).toMatchObject(lastToken);
+  // Without the option, incomplete input still fails
+  if (lastToken.incomplete) {
+    expect(() => [...lexer(query)]).toThrow();
   }
 });

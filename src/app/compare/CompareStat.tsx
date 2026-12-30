@@ -1,4 +1,5 @@
 import AnimatedNumber from 'app/dim-ui/AnimatedNumber';
+import { t } from 'app/i18next-t';
 import RecoilStat, { recoilValue } from 'app/item-popup/RecoilStat';
 import { getCompareColor, percent } from 'app/shell/formatters';
 import { AppIcon, tunedStatIcon } from 'app/shell/icons';
@@ -63,7 +64,12 @@ export default function CompareStat({
                 [styles.smaller]: showArtificeIcon,
               })}
             >
-              <AppIcon icon={extraIcon} />
+              <AppIcon
+                title={
+                  showTunerIcon ? t('Organizer.Columns.TuningStat') : t('LoadoutBuilder.Artifice')
+                }
+                icon={extraIcon}
+              />
               {showArtificeIcon && <sup>+</sup>}
             </span>
           )}

@@ -154,7 +154,11 @@ function ItemPickerItem({
         hideSelectedSuper
       />
       {item.bucket.hash === BucketHashes.Subclass && (
-        <ClassIcon classType={item.classType} className={styles.classIcon} />
+        <ClassIcon
+          title={item.classTypeNameLocalized}
+          classType={item.classType}
+          className={styles.classIcon}
+        />
       )}
     </button>
   );

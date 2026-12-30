@@ -10,11 +10,14 @@ const tsconfigPaths = { ...tsconfig.compilerOptions.paths };
 delete tsconfigPaths['*'];
 
 export default {
-  testEnvironment: 'jsdom',
+  // jsdom, plus sharing big test data like the manifest between test files - see the file
+  testEnvironment: '<rootDir>/src/testing/jest-environment.cjs',
   reporters: ['default', 'jest-junit'],
   verbose: true,
   testTimeout: 60000,
   roots: ['<rootDir>'],
+  // Only look in src: the Playwright tests in e2e/ are run separately with `pnpm test:e2e`
+  testMatch: ['<rootDir>/src/**/?(*.)+(spec|test).[jt]s?(x)'],
   extensionsToTreatAsEsm: ['.ts', '.tsx', '.mts'],
   modulePaths: tsconfig.compilerOptions.baseUrl ? [tsconfig.compilerOptions.baseUrl] : [],
   moduleNameMapper: {
@@ -26,12 +29,6 @@ export default {
     ...pathsToModuleNameMapper(tsconfigPaths, { prefix: '<rootDir>/' }),
     '^.+\\.s?css$': 'identity-obj-proxy',
     'Library\\.mjs$': 'identity-obj-proxy',
-    // @fortawesome/fontawesome-svg-core's "import" export condition points at an
-    // ESM-syntax file in a package without "type": "module", so Jest
-    // misclassifies it as CJS and cjs-module-lexer chokes on its export
-    // statements. Force the real CJS build.
-    '^@fortawesome/fontawesome-svg-core$':
-      '<rootDir>/node_modules/@fortawesome/fontawesome-svg-core/index.js',
   },
   setupFiles: ['./src/testing/jest-setup.cjs'],
   // Redirects ESM-syntax-.js resolutions (e.g. @react-hook/* dist/module) to

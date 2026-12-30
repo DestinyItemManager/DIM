@@ -165,33 +165,46 @@ function SortEditorItem({
       as="div"
     >
       <span tabIndex={-1} onPointerDown={startDrag}>
-        <AppIcon icon={dragHandleIcon} className={styles.grip} />
+        <AppIcon ariaHidden icon={dragHandleIcon} className={styles.grip} />
       </span>
       <button
         type="button"
         role="checkbox"
         aria-checked={item.enabled}
+        aria-label={item.displayName}
         className={styles.button}
         onClick={(e) => onCommand(e, index, 'toggle')}
       >
-        <AppIcon icon={item.enabled ? faCheckSquare : faSquare} />
+        <AppIcon ariaHidden icon={item.enabled ? faCheckSquare : faSquare} />
       </button>
       <span className={styles.name} onPointerDown={startDrag}>
         {item.displayName}
       </span>
-      <button type="button" className={styles.button} onClick={(e) => onCommand(e, index, 'up')}>
-        <AppIcon icon={moveUpIcon} />
+      <button
+        type="button"
+        className={styles.button}
+        onClick={(e) => onCommand(e, index, 'up')}
+        title={t('Settings.MoveUp')}
+      >
+        <AppIcon ariaHidden icon={moveUpIcon} />
       </button>
-      <button type="button" className={styles.button} onClick={(e) => onCommand(e, index, 'down')}>
-        <AppIcon icon={moveDownIcon} />
+      <button
+        type="button"
+        className={styles.button}
+        onClick={(e) => onCommand(e, index, 'down')}
+        title={t('Settings.MoveDown')}
+      >
+        <AppIcon ariaHidden icon={moveDownIcon} />
       </button>
       <button
         type="button"
         title={t('Settings.ReverseSort')}
         className={styles.button}
         onClick={(e) => onCommand(e, index, 'direction-toggle')}
+        aria-pressed={item.reversed}
       >
         <AppIcon
+          ariaHidden
           icon={item.reversed ? maximizeIcon : minimizeIcon}
           className={
             item.enabled ? (item.reversed ? styles.sortReverse : styles.sortForward) : undefined

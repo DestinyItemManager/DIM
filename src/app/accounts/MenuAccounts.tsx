@@ -52,7 +52,7 @@ export default function MenuAccounts({
         </Link>
       ))}
       <button type="button" className={styles.logout} onClick={onLogOut}>
-        <AppIcon icon={signOutIcon} />
+        <AppIcon ariaHidden icon={signOutIcon} />
         &nbsp;
         {t('Settings.LogOut')}
       </button>

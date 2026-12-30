@@ -655,7 +655,7 @@ export function getCollectibleState(
       ? minBy(
           // Find the version of the collectible that's unlocked, if any
           Object.values(profileResponse.characterCollectibles.data)
-            .map((c) => c.collectibles[collectibleDef.hash].state)
+            .map((c) => c.collectibles[collectibleDef.hash]?.state)
             .filter((s) => s !== undefined),
           (state) => state & DestinyCollectibleState.NotAcquired,
         )

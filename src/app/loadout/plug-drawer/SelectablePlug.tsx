@@ -85,7 +85,7 @@ export default function SelectablePlug({
               disabled={!handleIncrease}
               title={t('LB.AddStack')}
             >
-              <AppIcon icon={plusIcon} />
+              <AppIcon ariaHidden icon={plusIcon} />
             </button>
             <button
               type="button"
@@ -94,7 +94,7 @@ export default function SelectablePlug({
               disabled={!handleDecrease}
               title={t('LB.RemoveStack')}
             >
-              <AppIcon icon={stack === 1 ? banIcon : minusIcon} />
+              <AppIcon ariaHidden icon={stack === 1 ? banIcon : minusIcon} />
             </button>
           </div>
         )}

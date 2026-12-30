@@ -10,7 +10,7 @@ import {
 import { useLoadStores } from 'app/inventory/store/hooks';
 import { getCurrentStore, getStore } from 'app/inventory/stores-helpers';
 import { destiny2CoreSettingsSelector, useD2Definitions } from 'app/manifest/selectors';
-import { RAID_NODE } from 'app/search/d2-known-values';
+import { DUNGEON_NODE, RAID_NODE } from 'app/search/d2-known-values';
 import { querySelector, useIsPhonePortrait } from 'app/shell/selectors';
 import { compact } from 'app/utils/collections';
 import { usePageTitle } from 'app/utils/hooks';
@@ -21,6 +21,7 @@ import { useSelector } from 'react-redux';
 import { DestinyAccount } from '../accounts/destiny-account';
 import CollapsibleTitle from '../dim-ui/CollapsibleTitle';
 import ErrorBoundary from '../dim-ui/ErrorBoundary';
+import Dungeons from './Dungeons';
 import { Event, PresentationNodeChallenges } from './Event';
 import Milestones from './Milestones';
 import Pathfinder from './Pathfinder';
@@ -87,6 +88,10 @@ export default function Progress({ account }: { account: DestinyAccount }) {
   const raidNode = defs.PresentationNode.get(RAID_NODE);
   const raidTitle = raidNode?.displayProperties.name;
 
+  const dungeonNode = defs.PresentationNode.get(DUNGEON_NODE);
+  const dungeonTitle = dungeonNode?.displayProperties.name;
+  const hasCharacterActivities = Boolean(profileInfo.characterActivities?.data?.[selectedStore.id]);
+
   const eventCardHash = profileInfo.profile.data?.activeEventCardHash;
   const activeEventCard =
     eventCardHash !== undefined ? defs.EventCard.getOptional(eventCardHash) : undefined;
@@ -135,6 +140,11 @@ export default function Progress({ account }: { account: DestinyAccount }) {
     { id: 'Quests', title: t('Progress.Quests') },
     { id: 'Items', title: t('Progress.Items') },
     raidNode && { id: 'raids', title: raidTitle },
+    dungeonNode &&
+      hasCharacterActivities && {
+        id: 'dungeons',
+        title: dungeonTitle,
+      },
   ]);
 
   return (
@@ -258,6 +268,16 @@ export default function Progress({ account }: { account: DestinyAccount }) {
               <CollapsibleTitle title={raidTitle} sectionId="raids">
                 <div className="progress-row">
                   <Raids store={selectedStore} profileInfo={profileInfo} />
+                </div>
+              </CollapsibleTitle>
+            </section>
+          )}
+
+          {dungeonNode && hasCharacterActivities && (
+            <section id="dungeons">
+              <CollapsibleTitle title={dungeonTitle} sectionId="dungeons">
+                <div className="progress-row">
+                  <Dungeons store={selectedStore} profileInfo={profileInfo} />
                 </div>
               </CollapsibleTitle>
             </section>

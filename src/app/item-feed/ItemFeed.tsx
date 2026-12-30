@@ -43,7 +43,11 @@ const Item = memo(function Item({ item, tag }: { item: DimItem; tag: TagValue | 
         <div className={styles.title}>
           {item.name}
           {item.classType !== DestinyClass.Unknown && (
-            <ClassIcon classType={item.classType} className={styles.classIcon} />
+            <ClassIcon
+              title={item.classTypeNameLocalized}
+              classType={item.classType}
+              className={styles.classIcon}
+            />
           )}
         </div>
         <Highlights item={item} />

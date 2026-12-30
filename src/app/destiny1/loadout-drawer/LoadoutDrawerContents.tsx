@@ -91,11 +91,11 @@ export default function LoadoutDrawerContents({
       <div className={styles.addTypes}>
         {showFillFromEquipped && (
           <button type="button" className="dim-button" onClick={doFillLoadoutFromEquipped}>
-            <AppIcon icon={addIcon} /> {t('Loadouts.AddEquippedItems')}
+            <AppIcon ariaHidden icon={addIcon} /> {t('Loadouts.AddEquippedItems')}
           </button>
         )}
         <button type="button" className="dim-button" onClick={doFillLoadOutFromUnequipped}>
-          <AppIcon icon={addIcon} /> {t('Loadouts.AddUnequippedItems')}
+          <AppIcon ariaHidden icon={addIcon} /> {t('Loadouts.AddUnequippedItems')}
         </button>
         {typesWithoutItems.length > 0 &&
           typesWithoutItems.map((bucket) => (
@@ -104,7 +104,7 @@ export default function LoadoutDrawerContents({
               onClick={() => pickLoadoutItem(defs, loadout, bucket, add, showItemPicker)}
               className="dim-button"
             >
-              <AppIcon icon={addIcon} /> {bucket.name}
+              <AppIcon ariaHidden icon={addIcon} /> {bucket.name}
             </a>
           ))}
       </div>

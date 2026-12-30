@@ -113,7 +113,8 @@ export default function NoBuildsFoundExplainer({
                   })
                 }
               >
-                <AppIcon icon={banIcon} /> {t('LoadoutBuilder.NoBuildsFoundExplainer.RemoveMods')}
+                <AppIcon ariaHidden icon={banIcon} />{' '}
+                {t('LoadoutBuilder.NoBuildsFoundExplainer.RemoveMods')}
               </button>
               {modRow(alwaysInvalidMods)}
             </>
@@ -488,7 +489,7 @@ export default function NoBuildsFoundExplainer({
   return (
     <div className={styles.noBuildsExplainerContainer}>
       <h3 className={styles.noBuildsFoundMsg}>
-        <AlertIcon />
+        <AlertIcon ariaHidden />
         {t('LoadoutBuilder.NoBuildsFoundExplainer.Header')}
       </h3>
       {problems.length > 0 && (

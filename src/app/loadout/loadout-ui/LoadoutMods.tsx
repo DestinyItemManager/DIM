@@ -164,7 +164,7 @@ export const LoadoutMods = memo(function LoadoutMods({
             title={t('Loadouts.PickMods')}
             onClick={() => setShowModPicker(true)}
           >
-            <AppIcon icon={addIcon} />
+            <AppIcon ariaHidden icon={addIcon} />
           </button>
         )}
       </div>

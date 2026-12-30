@@ -24,7 +24,7 @@ export default function UserGuideLink({
 
   return (
     <ExternalLink href={link} className={clsx('dim-button', className)}>
-      <AppIcon icon={helpIcon} /> {title || t('General.UserGuideLink')}
+      <AppIcon ariaHidden icon={helpIcon} /> {title || t('General.UserGuideLink')}
     </ExternalLink>
   );
 }

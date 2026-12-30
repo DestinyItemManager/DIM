@@ -7,6 +7,8 @@ import React, {
   use,
   useCallback,
   useEffect,
+  useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -34,6 +36,12 @@ interface Props {
    * The children of this component define the content that will trigger the tooltip.
    */
   children?: React.ReactNode;
+  /**
+   * When the children are only a picture (no text and no controls), they're exposed to
+   * screen readers as a single image named with this. It defaults to the tooltip when that's a
+   * string, so it's only needed for richer tooltips.
+   */
+  label?: string;
   /** By default everything gets wrapped in a div, but you can choose a different element type here. */
   elementType?: React.ElementType;
   className?: string;
@@ -60,6 +68,10 @@ interface TooltipCustomization {
 const TooltipContext = createContext<React.Dispatch<
   React.SetStateAction<TooltipCustomization>
 > | null>(null);
+
+// Elements that have their own name, so a trigger containing one isn't just a picture
+const controlSelector =
+  'a[href], button, input, select, textarea, [tabindex], [role="button"], [role="link"]';
 
 /**
  * <PressTip.Control /> can be used to have a controlled version of the PressTip
@@ -88,8 +100,38 @@ function Control({
   placement,
   wide,
   minimal,
+  label,
   ...rest
 }: ControlProps) {
+  // Name triggers that are only a picture, such as an icon, so screen readers have
+  // something to read. Ones with text or controls in them already have a name. This
+  // sets the attributes directly, since we can only tell once the children are rendered.
+  const name = label ?? (typeof tooltip === 'string' ? tooltip : undefined);
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    if (
+      !name ||
+      !trigger ||
+      trigger.hasAttribute('aria-label') ||
+      trigger.textContent?.trim() ||
+      trigger.querySelector(controlSelector)
+    ) {
+      return;
+    }
+    const originalRole = trigger.getAttribute('role');
+    trigger.setAttribute('role', 'img');
+    trigger.setAttribute('aria-label', name);
+    return () => {
+      if (originalRole) {
+        trigger.setAttribute('role', originalRole);
+      } else {
+        trigger.removeAttribute('role');
+      }
+      trigger.removeAttribute('aria-label');
+    };
+    // Check again whenever the children change
+  }, [children, name, triggerRef]);
+  const tooltipId = useId();
   const tooltipContents = useRef<HTMLDivElement>(null);
   const pressTipRoot = use(PressTipRoot);
   const [customization, customizeTooltip] = useState<TooltipCustomization>({ className: null });
@@ -104,10 +146,28 @@ function Control({
     [open],
   );
 
+  // Have screen readers read the tooltip along with the focused element
+  const hasTooltip = Boolean(tooltip);
+  useEffect(() => {
+    const focused = document.activeElement;
+    if (!open || !hasTooltip || !focused || !triggerRef.current?.contains(focused)) {
+      return;
+    }
+    const original = focused.getAttribute('aria-describedby');
+    focused.setAttribute('aria-describedby', original ? `${original} ${tooltipId}` : tooltipId);
+    return () => {
+      if (original) {
+        focused.setAttribute('aria-describedby', original);
+      } else {
+        focused.removeAttribute('aria-describedby');
+      }
+    };
+  }, [open, hasTooltip, tooltipId, triggerRef]);
+
   if (!tooltip) {
     const { style } = rest;
     return (
-      <Component className={className} style={style} {...rest}>
+      <Component ref={triggerRef} className={className} style={style} {...rest}>
         {children}
       </Component>
     );
@@ -121,6 +181,8 @@ function Control({
       {open &&
         createPortal(
           <div
+            id={tooltipId}
+            role="tooltip"
             className={clsx(styles.tooltip, customization.className, {
               [styles.wideTooltip]: wide,
               [styles.minimalTooltip]: minimal,
@@ -264,7 +326,8 @@ const hoverTime = 100; // ms that the cursor can be over the target before the p
 const pressTime = 300; // ms that the element can be pressed before the presstip shows
 
 /**
- * A "press tip" is a tooltip that can be shown by pressing on an element, or via hover.
+ * A "press tip" is a tooltip that can be shown by pressing on an element, via hover, or by
+ * moving keyboard focus to something inside it.
  *
  * Tooltip content can be any React element, and can be updated through React.
  *
@@ -289,8 +352,8 @@ export function PressTip(props: Props) {
   const touchStartTime = useRef<number>(0);
   // The triggering element
   const ref = useRef<HTMLDivElement>(null);
-  // Allow us to distinguish between press and hover gestures
-  const startEvent = useRef<'pointerdown' | 'pointerenter'>(undefined);
+  // Allow us to distinguish between press and hover gestures, and keyboard focus
+  const startEvent = useRef<'pointerdown' | 'pointerenter' | 'focus'>(undefined);
   // Absolute timestamp within which we will suppress clicks
   const suppressClickUntil = useRef<number>(0);
   const [open, setOpen] = useState<boolean>(false);
@@ -299,6 +362,8 @@ export function PressTip(props: Props) {
     // Ignore events that aren't paired up
     if (
       !startEvent.current ||
+      // Tooltips opened by keyboard focus stay until blur or Escape
+      startEvent.current === 'focus' ||
       (e.type === 'pointerup' && startEvent.current === 'pointerenter') ||
       (e.type === 'pointerleave' && startEvent.current === 'pointerdown')
     ) {
@@ -355,6 +420,43 @@ export function PressTip(props: Props) {
     }, hoverDelay);
   }, []);
 
+  const hasTooltip = Boolean(props.tooltip);
+  const handleFocus = useCallback(
+    (e: React.FocusEvent) => {
+      if (
+        !hasTooltip ||
+        // React also bubbles events from portals, such as a sheet opened by the children
+        !e.currentTarget.contains(e.target) ||
+        // Clicking a button focuses it too, but that shouldn't show the tooltip
+        !e.target.matches(':focus-visible')
+      ) {
+        return;
+      }
+      clearTimeout(timer.current);
+      startEvent.current = 'focus';
+      setOpen(true);
+    },
+    [hasTooltip],
+  );
+
+  const closeFocusTooltip = useCallback(() => {
+    if (startEvent.current === 'focus') {
+      startEvent.current = undefined;
+      setOpen(false);
+    }
+  }, []);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Escape' && startEvent.current === 'focus') {
+        // Only close the tooltip, not the sheet or popup it's in
+        e.stopPropagation();
+        closeFocusTooltip();
+      }
+    },
+    [closeFocusTooltip],
+  );
+
   // Stop the hover timer when the component unmounts
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -382,6 +484,9 @@ export function PressTip(props: Props) {
       capture. */
       onLostPointerCapture={closeToolTip}
       onClick={absorbClick}
+      onFocus={handleFocus}
+      onBlur={closeFocusTooltip}
+      onKeyDown={handleKeyDown}
       {...props}
     />
   );

@@ -10,7 +10,7 @@ export default function HelpLink({ helpLink }: { helpLink?: string }) {
 
   return (
     <ExternalLink className={styles.helpLink} title={t('General.UserGuideLink')} href={helpLink}>
-      <AppIcon icon={helpIcon} />
+      <AppIcon ariaHidden icon={helpIcon} />
     </ExternalLink>
   );
 }

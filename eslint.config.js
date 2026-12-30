@@ -94,7 +94,7 @@ export default tseslint.config(
       'jsx-a11y/no-noninteractive-tabindex': 'error',
       'jsx-a11y/no-redundant-roles': 'error',
       'jsx-a11y/role-has-required-aria-props': 'error',
-      'jsx-a11y/role-supports-aria-props': 'error',
+      // role-supports-aria-props is left out: it doesn't know aria-description is global in ARIA 1.3
     },
   },
   {
@@ -465,6 +465,13 @@ export default tseslint.config(
     rules: {
       // We don't want to allow importing test modules in app modules, but of course you can do it in other test modules.
       'no-restricted-imports': 'off',
+    },
+  },
+  {
+    name: 'e2e',
+    files: ['e2e/**/*.ts'],
+    rules: {
+      'no-console': 'off',
     },
   },
 );

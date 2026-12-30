@@ -3,6 +3,7 @@ import { reportException } from 'app/utils/sentry';
 import { HashLookupFailure } from '../destiny2/definitions';
 import { setD1Manifest } from '../manifest/actions';
 import { getManifest } from '../manifest/d1-manifest-service';
+import type { AllD1DestinyManifestComponents } from './d1-manifest-types';
 import {
   D1ActivityDefinition,
   D1ActivityTypeDefinition,
@@ -86,35 +87,44 @@ export function getDefinitions(force = false): ThunkResult<D1ManifestDefinitions
     if (existingManifest && !force) {
       return existingManifest;
     }
-    const defs: { [table: string]: any; isDestiny2: false } = {
-      isDestiny2: false,
-    };
-    for (const tableShort of allTables) {
-      const table = `Destiny${tableShort}Definition` as const;
-      const dbTable = db[table];
-      defs[tableShort] = {
-        get(id: number, requestor?: { hash: number } | string | number) {
-          if (!dbTable) {
-            throw new Error(`Table ${table} does not exist in the manifest`);
-          }
-          const dbEntry = dbTable[id];
-          if (!dbEntry) {
-            const requestingEntryInfo =
-              typeof requestor === 'object' ? requestor.hash : String(requestor);
-            reportException(`hashLookupFailureD1`, new HashLookupFailure(table, id), {
-              requestingEntryInfo,
-              failedHash: id,
-              failedComponent: table,
-            });
-          }
-          return dbEntry;
-        },
-        getAll() {
-          return dbTable;
-        },
-      };
-    }
-    dispatch(setD1Manifest(defs as D1ManifestDefinitions));
-    return defs as D1ManifestDefinitions;
+    const defs = buildD1DefinitionsFromManifest(db);
+    dispatch(setD1Manifest(defs));
+    return defs;
   };
+}
+
+/**
+ * Wrap the raw manifest tables in lookup functions. Separate from getDefinitions so tests can
+ * build definitions from a manifest they loaded themselves.
+ */
+export function buildD1DefinitionsFromManifest(db: AllD1DestinyManifestComponents) {
+  const defs: { [table: string]: any; isDestiny2: false } = {
+    isDestiny2: false,
+  };
+  for (const tableShort of allTables) {
+    const table = `Destiny${tableShort}Definition` as const;
+    const dbTable = db[table];
+    defs[tableShort] = {
+      get(id: number, requestor?: { hash: number } | string | number) {
+        if (!dbTable) {
+          throw new Error(`Table ${table} does not exist in the manifest`);
+        }
+        const dbEntry = dbTable[id];
+        if (!dbEntry) {
+          const requestingEntryInfo =
+            typeof requestor === 'object' ? requestor.hash : String(requestor);
+          reportException(`hashLookupFailureD1`, new HashLookupFailure(table, id), {
+            requestingEntryInfo,
+            failedHash: id,
+            failedComponent: table,
+          });
+        }
+        return dbEntry;
+      },
+      getAll() {
+        return dbTable;
+      },
+    };
+  }
+  return defs as D1ManifestDefinitions;
 }

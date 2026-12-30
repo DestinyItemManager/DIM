@@ -29,6 +29,7 @@ export default function Account({
         .map((platformType, index) =>
           platformType in PLATFORM_ICONS ? (
             <AppIcon
+              title={PLATFORM_LABELS[platformType]}
               key={platformType}
               className={clsx({ [styles.first]: index === 0 })}
               icon={PLATFORM_ICONS[platformType]!}

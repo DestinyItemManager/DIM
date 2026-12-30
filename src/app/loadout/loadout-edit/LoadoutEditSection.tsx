@@ -53,7 +53,7 @@ export default function LoadoutEditSection({
           disabled: fillFromEquippedDisabled,
           content: (
             <>
-              <AppIcon icon={downloadIcon} /> {t('Loadouts.FillFromEquipped')}
+              <AppIcon ariaHidden icon={downloadIcon} /> {t('Loadouts.FillFromEquipped')}
             </>
           ),
         }
@@ -64,7 +64,7 @@ export default function LoadoutEditSection({
           onSelected: onSyncFromEquipped,
           content: (
             <>
-              <AppIcon icon={downloadIcon} /> {t('Loadouts.SyncFromEquipped')}
+              <AppIcon ariaHidden icon={downloadIcon} /> {t('Loadouts.SyncFromEquipped')}
             </>
           ),
         }
@@ -75,7 +75,7 @@ export default function LoadoutEditSection({
           onSelected: onFillFromInventory,
           content: (
             <>
-              <AppIcon icon={downloadIcon} /> {t('Loadouts.FillFromInventory')}
+              <AppIcon ariaHidden icon={downloadIcon} /> {t('Loadouts.FillFromInventory')}
               {fillFromInventoryCount !== undefined && ` (${fillFromInventoryCount})`}
             </>
           ),
@@ -87,7 +87,7 @@ export default function LoadoutEditSection({
           onSelected: onRandomize,
           content: (
             <>
-              <AppIcon icon={faRandom} />{' '}
+              <AppIcon ariaHidden icon={faRandom} />{' '}
               {!hasRandomizeQuery ? t('Loadouts.RandomizeButton') : t('Loadouts.RandomizeSearch')}
             </>
           ),
@@ -99,7 +99,7 @@ export default function LoadoutEditSection({
           onSelected: onClearPerks,
           content: (
             <>
-              <AppIcon icon={clearIcon} /> {t('Loadouts.ClearPerks')}
+              <AppIcon ariaHidden icon={clearIcon} /> {t('Loadouts.ClearPerks')}
             </>
           ),
         }
@@ -109,7 +109,7 @@ export default function LoadoutEditSection({
       onSelected: onClear,
       content: (
         <>
-          <AppIcon icon={clearIcon} /> {t('Loadouts.ClearSection')}
+          <AppIcon ariaHidden icon={clearIcon} /> {t('Loadouts.ClearSection')}
         </>
       ),
     },
@@ -119,7 +119,7 @@ export default function LoadoutEditSection({
           onSelected: onClearLoadoutParameters,
           content: (
             <>
-              <AppIcon icon={clearIcon} /> {t('Loadouts.ClearLoadoutParameters')}
+              <AppIcon ariaHidden icon={clearIcon} /> {t('Loadouts.ClearLoadoutParameters')}
             </>
           ),
         }
@@ -133,7 +133,7 @@ export default function LoadoutEditSection({
           <h3>{title}</h3>
           {titleInfo !== undefined && (
             <PressTip tooltip={titleInfo}>
-              <AppIcon icon={helpIcon} />
+              <AppIcon ariaHidden icon={helpIcon} />
             </PressTip>
           )}
         </div>
@@ -144,7 +144,7 @@ export default function LoadoutEditSection({
             onClick={onClear}
             title={t('Loadouts.ClearSection')}
           >
-            <AppIcon icon={disabledIcon} />
+            <AppIcon ariaHidden icon={disabledIcon} />
           </button>
         )}
         <Dropdown label={t('Loadouts.Actions', { title })} kebab options={options} />

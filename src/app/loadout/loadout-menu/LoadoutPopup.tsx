@@ -11,6 +11,7 @@ import {
   unlockedPlugSetItemsSelector,
 } from 'app/inventory/selectors';
 import { DimStore } from 'app/inventory/store-types';
+import { getClassTypeNameLocalized } from 'app/inventory/store/d2-item-factory';
 import { powerLevelSelector } from 'app/inventory/store/selectors';
 import { itemLevelingLoadout, itemMoveLoadout } from 'app/loadout-drawer/auto-loadouts';
 import { applyLoadout } from 'app/loadout-drawer/loadout-apply';
@@ -196,7 +197,7 @@ export default function LoadoutPopup({
         {!filteringLoadouts && query.length > 0 && (
           <li className={styles.menuItem}>
             <span onClick={applySearchLoadout}>
-              <AppIcon icon={searchIcon} />
+              <AppIcon ariaHidden icon={searchIcon} />
               <span>{t('Loadouts.ApplySearch', { query })}</span>
             </span>
           </li>
@@ -205,7 +206,7 @@ export default function LoadoutPopup({
         {!filteringLoadouts && !dimStore.isVault && (
           <li className={styles.menuItem}>
             <span onClick={onStartFarming}>
-              <AppIcon icon={engramIcon} />
+              <AppIcon ariaHidden icon={engramIcon} />
               <span>
                 {t('FarmingMode.FarmingMode')}{' '}
                 <span className={styles.note}>{t('FarmingMode.FarmingModeNote')}</span>
@@ -217,17 +218,17 @@ export default function LoadoutPopup({
         {!filteringLoadouts && dimStore.destinyVersion === 2 && (
           <li className={styles.menuItem}>
             <Link to="../loadouts" onClick={setLoadoutPageStore}>
-              <AppIcon icon={faList} />
+              <AppIcon ariaHidden icon={faList} />
               <span>{t('Loadouts.ManageLoadouts')}</span>
             </Link>
-            <AppIcon icon={rightArrowIcon} className={styles.note} />
+            <AppIcon ariaHidden icon={rightArrowIcon} className={styles.note} />
           </li>
         )}
 
         {!filteringLoadouts && (
           <li className={styles.menuItem}>
             <span onClick={makeNewLoadout}>
-              <AppIcon icon={addIcon} />
+              <AppIcon ariaHidden icon={addIcon} />
               <span>{t('Loadouts.Create')}</span>
             </span>
           </li>
@@ -262,7 +263,7 @@ export default function LoadoutPopup({
               title={previousLoadout.name}
               onClick={() => applySavedLoadout(previousLoadout, { filterToEquipped: true })}
             >
-              <AppIcon icon={undoIcon} />
+              <AppIcon ariaHidden icon={undoIcon} />
               {previousLoadout.name}
             </span>
             <span className={styles.altButton} onClick={() => applySavedLoadout(previousLoadout)}>
@@ -285,7 +286,7 @@ export default function LoadoutPopup({
               <>
                 <li className={styles.menuItem}>
                   <span onClick={makeItemLevelingLoadout}>
-                    <AppIcon icon={levellingIcon} />
+                    <AppIcon ariaHidden icon={levellingIcon} />
                     <span>{t('Loadouts.ItemLeveling')}</span>
                   </span>
                 </li>
@@ -293,7 +294,7 @@ export default function LoadoutPopup({
                 {numPostmasterItemsTotal > 0 && (
                   <li className={styles.menuItem}>
                     <span onClick={doMakeRoomForPostmaster}>
-                      <AppIcon icon={sendIcon} />
+                      <AppIcon ariaHidden icon={sendIcon} />
                       <span>{t('Loadouts.MakeRoom')}</span>
                     </span>
                   </li>
@@ -316,7 +317,13 @@ export default function LoadoutPopup({
                 <ModificationsIcon className={styles.modificationIcon} />
               )}
               {(dimStore.isVault || loadout.classType === DestinyClass.Unknown) && (
-                <ClassIcon className={styles.loadoutTypeIcon} classType={loadout.classType} />
+                <ClassIcon
+                  {...(defs.isDestiny2
+                    ? { title: getClassTypeNameLocalized(defs)(loadout.classType) }
+                    : { ariaHidden: true })}
+                  className={styles.loadoutTypeIcon}
+                  classType={loadout.classType}
+                />
               )}
               {isMissingItems(defs, allItems, dimStore.id, loadout) && (
                 <AlertIcon
@@ -331,7 +338,7 @@ export default function LoadoutPopup({
               title={t('Loadouts.Edit')}
               onClick={() => editLoadout(loadout, dimStore.id)}
             >
-              <AppIcon icon={editIcon} />
+              <AppIcon ariaHidden icon={editIcon} />
             </span>
           </li>
         ))}
@@ -393,7 +400,7 @@ function RandomLoadoutButton({
     <li className={styles.menuItem}>
       {dialog}
       <span onClick={applyRandomLoadout}>
-        <AppIcon icon={faRandom} />
+        <AppIcon ariaHidden icon={faRandom} />
         <span>{query.length > 0 ? t('Loadouts.RandomizeSearch') : t('Loadouts.Randomize')}</span>
       </span>
       <span className={styles.altButton} onClick={() => dispatch(createRandomLoadout(store))}>

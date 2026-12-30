@@ -102,7 +102,7 @@ export function getColumnSelectionId(column: ColumnDefinition) {
 }
 
 // Some stat labels are long. This lets us replace them with i18n
-export const statLabels: LookupTable<StatHashes, I18nKey> = {
+const statLabels: LookupTable<StatHashes, I18nKey> = {
   [StatHashes.RoundsPerMinute]: tl('Organizer.Stats.RPM'),
   [StatHashes.ReloadSpeed]: tl('Organizer.Stats.Reload'),
   [StatHashes.AimAssistance]: tl('Organizer.Stats.Aim'),
@@ -314,7 +314,7 @@ export function getColumns(
         csv: destinyVersion === 2 ? 'Power' : 'Light',
         className: styles.centered,
         headerClassName: styles.centered,
-        header: <AppIcon icon={powerIndicatorIcon} />,
+        header: <AppIcon title={t('Organizer.Columns.Power')} icon={powerIndicatorIcon} />,
         dropdownLabel: t('Organizer.Columns.Power'),
         value: (item) => item.power,
         defaultSort: SortDirection.DESC,
@@ -365,13 +365,14 @@ export function getColumns(
       }),
     c({
       id: 'locked',
-      header: <AppIcon icon={lockIcon} />,
+      header: <AppIcon title={t('Organizer.Columns.Locked')} icon={lockIcon} />,
       csv: 'Locked',
       className: styles.centered,
       headerClassName: styles.centered,
       dropdownLabel: t('Organizer.Columns.Locked'),
       value: (i) => i.locked,
-      cell: (value) => (value ? <AppIcon icon={lockIcon} /> : undefined),
+      cell: (value) =>
+        value ? <AppIcon title={t('Organizer.Columns.Locked')} icon={lockIcon} /> : undefined,
       defaultSort: SortDirection.DESC,
       filter: (value) => `${value ? '' : '-'}is:locked`,
     }),
@@ -394,7 +395,7 @@ export function getColumns(
       headerClassName: styles.centered,
       defaultSort: SortDirection.DESC,
       value: (item) => item.holofoil,
-      cell: (value) => value && <AppIcon icon={faCheck} />,
+      cell: (value) => value && <AppIcon title={t('Organizer.Columns.Holofoil')} icon={faCheck} />,
       filter: (value) => `${value ? '' : '-'}is:holofoil`,
       csv: 'Holofoil',
     }),
@@ -423,7 +424,7 @@ export function getColumns(
       !isSpreadsheet &&
       c({
         id: 'wishList',
-        header: <AppIcon icon={thumbsUpIcon} />,
+        header: <AppIcon title={t('Organizer.Columns.WishList')} icon={thumbsUpIcon} />,
         dropdownLabel: t('Organizer.Columns.WishList'),
         className: styles.centered,
         headerClassName: styles.centered,
@@ -434,6 +435,7 @@ export function getColumns(
         cell: (value) =>
           value !== undefined ? (
             <AppIcon
+              title={value ? t('Item.ThumbsUp') : t('Item.ThumbsDown')}
               icon={value ? thumbsUpIcon : thumbsDownIcon}
               className={value ? styles.positive : styles.negative}
             />
@@ -508,10 +510,11 @@ export function getColumns(
         csv: (value) => ['Seasonal Mod', value ?? ''],
       }),
     destinyVersion === 1 &&
-      c({
+      c<number>({
         id: 'percentComplete',
         header: t('Organizer.Columns.PercentComplete'),
-        csv: '% Leveled',
+        // A whole-number percent, like the other percentages in the CSV
+        csv: (_value, item) => ['% Leveled', Math.round(item.percentComplete * 100)],
         value: (item) => item.percentComplete,
         cell: (value) => percent(value),
         filter: (value) => `percentage:>=${value}`,

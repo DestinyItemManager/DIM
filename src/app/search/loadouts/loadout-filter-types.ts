@@ -5,7 +5,7 @@ import { DimStore } from 'app/inventory/store-types';
 import { Loadout } from 'app/loadout/loadout-types';
 import { LoadoutsByItem } from 'app/loadout/selectors';
 import { FilterDefinition } from '../filter-types';
-import { FiltersMap, SearchConfig } from '../search-config';
+import { SearchConfig } from '../search-config';
 
 /**
  * A slice of data that could be used by loadout filter functions to
@@ -43,8 +43,6 @@ export type LoadoutFilterDefinition = FilterDefinition<
   LoadoutFilterContext,
   LoadoutSuggestionsContext
 >;
-
-export type LoadoutFilterMap = FiltersMap<Loadout, LoadoutFilterContext, LoadoutSuggestionsContext>;
 
 export type LoadoutSearchConfig = SearchConfig<
   Loadout,

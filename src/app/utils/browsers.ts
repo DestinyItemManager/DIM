@@ -33,7 +33,7 @@ export function isMac() {
 }
 
 const android = navigator.userAgent.includes('Android');
-export function isAndroid() {
+function isAndroid() {
   return android;
 }
 

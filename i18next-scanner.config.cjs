@@ -54,6 +54,8 @@ module.exports = {
       jsonIndent: 2,
       lineEnding: '\n',
     },
+    // The JSON format i18next uses now, with _one/_other plural suffixes. The scanner defaults to v3.
+    compatibilityJSON: 'v4',
     context: true,
     contextFallback: true,
     contextDefaultValues: ['male', 'female'],

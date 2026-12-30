@@ -107,8 +107,6 @@ interface LoadoutBuilderConfiguration {
   // e.g. setTierFilter: 'all' | 'betterInAllStats' | 'betterInTotalTier' (as an enum...)
 }
 
-export type LoadoutBuilderState = LoadoutBuilderUI & LoadoutBuilderConfiguration;
-
 export function warnMissingClass(classType: DestinyClass, defs: D2ManifestDefinitions) {
   const missingClassName = Object.values(defs.Class.getAll()).find(
     (c) => c.classType === classType,
@@ -293,7 +291,7 @@ type LoadoutBuilderUIAction =
 export type LoadoutBuilderAction =
   LoadoutBuilderConfigAction | LoadoutBuilderUIAction | { type: 'undo' } | { type: 'redo' };
 
-function lbUIReducer(state: LoadoutBuilderUI, action: LoadoutBuilderUIAction) {
+function lbUIReducer(state: LoadoutBuilderUI, action: LoadoutBuilderUIAction): LoadoutBuilderUI {
   switch (action.type) {
     case 'openCompareDrawer':
       return { ...state, compareSet: action.compareSet };
@@ -581,7 +579,10 @@ function lbConfigReducer(defs: D2ManifestDefinitions) {
   };
 }
 
-function updateLoadout(state: LoadoutBuilderConfiguration, updateFn: LoadoutUpdateFunction) {
+function updateLoadout(
+  state: LoadoutBuilderConfiguration,
+  updateFn: LoadoutUpdateFunction,
+): LoadoutBuilderConfiguration {
   return {
     ...state,
     loadout: updateFn(state.loadout),

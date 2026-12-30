@@ -32,7 +32,7 @@ export function OptimizerButton({
       to={`/${account.membershipId}/d${account.destinyVersion}/optimizer`}
       state={{ loadout, storeId, strictUpgradeStatConstraints }}
     >
-      <AppIcon icon={faCalculator} />{' '}
+      <AppIcon ariaHidden icon={faCalculator} />{' '}
       {missingArmor ? t('Loadouts.PickArmor') : t('Loadouts.OpenInOptimizer')}
     </Link>
   );

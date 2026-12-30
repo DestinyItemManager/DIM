@@ -99,15 +99,15 @@ export default function ErrorPanel({
         <div className={styles.links}>
           {!ourFault && (
             <ExternalLink href={bungieHelpLink} className="dim-button">
-              <AppIcon icon={mastodonIcon} /> {bungieHelpAccount}
+              <AppIcon ariaHidden icon={mastodonIcon} /> {bungieHelpAccount}
             </ExternalLink>
           )}
           <ExternalLink href={troubleshootingLink} className="dim-button">
-            <AppIcon icon={helpIcon} /> {t('ErrorPanel.Troubleshooting')}
+            <AppIcon ariaHidden icon={helpIcon} /> {t('ErrorPanel.Troubleshooting')}
           </ExternalLink>
           {showReload && (
             <div className="dim-button" onClick={() => window.location.reload()}>
-              <AppIcon icon={refreshIcon} /> Reload
+              <AppIcon ariaHidden icon={refreshIcon} /> Reload
             </div>
           )}
         </div>

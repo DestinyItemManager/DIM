@@ -21,7 +21,6 @@ import { recentSearchComparator } from 'app/search/autocomplete';
 import { CUSTOM_TOTAL_STAT_HASH } from 'app/search/d2-known-values';
 import { FilterContext } from 'app/search/items/item-filter-types';
 import { buildItemFiltersMap } from 'app/search/items/item-search-filter';
-import { LoadoutFilterContext } from 'app/search/loadouts/loadout-filter-types';
 import { buildLoadoutsFiltersMap } from 'app/search/loadouts/loadout-search-filter';
 import { parseAndValidateQuery } from 'app/search/search-filter';
 import { count, isEmpty, uniqBy } from 'app/utils/collections';
@@ -184,30 +183,28 @@ export const dimApi = (
       };
 
     case getType(actions.profileLoadedFromIDB): {
-      // When loading from IDB, merge with current state
-      if (state.updateQueue) {
-        // Undo all the changes, starting with the most recent
-        state = state.updateQueue
-          .toReversed()
-          .reduce(
-            (state, update) => produce(state, (draft) => reverseUpdateLocally(draft, update)),
-            state,
-          );
+      if (!action.payload) {
+        return {
+          ...state,
+          profileLoadedFromIndexedDb: true,
+        };
       }
 
-      const newUpdateQueue = action.payload
-        ? // TODO: undo existing updates, add loaded updates, reapply them all
-          [...(action.payload.updateQueue ?? []), ...state.updateQueue]
-        : [];
+      // When loading from IDB, merge with current state. Undo all the changes
+      // made before the saved data loaded, starting with the most recent.
+      state = state.updateQueue
+        .toReversed()
+        .reduce(
+          (state, update) => produce(state, (draft) => reverseUpdateLocally(draft, update)),
+          state,
+        );
 
-      // Now apply all those updates, starting with the oldest
-      state = newUpdateQueue.reduce(
-        (state, update) => produce(state, (draft) => applyUpdateLocally(draft, update)),
-        state,
-      );
+      const newUpdateQueue = [...(action.payload.updateQueue ?? []), ...state.updateQueue];
 
-      return action.payload
-        ? migrateSettings({
+      // Now apply all those updates on top of the saved data, starting with the oldest
+      return migrateSettings(
+        reapplyPendingUpdates(
+          {
             ...state,
             profileLoadedFromIndexedDb: true,
             settings: {
@@ -225,11 +222,10 @@ export const dimApi = (
               ...action.payload.searches,
             },
             globalSettings: state.globalSettings,
-          })
-        : {
-            ...state,
-            profileLoadedFromIndexedDb: true,
-          };
+          },
+          newUpdateQueue,
+        ),
+      );
     }
 
     case getType(actions.profileLoaded): {
@@ -413,14 +409,19 @@ function profileLoaded(
   }
 
   let searches = state.searches ?? {};
-  if (account && (profileResponse.searches || profileResponse.deletedSearchHashes?.length)) {
+  // A sync with no search changes keeps the existing objects, so selectors don't recompute
+  if (
+    account &&
+    (profileResponse.searches?.length ||
+      profileResponse.deletedSearchHashes?.length ||
+      (!profileResponse.sync && profileResponse.searches))
+  ) {
     const existingSearches = profileResponse.sync ? state.searches[account.destinyVersion] : [];
-    const newSearches = !profileResponse.searches?.length
-      ? existingSearches
-      : [...existingSearches];
+    // Always copy - deleted searches are spliced out, and existingSearches is frozen state
+    const newSearches = [...existingSearches];
     for (const search of profileResponse.searches ?? []) {
-      const foundSearchIndex = newSearches.findIndex(
-        (s) => s.query === search.query && search.type === s.type,
+      const foundSearchIndex = newSearches.findIndex((s) =>
+        matchesSearch(s, search.query, search.type),
       );
       if (foundSearchIndex >= 0) {
         newSearches[foundSearchIndex] = search;
@@ -488,19 +489,26 @@ function profileLoaded(
   }
 
   // TODO: clean out invalid/simple searches on first load?
-  const newState: DimApiState = migrateSettings({
-    ...state,
-    profileLoaded: true,
-    profileLoadedError: undefined,
-    profileLastLoaded: Date.now(),
-    settings: {
-      ...state.settings,
-      ...(profileResponse.settings as Settings),
-    },
-    itemHashTags,
-    profiles,
-    searches,
-  });
+  const newState: DimApiState = migrateSettings(
+    // The server doesn't have our queued updates yet (or might not), so keep
+    // showing them on top of what it sent
+    reapplyPendingUpdates(
+      {
+        ...state,
+        profileLoaded: true,
+        profileLoadedError: undefined,
+        profileLastLoaded: Date.now(),
+        settings: {
+          ...state.settings,
+          ...(profileResponse.settings as Settings),
+        },
+        itemHashTags,
+        profiles,
+        searches,
+      },
+      state.updateQueue,
+    ),
+  );
 
   // If this is the first load, cleanup searches
   if (
@@ -719,7 +727,7 @@ function compactUpdate(
       key = `loadout-${update.payload}`;
       break;
     case 'save_search':
-      key = `${update.action}-${update.payload.query}`;
+      key = `${update.action}-${update.payload.type ?? SearchType.Item}-${update.payload.query}`;
       break;
     case 'item_hash_tag':
       // These store their ID in an object
@@ -908,6 +916,7 @@ function compactUpdate(
  */
 function applyFinishedUpdatesToQueue(state: DimApiState, results: ProfileUpdateResult[]) {
   const total = Math.min(state.updateInProgressWatermark, results?.length || 0);
+  let rolledBack = false;
 
   for (let i = 0; i < total; i++) {
     const update = state.updateQueue[i];
@@ -965,17 +974,23 @@ function applyFinishedUpdatesToQueue(state: DimApiState, results: ProfileUpdateR
         resultMessage: result.message,
       });
       state = produce(state, (draft) => reverseUpdateLocally(draft, update));
+      rolledBack = true;
     } else {
       infoLog('dim sync', update.action, result.status, message, update);
     }
   }
 
-  return {
+  // There's currently no error that would leave them in the array
+  const remainingQueue = state.updateQueue.toSpliced(0, state.updateInProgressWatermark);
+  state = {
     ...state,
-    // There's currently no error that would leave them in the array
-    updateQueue: state.updateQueue.toSpliced(0, state.updateInProgressWatermark),
+    updateQueue: remainingQueue,
     updateInProgressWatermark: 0,
   };
+
+  // Rolling back may have undone newer changes to the same objects that are
+  // still waiting to be sent, so put those back
+  return rolledBack ? reapplyPendingUpdates(state, remainingQueue) : state;
 }
 
 /**
@@ -1207,6 +1222,24 @@ function trackTriumph(
   draft.updateQueue.push(updateAction);
 }
 
+// Searches stored before loadout search was added are item searches.
+function matchesSearch(search: Search, query: string, type: SearchType) {
+  return search.query === query && (search.type ?? SearchType.Item) === (type ?? SearchType.Item);
+}
+
+function validateSearch(
+  query: string,
+  type: SearchType,
+  destinyVersion: DestinyVersion,
+  settings: Settings,
+) {
+  return type === SearchType.Loadout
+    ? parseAndValidateQuery(query, buildLoadoutsFiltersMap(destinyVersion))
+    : parseAndValidateQuery(query, buildItemFiltersMap(destinyVersion), {
+        customStats: settings.customStats ?? [],
+      } as FilterContext);
+}
+
 function searchUsed(
   draft: Draft<DimApiState>,
   account: DestinyAccount,
@@ -1216,16 +1249,7 @@ function searchUsed(
   const destinyVersion = account.destinyVersion;
 
   // Canonicalize the query so we always save it the same way
-  const { canonical, saveInHistory } =
-    type === SearchType.Item
-      ? parseAndValidateQuery(query, buildItemFiltersMap(destinyVersion), {
-          customStats: draft.settings.customStats ?? [],
-        } as FilterContext)
-      : parseAndValidateQuery(
-          query,
-          buildLoadoutsFiltersMap(destinyVersion),
-          {} as LoadoutFilterContext,
-        );
+  const { canonical, saveInHistory } = validateSearch(query, type, destinyVersion, draft.settings);
   if (!saveInHistory) {
     errorLog('searchUsed', 'Query not eligible to be saved in history', query);
     return;
@@ -1273,13 +1297,7 @@ function saveSearch(
   type: SearchType,
 ) {
   const destinyVersion = account.destinyVersion;
-  // Note: memoized
-  const filtersMap = buildItemFiltersMap(destinyVersion);
-
-  // Canonicalize the query so we always save it the same way
-  const { canonical, saveable } = parseAndValidateQuery(query, filtersMap, {
-    customStats: draft.settings.customStats ?? [],
-  } as FilterContext);
+  const { canonical, saveable } = validateSearch(query, type, destinyVersion, draft.settings);
   if (!saveable && saved) {
     errorLog('searchUsed', 'Query not eligible to be saved', query);
     return;
@@ -1287,19 +1305,19 @@ function saveSearch(
   query = canonical;
 
   // Look for any existing search, either by exact query match or canonical match
-  let existingSearch = draft.searches[destinyVersion].find((s) => s.query === query);
+  let existingSearch = draft.searches[destinyVersion].find((s) => matchesSearch(s, query, type));
 
   if (!existingSearch && !saved) {
     // If we're trying to unsave a search that doesn't exist, maybe it's saved under another version.
     existingSearch = draft.searches[destinyVersion].find((s) => {
-      if (!s.saved) {
+      if (!s.saved || (s.type ?? SearchType.Item) !== (type ?? SearchType.Item)) {
         return false;
       }
-      const { canonical } = parseAndValidateQuery(s.query, filtersMap, {
-        customStats: draft.settings.customStats ?? [],
-      } as FilterContext);
-      return canonical === query;
+      return validateSearch(s.query, type, destinyVersion, draft.settings).canonical === query;
     });
+    if (existingSearch) {
+      query = existingSearch.query;
+    }
   }
 
   if (!existingSearch && saveable) {
@@ -1347,17 +1365,10 @@ function deleteSearch(
   type: SearchType,
 ) {
   const destinyVersion = account.destinyVersion;
-  // Note: memoized
-  const filtersMap = buildItemFiltersMap(destinyVersion);
-
-  // Canonicalize the query so we always save it the same way
-  const { canonical } = parseAndValidateQuery(query, filtersMap, {
-    customStats: draft.settings.customStats ?? [],
-  } as FilterContext);
-
-  const existingSearches =
-    // Find the canonical match first, then the exact match
-    draft.searches[destinyVersion].filter((s) => s.query === canonical || s.query === query);
+  const { canonical } = validateSearch(query, type, destinyVersion, draft.settings);
+  const existingSearches = draft.searches[destinyVersion].filter(
+    (s) => matchesSearch(s, canonical, type) || matchesSearch(s, query, type),
+  );
 
   for (const s of existingSearches) {
     const updateAction: ProfileUpdateWithRollback = {
@@ -1385,20 +1396,13 @@ function cleanupInvalidSearches(draft: Draft<DimApiState>, account: DestinyAccou
     (s) => !s.saved && s.usageCount > 0,
   );
 
-  if (!searches.length) {
-    return;
-  }
-
-  // Note: memoized
-  const filtersMap = buildItemFiltersMap(account.destinyVersion);
-  for (const search of draft.searches[account.destinyVersion]) {
-    if (search.saved || search.usageCount <= 0) {
-      continue;
-    }
-
-    const { saveInHistory } = parseAndValidateQuery(search.query, filtersMap, {
-      customStats: draft.settings.customStats ?? [],
-    } as FilterContext);
+  for (const search of searches) {
+    const { saveInHistory } = validateSearch(
+      search.query,
+      search.type,
+      account.destinyVersion,
+      draft.settings,
+    );
     if (!saveInHistory) {
       deleteSearch(account, draft, search.query, search.type);
     }
@@ -1435,7 +1439,7 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
       const { destinyVersion } = update;
       const { query, type } = update.payload;
       const searches = draft.searches[destinyVersion!];
-      const existingSearch = searches.find((s) => s.query === query);
+      const existingSearch = searches.find((s) => matchesSearch(s, query, type));
 
       const lastUsage = $DIM_FLAVOR === 'test' ? 1000 : Date.now();
 
@@ -1454,10 +1458,10 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
       break;
     }
     case 'delete_search': {
-      const { query } = update.payload;
+      const { query, type } = update.payload;
       const { destinyVersion } = update;
       draft.searches[destinyVersion!] = draft.searches[destinyVersion!].filter(
-        (s) => s.query !== query,
+        (s) => !matchesSearch(s, query, type),
       );
       break;
     }
@@ -1551,10 +1555,10 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
       break;
     }
     case 'save_search': {
-      const { query, saved } = update.payload;
+      const { query, saved, type } = update.payload;
       const { destinyVersion } = update;
       const searches = draft.searches[destinyVersion!];
-      const existingSearch = searches.find((s) => s.query === query);
+      const existingSearch = searches.find((s) => matchesSearch(s, query, type));
       const lastUsage = $DIM_FLAVOR === 'test' ? 1000 : Date.now();
 
       // This might not exist if reversing a delete_search
@@ -1566,12 +1570,40 @@ function applyUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWith
           usageCount: 1,
           saved,
           lastUsage,
-          type: update.payload.type,
+          type,
         });
       }
       break;
     }
   }
+}
+
+/**
+ * Apply updates the server hasn't confirmed yet on top of state that came from
+ * somewhere else (a profile load, IndexedDB, or a rollback), so the user's
+ * pending changes keep showing until they're sent.
+ */
+function reapplyPendingUpdates(
+  state: DimApiState,
+  updates: readonly ProfileUpdateWithRollback[],
+): DimApiState {
+  if (!updates.length) {
+    return state;
+  }
+  return produce(state, (draft) => {
+    for (const update of updates) {
+      // Applying a search usage bumps its count, so only make sure the search is there
+      if (
+        update.action === 'search' &&
+        draft.searches[update.destinyVersion!].some((s) =>
+          matchesSearch(s, update.payload.query, update.payload.type),
+        )
+      ) {
+        continue;
+      }
+      applyUpdateLocally(draft, update);
+    }
+  });
 }
 
 function reverseUpdateLocally(draft: Draft<DimApiState>, update: ProfileUpdateWithRollback) {

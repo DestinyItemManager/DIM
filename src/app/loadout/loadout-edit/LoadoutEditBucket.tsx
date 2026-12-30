@@ -337,7 +337,7 @@ export function AddItemButton({
 }) {
   return (
     <button type="button" className={styles.addButton} onClick={onClick} title={title}>
-      <AppIcon icon={addIcon} />
+      <AppIcon ariaHidden icon={addIcon} />
     </button>
   );
 }
@@ -358,7 +358,7 @@ function FashionButton({
   return (
     <>
       <button type="button" onClick={() => setShowFashionDrawer(true)} className="dim-button">
-        <AppIcon icon={faTshirt} /> {t('Loadouts.Fashion')}
+        <AppIcon ariaHidden icon={faTshirt} /> {t('Loadouts.Fashion')}
       </button>
       {showFashionDrawer && (
         <FashionDrawer

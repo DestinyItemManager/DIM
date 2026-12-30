@@ -114,7 +114,7 @@ export default function GeneratedSetItem({
               title={t('LoadoutBuilder.UnlockItem')}
               onClick={unpinItem}
             >
-              <AppIcon icon={pinIcon} />
+              <AppIcon ariaHidden icon={pinIcon} />
             </button>
           ) : (
             archetype && (

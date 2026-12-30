@@ -224,7 +224,7 @@ function InvalidPlug({ hash }: { hash: number }) {
       tooltip={t('Armory.UnknownPerkHash', { hash, perkName: perkName ?? t('Armory.Unknown') })}
       className={styles.invalidPlug}
     >
-      <AppIcon icon={faExclamationTriangle} />
+      <AppIcon ariaHidden icon={faExclamationTriangle} />
     </PressTip>
   );
 }
