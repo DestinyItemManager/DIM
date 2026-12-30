@@ -12,3 +12,10 @@ allowBuilds:
   '@parcel/watcher': true
   core-js: false
   unrs-resolver: true
+
+overrides:
+  css-what: ^8.1.0
+  domutils: ^4.1.0
+  glob@>=10 <14.0.6: ^14.0.6
+  minimatch@>=7 <11.0.25: ^11.0.25
+  parse5: ^8.1.1
