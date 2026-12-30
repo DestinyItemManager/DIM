@@ -920,6 +920,7 @@
     "RandomizeButton": "Randomize",
     "RandomizeNew": "Create Random",
     "RandomizeQueryHint": "Tip: Search for items first to restrict what items can be randomly chosen.",
+    "RandomizeSaved": "Apply Random Saved Loadout",
     "RandomizeSearch": "Randomize from Search",
     "RandomizeSearchPrompt": "Randomize your equipped items from search \"{{query}}\"?",
     "Redo": "Redo",

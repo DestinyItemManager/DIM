@@ -61,6 +61,7 @@ import { errorMessage } from 'app/utils/errors';
 import { DestinyClass } from 'bungie-api-ts/destiny2';
 import clsx from 'clsx';
 import consumablesIcon from 'destiny-icons/general/consumables.svg';
+import { sample } from 'es-toolkit';
 import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { Link } from 'react-router';
@@ -167,6 +168,8 @@ export default function LoadoutPopup({
   const blockPropagation = (e: React.MouseEvent) => e.stopPropagation();
 
   const filteringLoadouts = loadoutQuery.length > 0 || hasSelectedFilters;
+
+  const applyRandomSavedLoadout = () => applySavedLoadout(sample(filteredLoadouts));
 
   return (
     <div className={styles.content} onClick={onClick} role="menu">
@@ -350,6 +353,15 @@ export default function LoadoutPopup({
             isD2={defs.isDestiny2}
             onClick={onClick}
           />
+        )}
+
+        {!dimStore.isVault && filteredLoadouts.length > 0 && (
+          <li className={styles.menuItem}>
+            <span onClick={applyRandomSavedLoadout}>
+              <AppIcon ariaHidden icon={faRandom} />
+              <span>{t('Loadouts.RandomizeSaved')}</span>
+            </span>
+          </li>
         )}
       </ul>
     </div>

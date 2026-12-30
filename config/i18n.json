@@ -865,6 +865,7 @@
     "Random": "Random",
     "Randomize": "Randomize Loadout",
     "RandomizeNew": "Create Random",
+    "RandomizeSaved": "Apply Random Saved Loadout",
     "RandomizeButton": "Randomize",
     "RandomizePrompt": "Randomize your equipped weapons, armor and ghost?",
     "RandomizeQueryHint": "Tip: Search for items first to restrict what items can be randomly chosen.",
