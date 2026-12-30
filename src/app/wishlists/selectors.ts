@@ -1,4 +1,5 @@
 import { DimItem } from 'app/inventory/item-types';
+import { d2ManifestSelector } from 'app/manifest/selectors';
 import { RootState } from 'app/store/types';
 import { emptyArray } from 'app/utils/empty';
 import { createSelector } from 'reselect';
@@ -11,8 +12,9 @@ export const wishListInfosSelector = (state: RootState) => state.wishLists.wishL
 export const wishListsLastFetchedSelector = (state: RootState) =>
   wishListsSelector(state).lastFetched;
 
-export const wishListsByHashSelector = createSelector(wishListsSelector, (wls) =>
-  Map.groupBy(wls.wishListAndInfo.wishListRolls?.filter(Boolean), (r) => r.itemHash),
+export const wishListsByHashSelector = createSelector(
+  (state: RootState) => state.wishLists.wishListAndInfo.wishListRolls,
+  (rolls) => Map.groupBy(rolls, (r) => r.itemHash),
 );
 
 export const wishListRollsForItemHashSelector = (itemHash: number) => (state: RootState) =>
@@ -26,9 +28,10 @@ export const hasWishListSelector = createSelector(
 /** Returns a memoized function to look up wishlist by item, which is reset when the wishlist changes. Prefer wishListSelector */
 export const wishListFunctionSelector = createSelector(
   wishListsByHashSelector,
-  (wishlists): ((item: DimItem) => InventoryWishListRoll | undefined) => {
-    // Cache of inventory item id to roll. For this to work, make sure vendor/collections rolls have unique ids.
-    const cache = new Map<string, InventoryWishListRoll | null>();
+  d2ManifestSelector,
+  (wishlists, defs): ((item: DimItem) => InventoryWishListRoll | undefined) => {
+    // A refreshed item can have different sockets or a new masterwork under the same ID.
+    const cache = new WeakMap<DimItem, InventoryWishListRoll | null>();
     return (item: DimItem) => {
       if (
         !($featureFlags.wishLists && wishlists && item.wishListEnabled) ||
@@ -37,12 +40,16 @@ export const wishListFunctionSelector = createSelector(
       ) {
         return undefined;
       }
-      const cachedRoll = cache.get(item.id);
+      const cachedRoll = cache.get(item);
       if (cachedRoll !== undefined) {
         return cachedRoll || undefined;
       }
-      const roll = getInventoryWishListRoll(item, wishlists);
-      cache.set(item.id, roll ?? null);
+      const roll = getInventoryWishListRoll(
+        item,
+        wishlists,
+        defs?.InventoryItem.get(item.hash)?.itemSubType,
+      );
+      cache.set(item, roll ?? null);
       return roll;
     };
   },

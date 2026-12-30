@@ -8,13 +8,19 @@ import { get } from 'app/storage/idb-keyval';
 import { ThunkResult } from 'app/store/types';
 import { errorMessage } from 'app/utils/errors';
 import { errorLog, infoLog } from 'app/utils/log';
-import { once } from 'es-toolkit';
+import { isEqual, once } from 'es-toolkit';
 import { clearWishLists, loadWishLists, touchWishLists } from './actions';
-import type { WishListsState } from './reducer';
 import { wishListsSelector } from './selectors';
 import { WishListAndInfo } from './types';
 import { validateWishListURLs } from './utils';
+import { StoredWishList, unpackWishList } from './wishlist-cache';
 import { toWishList } from './wishlist-file';
+import { loadWishListSources } from './wishlist-sources';
+
+interface CachedState {
+  wishListAndInfo: StoredWishList | WishListAndInfo;
+  lastFetched?: Date;
+}
 
 const TAG = 'wishlist';
 
@@ -49,13 +55,11 @@ export function fetchWishList(newWishlistSource?: string, manualRefresh?: boolea
       return;
     }
 
-    const {
-      lastFetched: wishListLastUpdated,
-      wishListAndInfo: { source: loadedWishListSource, wishListRolls: loadedWishListRolls },
-    } = wishListsSelector(getState());
+    const { lastFetched: wishListLastUpdated, wishListAndInfo: loadedWishList } =
+      wishListsSelector(getState());
 
     const wishListURLsChanged =
-      loadedWishListSource !== undefined && loadedWishListSource !== wishlistToFetch;
+      loadedWishList.source !== undefined && loadedWishList.source !== wishlistToFetch;
 
     // Throttle updates if:
     if (
@@ -71,55 +75,46 @@ export function fetchWishList(newWishlistSource?: string, manualRefresh?: boolea
 
     // Pipe | separated URLs
     const wishlistUrlsToFetch = validateWishListURLs(wishlistToFetch);
-    const wishListResults = await Promise.allSettled(
-      wishlistUrlsToFetch.map(async (url) => {
-        const res = await fetch(url);
+    const { files, invalidInclude } = await loadWishListSources(
+      wishlistUrlsToFetch,
+      async (url, isInclude) => {
+        const res = await fetch(
+          url,
+          isInclude ? { credentials: 'omit', redirect: 'error' } : undefined,
+        );
         if (res.status < 200 || res.status >= 300) {
           throw await toHttpStatusError(res);
         }
         return res.text();
-      }),
-    );
-
-    const wishLists: [url: string, text: string][] = [];
-    let hasSuccess = false;
-    for (let i = 0; i < wishlistUrlsToFetch.length; i++) {
-      const url = wishlistUrlsToFetch[i];
-      const result = wishListResults[i];
-      if (result.status === 'rejected') {
+      },
+      (url, error) => {
         showNotification({
           type: 'warning',
           title: t('WishListRoll.Header'),
-          body: t('WishListRoll.ImportError', { url, error: errorMessage(result.reason) }),
+          body: t('WishListRoll.ImportError', { url, error: errorMessage(error) }),
         });
-        errorLog(TAG, 'Unable to load wish list', url, result.reason);
-      } else if (result.status === 'fulfilled') {
-        hasSuccess = true;
-        wishLists.push([url, result.value]);
-      }
+        errorLog(TAG, 'Unable to load wish list', url, error);
+      },
+    );
+    if (invalidInclude) {
+      showNotification({
+        type: 'warning',
+        title: t('WishListRoll.Header'),
+        body: t('WishListRoll.InvalidInclude'),
+      });
     }
-
-    if (!hasSuccess) {
-      // Give up if we couldn't fetch any of the lists
+    if (!files.length) {
       return;
     }
 
-    // if this is a new wishlist, set the setting now that we know at least one list is fetchable
-    if (newWishlistSource && hasSuccess) {
+    const wishListAndInfo = toWishList(files);
+    wishListAndInfo.source = wishlistToFetch;
+    if (newWishlistSource && wishListAndInfo.wishListRolls.length) {
       dispatch(setSettingAction('wishListSource', newWishlistSource));
     }
 
-    const wishListAndInfo = toWishList(wishLists);
-    wishListAndInfo.source = wishlistToFetch;
-
-    // Only update if the length changed. The wish list may actually be different - we don't do a deep check -
-    // but this is good enough to avoid re-doing the work over and over.
-    // If the user manually refreshed, do the work anyway
-    if (
-      loadedWishListRolls?.length !== wishListAndInfo.wishListRolls.length ||
-      wishListURLsChanged ||
-      manualRefresh
-    ) {
+    // Tags, notes and recommended perk groups can change without changing the roll count.
+    if (manualRefresh || !isEqual(loadedWishList, wishListAndInfo)) {
       await dispatch(transformAndStoreWishList(wishListAndInfo));
     } else {
       infoLog(TAG, 'Refreshed wishlist, but it matched the one we already have');
@@ -149,7 +144,11 @@ function loadWishListAndInfoFromIndexedDB(): ThunkResult {
     }
 
     try {
-      const wishListState = await get<WishListsState>('wishlist');
+      const cached = await get<CachedState>('wishlist');
+      const wishListState = cached?.wishListAndInfo && {
+        ...cached,
+        wishListAndInfo: unpackWishList(cached.wishListAndInfo),
+      };
 
       if (getState().wishLists.loaded) {
         return;

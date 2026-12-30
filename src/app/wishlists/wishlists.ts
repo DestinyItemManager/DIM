@@ -1,28 +1,9 @@
+import { weaponComponentPCHs } from 'app/search/d2-known-values';
 import { normalizeToEnhanced, normalizeToUnenhanced } from 'app/utils/perk-utils';
+import { getWeaponArchetype } from 'app/utils/socket-utils';
 import { BucketHashes, ItemCategoryHashes, PlugCategoryHashes } from 'data/d2/generated-enums';
-import { DimItem, DimPlug } from '../inventory/item-types';
+import { DimItem, DimPlug, DimSocket } from '../inventory/item-types';
 import { DimWishList, WishListRoll } from './types';
-
-const targetPCHs = [
-  PlugCategoryHashes.Frames,
-  PlugCategoryHashes.Bowstrings,
-  PlugCategoryHashes.Batteries,
-  PlugCategoryHashes.Blades,
-  PlugCategoryHashes.Tubes,
-  PlugCategoryHashes.Scopes,
-  PlugCategoryHashes.Hafts,
-  PlugCategoryHashes.Stocks,
-  PlugCategoryHashes.Guards,
-  PlugCategoryHashes.Barrels,
-  PlugCategoryHashes.Arrows,
-  PlugCategoryHashes.Grips,
-  PlugCategoryHashes.Scopes,
-  PlugCategoryHashes.Magazines,
-  PlugCategoryHashes.MagazinesGl,
-  PlugCategoryHashes.Rails,
-  PlugCategoryHashes.Bolts,
-  PlugCategoryHashes.Origins,
-];
 
 export const enum UiWishListRoll {
   Good = 1,
@@ -30,7 +11,7 @@ export const enum UiWishListRoll {
 }
 
 export function toUiWishListRoll(
-  inventoryWishListRoll?: InventoryWishListRoll,
+  inventoryWishListRoll?: WishListRating,
 ): UiWishListRoll | undefined {
   if (!inventoryWishListRoll) {
     return undefined;
@@ -38,17 +19,24 @@ export function toUiWishListRoll(
   return inventoryWishListRoll.isUndesirable ? UiWishListRoll.Bad : UiWishListRoll.Good;
 }
 
-/**
- * An inventory wish list roll - for an item instance ID, is the item known to be on the wish list?
- * If it is on the wish list, what perks are responsible for it being there?
- */
-export interface InventoryWishListRoll {
-  /** What perks did the curator pick for the item? */
+export type WishListGrade = 'good' | 'excellent' | 'godroll';
+
+export type WishListRating = Pick<WishListMatch, 'grade' | 'tags' | 'isUndesirable'>;
+
+export interface WishListMatch {
+  roll: WishListRoll;
   wishListPerks: Set<number>;
-  /** What notes (if any) did the curator make for this item + roll? */
-  notes: string | undefined;
-  /** Is this an undesirable roll? */
+  /** A valid combination of alternative perks, keyed by socket index. */
+  selectedPerks?: Map<number, number>;
+  notes?: string;
+  tags?: string[];
+  grade?: WishListGrade;
   isUndesirable?: boolean;
+}
+
+/** Existing consumers use the best match. The popup can show every curator's opinion. */
+export interface InventoryWishListRoll extends WishListMatch {
+  matches: WishListMatch[];
 }
 
 /**
@@ -57,7 +45,12 @@ export interface InventoryWishListRoll {
  * and other things (like masterworks) which add more variance than we need.
  */
 function isWeaponOrArmorOrGhostMod(plug: DimPlug): boolean {
-  if (targetPCHs.includes(plug.plugDef.plug.plugCategoryHash)) {
+  const category = plug.plugDef.plug.plugCategoryHash;
+  if (
+    weaponComponentPCHs.has(category) ||
+    category === PlugCategoryHashes.Frames ||
+    category === PlugCategoryHashes.Origins
+  ) {
     return true;
   }
 
@@ -129,63 +122,171 @@ function getWishListPlugs(item: DimItem, wishListRoll: WishListRoll): Set<number
   return wishListPlugs;
 }
 
-/**
- * Do all desired perks from the wish list roll exist on this item?
- * Disregards cosmetics and some other socket types.
- */
-function allDesiredPerksExist(item: DimItem, wishListRoll: WishListRoll): boolean {
-  if (wishListRoll.isExpertMode) {
-    for (const recommendedPerk of wishListRoll.recommendedPerks) {
-      let included = false;
-
-      // this function serves only getInventoryWishListRoll,
-      // which has already ensured item.sockets exists
-      outer: for (const s of item.sockets!.allSockets) {
-        if (s.plugOptions) {
-          for (const plug of s.plugOptions) {
-            if (
-              // Either the enhanced or unenhanced version of the perk is present
-              normalizeToUnenhanced(plug.plugDef.hash) === recommendedPerk ||
-              normalizeToEnhanced(plug.plugDef.hash) === recommendedPerk
-            ) {
-              included = true;
-              break outer;
-            }
-          }
-        }
-      }
-
-      if (!included) {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  return item.sockets!.allSockets.every(
-    (s) =>
-      !s.plugged ||
-      !isWeaponOrArmorOrGhostMod(s.plugged) ||
-      s.plugOptions.some((dp) => isWishListPlug(dp, wishListRoll)),
-  );
+interface Option {
+  socket: DimSocket;
+  plug: DimPlug;
 }
 
-/** Get the InventoryWishListRoll for this item. */
+function indexPerks(sockets: DimSocket[]) {
+  const options: Option[] = [];
+  for (const socket of sockets) {
+    for (const plug of socket.plugOptions) {
+      options.push({ socket, plug });
+    }
+  }
+  return Map.groupBy(options, ({ plug }) => normalizeToUnenhanced(plug.plugDef.hash));
+}
+
+/**
+ * A perk in the same column can't fill two requirements. Reassign earlier choices
+ * when a later group needs the same socket, e.g. [A or B] + [A] must pick B first.
+ */
+function selectPerks(groups: number[][], options: Map<number, Option[]>) {
+  const selected = new Map<DimSocket, { group: number[]; plug: DimPlug }>();
+  function assign(group: number[], visited: Set<DimSocket>): boolean {
+    for (const hash of group) {
+      const choices = options.get(normalizeToUnenhanced(hash));
+      if (!choices) {
+        continue;
+      }
+      for (const { socket, plug } of choices) {
+        if (visited.has(socket)) {
+          continue;
+        }
+        visited.add(socket);
+        const previous = selected.get(socket);
+        if (!previous || assign(previous.group, visited)) {
+          selected.set(socket, { group, plug });
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  for (const group of groups) {
+    if (!assign(group, new Set())) {
+      return undefined;
+    }
+  }
+  return selected;
+}
+
+function gradeRoll(
+  roll: WishListRoll,
+  sockets: DimSocket[],
+  perks: Set<number>,
+): WishListGrade | undefined {
+  if (roll.isUndesirable) {
+    return undefined;
+  }
+  let traits = 0;
+  let components = 0;
+  for (const socket of sockets) {
+    const plug = socket.plugOptions.find((p) => perks.has(p.plugDef.hash));
+    const category = plug?.plugDef.plug.plugCategoryHash;
+    if (category === PlugCategoryHashes.Frames) {
+      traits++;
+    } else if (weaponComponentPCHs.has(category)) {
+      components++;
+    }
+  }
+  if (traits >= 2) {
+    if (components >= 2) {
+      return roll.masterworkStats ? 'godroll' : 'excellent';
+    }
+    return 'good';
+  }
+}
+
+const rank = { godroll: 3, excellent: 2, good: 1 };
+
+function score(match: WishListMatch) {
+  return match.grade ? rank[match.grade] : 0;
+}
+
 export function getInventoryWishListRoll(
   item: DimItem,
   wishListRolls: Map<number, WishListRoll[]>,
+  itemSubType?: number,
 ): InventoryWishListRoll | undefined {
-  // It could be under the item hash, the wildcard, or any of the item's categories
-  for (const hash of [item.hash, DimWishList.WildcardItemId, ...item.itemCategoryHashes]) {
-    const matchingWishListRoll = wishListRolls
-      .get(hash)
-      ?.find((cr) => allDesiredPerksExist(item, cr));
-    if (matchingWishListRoll) {
-      return {
-        wishListPerks: getWishListPlugs(item, matchingWishListRoll),
-        notes: matchingWishListRoll.notes,
-        isUndesirable: matchingWishListRoll.isUndesirable,
-      };
+  if (!item.sockets) {
+    return undefined;
+  }
+  const { allSockets } = item.sockets;
+  const matches: WishListMatch[] = [];
+  let options: ReturnType<typeof indexPerks> | undefined;
+  for (const hash of new Set([item.hash, DimWishList.WildcardItemId, ...item.itemCategoryHashes])) {
+    for (const roll of wishListRolls.get(hash) ?? []) {
+      if (
+        (roll.weaponOnly && !item.bucket.inWeapons) ||
+        (roll.categories &&
+          (itemSubType === undefined || !roll.categories.includes(itemSubType))) ||
+        (roll.intrinsic && roll.intrinsic !== getWeaponArchetype(item)?.hash) ||
+        (roll.masterworkStats &&
+          !item.masterworkInfo?.stats?.some(
+            (stat) => stat.isPrimary && roll.masterworkStats!.includes(stat.hash),
+          ))
+      ) {
+        continue;
+      }
+      let wishListPerks: Set<number>;
+      let selectedPerks: Map<number, number> | undefined;
+      let sockets = allSockets;
+      if (roll.isExpertMode) {
+        if (roll.plugs.length > allSockets.length) {
+          continue;
+        }
+        options ??= indexPerks(allSockets);
+        const selected = selectPerks(roll.plugs, options);
+        if (!selected) {
+          continue;
+        }
+        selectedPerks = new Map();
+        for (const [socket, { plug }] of selected) {
+          selectedPerks.set(socket.socketIndex, plug.plugDef.hash);
+        }
+        wishListPerks = new Set(selectedPerks.values());
+        sockets = Array.from(selected.keys());
+      } else {
+        // Legacy URL rolls specify all permitted options per weapon column.
+        if (
+          !allSockets.every(
+            (s) =>
+              !s.plugged ||
+              !isWeaponOrArmorOrGhostMod(s.plugged) ||
+              s.plugOptions.some((dp) => isWishListPlug(dp, roll)),
+          )
+        ) {
+          continue;
+        }
+        wishListPerks = getWishListPlugs(item, roll);
+        if (!wishListPerks.size) {
+          continue;
+        }
+      }
+      matches.push({
+        roll,
+        wishListPerks,
+        selectedPerks,
+        notes: roll.notes,
+        tags: roll.tags,
+        isUndesirable: roll.isUndesirable,
+        grade: item.bucket.inWeapons ? gradeRoll(roll, sockets, wishListPerks) : undefined,
+      });
     }
   }
+  if (!matches.length) {
+    return undefined;
+  }
+  // Keep the existing first-match decision when curators disagree about trash.
+  // Within each opinion, prefer the highest grade, then the most specific roll.
+  const undesirable = Boolean(matches[0].isUndesirable);
+  matches.sort(
+    (a, b) =>
+      Number(Boolean(a.isUndesirable) !== undesirable) -
+        Number(Boolean(b.isUndesirable) !== undesirable) ||
+      score(b) - score(a) ||
+      b.roll.plugs.length - a.roll.plugs.length,
+  );
+  return { ...matches[0], matches };
 }

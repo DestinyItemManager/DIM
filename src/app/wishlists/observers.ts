@@ -1,6 +1,8 @@
 import { set } from 'app/storage/idb-keyval';
 import { StoreObserver } from 'app/store/observerMiddleware';
+import { errorLog } from 'app/utils/log';
 import { WishListsState } from './reducer';
+import { packWishList } from './wishlist-cache';
 
 export function createWishlistObserver(): StoreObserver<WishListsState> {
   return {
@@ -9,9 +11,9 @@ export function createWishlistObserver(): StoreObserver<WishListsState> {
     sideEffect: ({ current }) => {
       if (current.loaded) {
         set('wishlist', {
-          wishListAndInfo: current.wishListAndInfo,
+          wishListAndInfo: packWishList(current.wishListAndInfo),
           lastFetched: current.lastFetched,
-        });
+        }).catch((error) => errorLog('wishlist', 'Unable to cache wish lists', error));
       }
     },
   };
