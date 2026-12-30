@@ -526,7 +526,7 @@ export function pickOptimalStatMods(
 // (e.g. if the stat is at 190, it's better to give it a +10 mod than a +3 and
 // +5 or a +3 and +10). So maybe the exploration algorithm is still worthwhile
 // with a tier size of 1?
-export function greedyPickStatMods(
+function greedyPickStatMods(
   info: LoSessionInfo,
   explorationStats: number[],
   /**
