@@ -190,7 +190,7 @@ function StatFocus({ statHash, tuningStatHash }: { statHash: number; tuningStatH
     tuningStatHash !== undefined ? defs.Stat.get(tuningStatHash).displayProperties : undefined;
   return (
     <span
-      className={clsx(styles.statIcons, styles.statFocus)}
+      className={clsx(styles.topRight, styles.statFocus)}
       title={tuning?.icon ? t('Item.CanTune', { stat: tuning.name }) : undefined}
     >
       <BungieImage src={icon} style={bungieBackgroundStyle(icon)} alt="" />

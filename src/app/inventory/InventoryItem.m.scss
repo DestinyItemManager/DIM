@@ -109,32 +109,28 @@
   filter: drop-shadow(0 0 2px rgb(0, 0, 0, 0.8));
 }
 
-.topRight,
-.statIcons {
+.topRight {
   position: absolute;
   top: $item-border-width;
   right: $item-border-width;
-}
-
-.topRight,
-.statIcons img {
-  display: block;
-  width: calc(#{dim-item-px(13)});
-  height: calc(#{dim-item-px(13)});
-  pointer-events: none;
-  background: no-repeat center;
-  background-size: contain;
-}
-
-.statFocus {
-  filter: drop-shadow(0 0 1px rgb(0, 0, 0, 1)) drop-shadow(0 0 0.5px rgb(0, 0, 0, 1));
-}
-
-.statIcons {
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  // Single icons use a background. Stacked icons size each image separately.
+  &:where(:empty),
+  > img {
+    width: calc(#{dim-item-px(13)});
+    height: calc(#{dim-item-px(13)});
+    pointer-events: none;
+    background: no-repeat center;
+    background-size: contain;
+  }
+}
+
+.statFocus {
   color: white;
+  filter: drop-shadow(0 0 1px rgb(0, 0, 0, 1)) drop-shadow(0 0 0.5px rgb(0, 0, 0, 1));
 
   svg {
     width: calc(#{dim-item-px(9)});

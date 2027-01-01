@@ -7,7 +7,6 @@ interface CssExports {
   'icons': string;
   'searchHidden': string;
   'statFocus': string;
-  'statIcons': string;
   'subclass': string;
   'subclassBase': string;
   'subclassSuperIcon': string;
