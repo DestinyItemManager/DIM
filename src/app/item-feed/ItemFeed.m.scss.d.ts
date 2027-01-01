@@ -6,6 +6,7 @@ interface CssExports {
   'info': string;
   'item': string;
   'list': string;
+  'searchHidden': string;
   'title': string;
 }
 export const cssExports: CssExports;

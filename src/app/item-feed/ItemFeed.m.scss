@@ -16,6 +16,11 @@
 
 .info {
   flex: 1;
+  transition: opacity 0.2s;
+}
+
+.searchHidden {
+  opacity: var(--search-hidden-opacity, 0.2);
 }
 
 .title {

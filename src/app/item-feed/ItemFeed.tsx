@@ -8,13 +8,14 @@ import ItemPopupTrigger from 'app/inventory/ItemPopupTrigger';
 import { TagValue } from 'app/inventory/dim-item-info';
 import { DimItem } from 'app/inventory/item-types';
 import { allItemsSelector, getTagSelector } from 'app/inventory/selectors';
+import { queryValidSelector, searchFilterSelector } from 'app/search/items/item-search-filter';
 import { useSetting } from 'app/settings/hooks';
 import { getItemRecencyKey, isNewerThan } from 'app/shell/item-comparators';
 import { useIsPhonePortrait } from 'app/shell/selectors';
 import { compareBy, reverseComparator } from 'app/utils/comparators';
 import { DestinyClass } from 'bungie-api-ts/destiny2';
 import clsx from 'clsx';
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { createSelector } from 'reselect';
 import Highlights from './Highlights';
@@ -39,7 +40,19 @@ const Item = memo(function Item({ item, tag }: { item: DimItem; tag: TagValue | 
           {itemIcon}
         </DraggableInventoryItem>
       )}
-      <div className={styles.info}>
+      <ItemInfo item={item} tag={tag} />
+    </div>
+  );
+});
+
+function ItemInfo({ item, tag }: { item: DimItem; tag: TagValue | undefined }) {
+  const currentFilter = useSelector(searchFilterSelector);
+  const validQuery = useSelector(queryValidSelector);
+  const searchHidden = validQuery && !currentFilter(item);
+
+  const content = useMemo(
+    () => (
+      <>
         <div className={styles.title}>
           {item.name}
           {item.classType !== DestinyClass.Unknown && (
@@ -52,10 +65,13 @@ const Item = memo(function Item({ item, tag }: { item: DimItem; tag: TagValue | 
         </div>
         <Highlights item={item} />
         <TagButtons item={item} tag={tag} />
-      </div>
-    </div>
+      </>
+    ),
+    [item, tag],
   );
-});
+
+  return <div className={clsx(styles.info, searchHidden && styles.searchHidden)}>{content}</div>;
+}
 
 const filteredItemsSelector = createSelector(allItemsSelector, (allItems) =>
   allItems
