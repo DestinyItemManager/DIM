@@ -121,6 +121,29 @@
   background-size: contain;
 }
 
+.topRightStack {
+  position: absolute;
+  top: $item-border-width;
+  right: $item-border-width;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: white;
+
+  > img {
+    width: calc(#{dim-item-px(13)});
+    height: calc(#{dim-item-px(13)});
+    pointer-events: none;
+    background: no-repeat center;
+    background-size: contain;
+  }
+  > svg {
+    width: calc(#{dim-item-px(9)});
+    height: calc(#{dim-item-px(9)});
+    pointer-events: none;
+  }
+}
+
 .statFocus {
   filter: drop-shadow(0 0 1px rgb(0, 0, 0, 1)) drop-shadow(0 0 0.5px rgb(0, 0, 0, 1));
 }

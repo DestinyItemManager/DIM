@@ -5,6 +5,7 @@ import { useD2Definitions } from 'app/manifest/selectors';
 import { percent } from 'app/shell/formatters';
 import {
   getArmor3StatFocus,
+  getArmor3TuningStat,
   getSpecialtySocketMetadata,
   isArmor3,
   isArtifice,
@@ -16,7 +17,7 @@ import clsx from 'clsx';
 import { BucketHashes, ItemCategoryHashes } from 'data/d2/generated-enums';
 import React, { useMemo } from 'react';
 import BungieImage, { bungieBackgroundStyle } from '../dim-ui/BungieImage';
-import { AppIcon, lockIcon, stickyNoteIcon } from '../shell/icons';
+import { AppIcon, lockIcon, stickyNoteIcon, tunedStatIcon } from '../shell/icons';
 import { InventoryWishListRoll } from '../wishlists/wishlists';
 import BadgeInfo, { shouldShowBadge } from './BadgeInfo';
 import { TagValue } from './dim-item-info';
@@ -141,7 +142,10 @@ export default function InventoryItem({
           </div>
         )}
         {statFocusHash !== undefined ? (
-          <StatFocus statHash={statFocusHash} />
+          <StatFocus
+            statHash={statFocusHash}
+            tuningStatHash={item.tier === 5 ? getArmor3TuningStat(item) : undefined}
+          />
         ) : hasInterestingModSlots ? (
           <SpecialtyModSlotIcon className={clsx(styles.topRight, styles.statFocus)} item={item} />
         ) : (
@@ -179,18 +183,44 @@ export default function InventoryItem({
   );
 }
 
-function StatFocus({ statHash }: { statHash: number }) {
+/**
+ * Shows the item's stat archetype, and optionally which stat it can tune.
+ */
+function StatFocus({ statHash, tuningStatHash }: { statHash: number; tuningStatHash?: number }) {
   const defs = useD2Definitions()!;
-  const icon = defs.Stat.get(statHash).displayProperties.icon;
-  return (
-    defs && (
+  const { name, icon } = defs.Stat.get(statHash).displayProperties;
+  const tuning =
+    tuningStatHash !== undefined ? defs.Stat.get(tuningStatHash).displayProperties : undefined;
+
+  // Bungie's stat images are partially transparent, so, we set the icon's
+  // background to be the same image so it's doubled up.
+
+  if (!tuning?.icon) {
+    return (
       <BungieImage
         className={clsx(styles.topRight, styles.statFocus)}
         src={icon}
         style={bungieBackgroundStyle(icon)}
-        alt=""
+        alt={name}
       />
-    )
+    );
+  }
+
+  return (
+    <span className={clsx(styles.topRightStack, styles.statFocus)}>
+      <BungieImage src={icon} style={bungieBackgroundStyle(icon)} alt={name} />
+      {tuning?.icon && (
+        <>
+          <AppIcon icon={tunedStatIcon} ariaHidden />
+          <BungieImage
+            src={tuning.icon}
+            style={bungieBackgroundStyle(tuning.icon)}
+            alt={tuning.name}
+            title={t('Item.CanTune', { stat: tuning.name })}
+          />
+        </>
+      )}
+    </span>
   );
 }
 
