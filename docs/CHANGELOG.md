@@ -2,6 +2,7 @@
 
 * Improved screen reader accessibility.
 * Fixed items removed from Compare not coming back when added again.
+* Added tuning stat icons to Tier 5 armor tiles.
 
 ## 8.156.0 <span class="changelog-date">(2026-12-27)</span>
 
