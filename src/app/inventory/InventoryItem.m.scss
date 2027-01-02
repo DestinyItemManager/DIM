@@ -110,15 +110,26 @@
 }
 
 .topRight {
+  display: block;
+  width: calc(#{dim-item-px(13)});
+  height: calc(#{dim-item-px(13)});
+  position: absolute;
+  top: $item-border-width;
+  right: $item-border-width;
+  pointer-events: none;
+  background: no-repeat center;
+  background-size: contain;
+}
+
+.topRightStack {
   position: absolute;
   top: $item-border-width;
   right: $item-border-width;
   display: flex;
   flex-direction: column;
   align-items: center;
+  color: white;
 
-  // Single icons use a background. Stacked icons size each image separately.
-  &:where(:empty),
   > img {
     width: calc(#{dim-item-px(13)});
     height: calc(#{dim-item-px(13)});
@@ -126,20 +137,15 @@
     background: no-repeat center;
     background-size: contain;
   }
+  > svg {
+    width: calc(#{dim-item-px(9)});
+    height: calc(#{dim-item-px(9)});
+    pointer-events: none;
+  }
 }
 
 .statFocus {
-  color: white;
   filter: drop-shadow(0 0 1px rgb(0, 0, 0, 1)) drop-shadow(0 0 0.5px rgb(0, 0, 0, 1));
-
-  svg {
-    width: calc(#{dim-item-px(9)});
-    height: calc(#{dim-item-px(9)});
-    margin-bottom: calc(#{dim-item-px(-1)});
-    stroke: currentColor;
-    stroke-width: 1.25;
-    stroke-linejoin: round;
-  }
 }
 
 .weaponFrame {

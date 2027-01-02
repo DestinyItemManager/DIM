@@ -183,21 +183,41 @@ export default function InventoryItem({
   );
 }
 
+/**
+ * Shows the item's stat archetype, and optionally which stat it can tune.
+ */
 function StatFocus({ statHash, tuningStatHash }: { statHash: number; tuningStatHash?: number }) {
   const defs = useD2Definitions()!;
-  const icon = defs.Stat.get(statHash).displayProperties.icon;
+  const { name, icon } = defs.Stat.get(statHash).displayProperties;
   const tuning =
     tuningStatHash !== undefined ? defs.Stat.get(tuningStatHash).displayProperties : undefined;
+
+  // Bungie's stat images are partially transparent, so, we set the icon's
+  // background to be the same image so it's doubled up.
+
+  if (!tuning?.icon) {
+    return (
+      <BungieImage
+        className={clsx(styles.topRight, styles.statFocus)}
+        src={icon}
+        style={bungieBackgroundStyle(icon)}
+        alt={name}
+      />
+    );
+  }
+
   return (
-    <span
-      className={clsx(styles.topRight, styles.statFocus)}
-      title={tuning?.icon ? t('Item.CanTune', { stat: tuning.name }) : undefined}
-    >
-      <BungieImage src={icon} style={bungieBackgroundStyle(icon)} alt="" />
+    <span className={clsx(styles.topRightStack, styles.statFocus)}>
+      <BungieImage src={icon} style={bungieBackgroundStyle(icon)} alt={name} />
       {tuning?.icon && (
         <>
           <AppIcon icon={tunedStatIcon} ariaHidden />
-          <BungieImage src={tuning.icon} style={bungieBackgroundStyle(tuning.icon)} alt="" />
+          <BungieImage
+            src={tuning.icon}
+            style={bungieBackgroundStyle(tuning.icon)}
+            alt={tuning.name}
+            title={t('Item.CanTune', { stat: tuning.name })}
+          />
         </>
       )}
     </span>

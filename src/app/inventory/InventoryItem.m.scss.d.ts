@@ -11,6 +11,7 @@ interface CssExports {
   'subclassBase': string;
   'subclassSuperIcon': string;
   'topRight': string;
+  'topRightStack': string;
   'warningIcon': string;
   'weaponFrame': string;
   'xpBar': string;
