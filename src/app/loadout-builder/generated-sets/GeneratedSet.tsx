@@ -6,7 +6,7 @@ import { getSetBonusStatus } from 'app/item-popup/SetBonus';
 import { calculateAssumedMasterworkStats } from 'app/loadout-drawer/loadout-utils';
 import { Loadout } from 'app/loadout/loadout-types';
 import { fitMostMods } from 'app/loadout/mod-assignment-utils';
-import { getTotalModStatChanges } from 'app/loadout/stats';
+import { getFontMods, getTotalModStatChanges } from 'app/loadout/stats';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { armorStats } from 'app/search/d2-known-values';
 import { mapValues } from 'app/utils/collections';
@@ -90,11 +90,22 @@ export default memo(function GeneratedSet({
     }
   }
 
-  // Automatically added stat/artifice mods
+  // Automatically added stat, artifice, tuning and Font mods
   const autoMods = useMemo(
     () => set.statMods.map((d) => defs.InventoryItem.get(d) as PluggableInventoryItemDefinition),
     [defs.InventoryItem, set.statMods],
   );
+
+  // The solver picks Fonts with Armor Charge active. Let users preview the same
+  // set without the bonus, without removing mods or starting a different search.
+  const autoFonts = useMemo(() => getFontMods(autoMods), [autoMods]);
+  const includeFonts = originalLoadout.parameters?.includeRuntimeStatBenefits ?? true;
+  const displayedStats = includeFonts
+    ? set.stats
+    : mapValues(
+        set.stats,
+        (value, hash) => value - (autoFonts[Number(hash) as ArmorStatHashes]?.value ?? 0),
+      );
 
   // Assign the chosen mods to items so we can display them as if they were slotted
   const [itemModAssignments, unassignedMods, resultingItemEnergies] = useMemo(() => {
@@ -129,7 +140,8 @@ export default memo(function GeneratedSet({
     getStatsBreakdown(
       defs,
       selectedStore.classType,
-      set,
+      { ...set, stats: displayedStats },
+      includeFonts && Object.keys(autoFonts).length > 0,
       modStatChanges,
       armorEnergyRules,
       itemModAssignments,
@@ -140,11 +152,13 @@ export default memo(function GeneratedSet({
   const boostedStats = useMemo(
     () =>
       new Set(
-        armorStats.filter((hash) =>
-          modStatChanges[hash].breakdown?.some((change) => change.source === 'runtimeEffect'),
+        armorStats.filter(
+          (hash) =>
+            (includeFonts && autoFonts[hash]) ||
+            modStatChanges[hash].breakdown?.some((change) => change.source === 'runtimeEffect'),
         ),
       ),
-    [modStatChanges],
+    [modStatChanges, includeFonts, autoFonts],
   );
 
   // Distribute our automatically picked mods across the items so that item components
@@ -168,7 +182,7 @@ export default memo(function GeneratedSet({
   return (
     <>
       <TierlessSetStats
-        stats={set.stats}
+        stats={displayedStats}
         getStatsBreakdown={getStatsBreakdownOnce}
         maxPower={getPower(displayedItems)}
         desiredStatRanges={desiredStatRanges}
@@ -225,6 +239,7 @@ function getStatsBreakdown(
   defs: D2ManifestDefinitions,
   classType: DestinyClass,
   set: ArmorSet,
+  includeAutoFonts: boolean,
   modStatChanges: ModStatChanges,
   armorEnergyRules: ArmorEnergyRules,
   itemModAssignments: {
@@ -246,7 +261,7 @@ function getStatsBreakdown(
     unassignedMods,
     /* subclass */ undefined, // doesn't matter, modStatChanges already includes subclass stats
     classType,
-    /* includeRuntimeStatBenefits */ false, // doesn't matter, auto mods have no runtime stats
+    includeAutoFonts, // Manual Fonts are already included in modStatChanges.
     itemModAssignments,
     set.armor,
   );

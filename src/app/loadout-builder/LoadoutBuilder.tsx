@@ -26,7 +26,7 @@ import {
 import { Loadout } from 'app/loadout/loadout-types';
 import { loadoutsSelector } from 'app/loadout/loadouts-selector';
 import { categorizeArmorMods } from 'app/loadout/mod-assignment-utils';
-import { getTotalModStatChanges } from 'app/loadout/stats';
+import { getFontStat, getTotalModStatChanges } from 'app/loadout/stats';
 import { useD2Definitions } from 'app/manifest/selectors';
 import { searchFilterSelector } from 'app/search/items/item-search-filter';
 import { useSetSetting } from 'app/settings/hooks';
@@ -72,6 +72,7 @@ import { filterItems } from './item-filter';
 import { LoadoutBuilderAction, useLbState } from './loadout-builder-reducer';
 import { useLoVendorItems } from './loadout-builder-vendors';
 import { ProcessArmorSet } from './process-worker/types';
+import { getFontOptionsByBucket } from './process/font-mod-options';
 import { useProcess } from './process/useProcess';
 import {
   ArmorBucketHashes,
@@ -116,6 +117,7 @@ export default memo(function LoadoutBuilder({
   const [
     {
       loadout,
+      autoFontMods,
       resolvedStatConstraints,
       strictUpgradesStatConstraints,
       pinnedItems,
@@ -171,16 +173,14 @@ export default memo(function LoadoutBuilder({
   const modsToAssign = useMemo(
     () =>
       resolvedMods
+        .map(({ resolvedMod }) => resolvedMod)
         .filter(
           (mod) =>
-            // If auto stat mods are enabled, ignore any saved stat mods
             !(
-              autoStatMods &&
-              mod.resolvedMod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General
-            ),
-        )
-        .map((mod) => mod.resolvedMod),
-    [resolvedMods, autoStatMods],
+              autoStatMods && mod.plug.plugCategoryHash === PlugCategoryHashes.EnhancementsV2General
+            ) && !(autoFontMods && getFontStat(mod.hash) !== undefined),
+        ),
+    [resolvedMods, autoStatMods, autoFontMods],
   );
 
   const { vendorItems } = useLoVendorItems(selectedStoreId);
@@ -223,7 +223,25 @@ export default memo(function LoadoutBuilder({
     }
   }, [lbDispatch, loadoutParameters.query, searchQuery]);
 
-  // TODO: build a bundled up context object to pass to GeneratedSets?
+  const { mergedDesiredStatRanges: desiredStatRanges, mergedConstraintsImplyStrictUpgrade } =
+    useMemo(
+      () =>
+        mergeStrictUpgradeStatConstraints(strictUpgradesStatConstraints, resolvedStatConstraints),
+      [resolvedStatConstraints, strictUpgradesStatConstraints],
+    );
+  const unlockedPlugs = useSelector(unlockedPlugSetItemsSelector(selectedStoreId));
+  const fontOptions = useMemo(
+    () =>
+      autoFontMods
+        ? getFontOptionsByBucket(
+            defs,
+            unlockedPlugs,
+            lockedModMap.bucketSpecificMods,
+            desiredStatRanges,
+          )
+        : undefined,
+    [autoFontMods, defs, unlockedPlugs, lockedModMap.bucketSpecificMods, desiredStatRanges],
+  );
 
   const [armorEnergyRules, filteredItems, filterInfo] = useMemo(() => {
     const armorEnergyRules: ArmorEnergyRules = {
@@ -238,6 +256,7 @@ export default memo(function LoadoutBuilder({
       pinnedItems,
       excludedItems,
       lockedModMap,
+      fontOptions,
       unassignedMods,
       lockedExoticHash,
       armorEnergyRules,
@@ -253,6 +272,7 @@ export default memo(function LoadoutBuilder({
     pinnedItems,
     excludedItems,
     lockedModMap,
+    fontOptions,
     unassignedMods,
     lockedExoticHash,
     searchFilter,
@@ -266,13 +286,6 @@ export default memo(function LoadoutBuilder({
     [classType, defs, includeRuntimeStatBenefits, modsToAssign, subclass],
   );
 
-  const { mergedDesiredStatRanges: desiredStatRanges, mergedConstraintsImplyStrictUpgrade } =
-    useMemo(
-      () =>
-        mergeStrictUpgradeStatConstraints(strictUpgradesStatConstraints, resolvedStatConstraints),
-      [resolvedStatConstraints, strictUpgradesStatConstraints],
-    );
-
   // Run the actual loadout generation process in a web worker
   const { result, processing, totalCombos, completedCombos, startTime } = useProcess({
     selectedStore,
@@ -285,6 +298,7 @@ export default memo(function LoadoutBuilder({
     desiredStatRanges,
     anyExotic: lockedExoticHash === LOCKED_EXOTIC_ANY_EXOTIC,
     autoStatMods,
+    fontOptions,
     strictUpgrades: Boolean(strictUpgradesStatConstraints && !mergedConstraintsImplyStrictUpgrade),
   });
 
@@ -416,6 +430,10 @@ export default memo(function LoadoutBuilder({
         allMods={resolvedMods}
         className={styles.loadoutEditSection}
         onAutoStatModsChanged={handleAutoStatModsChanged}
+        autoFontMods={autoFontMods}
+        onAutoFontModsChanged={(autoFontMods) =>
+          lbDispatch({ type: 'autoFontModsChanged', autoFontMods })
+        }
       />
       <LoadoutEditSubclassSection
         loadout={loadout}

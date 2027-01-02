@@ -67,6 +67,8 @@ interface LoadoutBuilderUI {
 }
 
 interface LoadoutBuilderConfiguration {
+  /** Choose Fonts for this search. Only the chosen mods are saved to a loadout. */
+  autoFontMods: boolean;
   /**
    * The store we're operating on. We do this instead of just a class because
    * different characters of the same class may have different mods or vendor
@@ -221,6 +223,7 @@ const lbConfigInit = ({
 
   return {
     loadout,
+    autoFontMods: false,
     resolvedStatConstraints: resolveStatConstraints(loadoutParameters.statConstraints!),
     strictUpgradesStatConstraints,
     pinnedItems,
@@ -270,6 +273,7 @@ type LoadoutBuilderConfigAction =
   | { type: 'setSetBonuses'; setBonuses: SetBonusCounts }
   | { type: 'removeSetBonuses' }
   | { type: 'autoStatModsChanged'; autoStatMods: boolean }
+  | { type: 'autoFontModsChanged'; autoFontMods: boolean }
   | { type: 'lockedModsChanged'; lockedMods: number[] }
   | { type: 'removeLockedMod'; mod: ResolvedLoadoutMod }
   /** For adding "half tier mods" */
@@ -568,6 +572,15 @@ function lbConfigReducer(defs: D2ManifestDefinitions) {
           return setLoadoutPerks({ removed, added: [perkHash] })(loadout);
         });
       }
+      case 'autoFontModsChanged':
+        return {
+          ...state,
+          autoFontMods: action.autoFontMods,
+          loadout:
+            action.autoFontMods && state.loadout.parameters?.includeRuntimeStatBenefits === false
+              ? setLoadoutParameters({ includeRuntimeStatBenefits: true })(state.loadout)
+              : state.loadout,
+        };
       case 'autoStatModsChanged':
         return updateLoadout(state, setLoadoutParameters({ autoStatMods: action.autoStatMods }));
       case 'dismissComparisonStats':

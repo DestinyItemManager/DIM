@@ -15,6 +15,7 @@ import { computeStatDupeLower } from 'app/utils/stats';
 import { BucketHashes } from 'data/d2/generated-enums';
 import { sum } from 'es-toolkit';
 import { Draft } from 'immer';
+import { canFitFontOption, FontOptionsByBucket } from './process/font-mod-options';
 import {
   ANY_SET_BONUS,
   ArmorBucketHash,
@@ -57,6 +58,7 @@ export function filterItems({
   pinnedItems,
   excludedItems,
   lockedModMap,
+  fontOptions,
   unassignedMods,
   lockedExoticHash,
   armorEnergyRules,
@@ -69,6 +71,7 @@ export function filterItems({
   pinnedItems: PinnedItems;
   excludedItems: ExcludedItems;
   lockedModMap: ModMap;
+  fontOptions?: FontOptionsByBucket;
   unassignedMods: PluggableInventoryItemDefinition[];
   lockedExoticHash: number | undefined;
   armorEnergyRules: ArmorEnergyRules;
@@ -282,6 +285,7 @@ export function filterItems({
       }
 
       const sortedComparisonSetBonusHashes = [...comparisonSetBonusHashes].sort((a, b) => a - b);
+      const slotFontOptions = fontOptions?.[bucket] ?? [];
 
       // One last pass - remove items that are strictly worse than others. This
       // uses the same general logic as the `is:statlower` search filter, but
@@ -307,6 +311,15 @@ export function filterItems({
             value: masterworkedStatValues[statHash] ?? 0,
           })),
           { statHash: -2, value: remainingEnergyCapacity },
+          // An older piece with better base stats may have fewer sockets. It
+          // can only replace another piece if it also fits every Font stack
+          // available to that piece alongside the pinned mods.
+          ...slotFontOptions.map((option) => ({
+            statHash: -5,
+            value: canFitFontOption(item, option, lockedModsForPlugCategoryHash, armorEnergyRules)
+              ? 1
+              : 0,
+          })),
           ...requiredModTagsArray.map((tag) => ({
             statHash: -3, // ←↑ Dummy/temp stat hashes. Just need to not match real armor stat hashes.
             value: compatibleModSeason === tag ? 1 : 0,

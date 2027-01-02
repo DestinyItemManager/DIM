@@ -16,6 +16,7 @@ import {
   ModStatChanges,
   StatRanges,
 } from '../types';
+import { FontOptionsByBucket } from './font-mod-options';
 import { getAutoMods } from './mappers';
 import { runProcess } from './process-wrapper';
 
@@ -62,6 +63,7 @@ export function useProcess({
   desiredStatRanges,
   anyExotic,
   autoStatMods,
+  fontOptions,
   strictUpgrades,
 }: {
   selectedStore: DimStore;
@@ -74,6 +76,7 @@ export function useProcess({
   desiredStatRanges: DesiredStatRange[];
   anyExotic: boolean;
   autoStatMods: boolean;
+  fontOptions?: FontOptionsByBucket;
   strictUpgrades: boolean;
 }) {
   const [{ result, processing, totalCombos, completedCombos, startTime, resultStoreId }, setState] =
@@ -129,6 +132,7 @@ export function useProcess({
         desiredStatRanges,
         anyExotic,
         autoStatMods,
+        fontOptions,
         stopOnFirstSet: false,
         strictUpgrades,
         lastInput: inputsRef.current,
@@ -192,6 +196,7 @@ export function useProcess({
     anyExotic,
     armorEnergyRules,
     autoStatMods,
+    fontOptions,
     lockedModMap,
     setBonuses,
     perks,

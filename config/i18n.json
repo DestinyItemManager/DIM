@@ -644,7 +644,10 @@
   "LoadoutBuilder": {
     "AutomaticallyPicked": "This mod was added automatically to improve build stats.",
     "AlwaysAutoMods": "Artifice and Tuning mods will always be chosen automatically.",
-    "DisabledByAutoStatMods": "Stat mods are being chosen automatically by Loadout Optimizer.",
+    "AutoFontMods": "Automatically add Font mods",
+    "AutoFontModsDescription": "Choose Font mods to improve your stats while you have Armor Charge. DIM ignores any Font mods you selected while this is on.",
+    "PreviewFontStats": "Show these sets with or without Armor Charge. DIM still picks mods assuming you have Armor Charge.",
+    "DisabledByAutoStatMods": "Loadout Optimizer is choosing this type of mod automatically.",
     "AutoStatMods": "Automatically add stat mods",
     "All": "All",
     "AnyExotic": "Any Exotic",
