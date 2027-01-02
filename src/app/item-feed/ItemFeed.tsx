@@ -70,7 +70,9 @@ function ItemInfo({ item, tag }: { item: DimItem; tag: TagValue | undefined }) {
     [item, tag],
   );
 
-  return <div className={clsx(styles.info, searchHidden && styles.searchHidden)}>{content}</div>;
+  return (
+    <div className={clsx(styles.info, { [styles.searchHidden]: searchHidden })}>{content}</div>
+  );
 }
 
 const filteredItemsSelector = createSelector(allItemsSelector, (allItems) =>
